@@ -32,6 +32,9 @@
   button:hover { background: var(--accent-hover); }
   button.secondary { background: var(--card-alt); border: 1px solid var(--border); color: var(--text); }
   button.secondary:hover { background: #342647; }
+  button.choice-btn { width: 100%; text-align: left; background: var(--card-alt); border: 1px solid var(--border); padding: 12px 14px; margin-bottom: 8px; display: block; }
+  button.choice-btn:hover { border-color: var(--gold); background: #322444; }
+  button.choice-btn.selected { border-color: var(--accent); background: #3b1e38; }
   button.small { padding: 6px 10px; font-size: 0.8rem; }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
@@ -58,8 +61,11 @@
   .st-ELIM { background: var(--elim); color: #fff; font-weight: 800; }
   .st-WINNER { background: var(--gold); color: #000; font-weight: 900; }
   .st-RUNNERUP { background: #c084fc; color: #000; font-weight: 700; }
+  .st-THIRD { background: #9d4edd; color: #fff; font-weight: 700; }
   .hidden { display: none !important; }
   .log-entry { padding: 10px 12px; background: var(--card-alt); border-left: 3px solid var(--accent); border-radius: 6px; margin-bottom: 8px; }
+  .log-entry.rel { border-left-color: var(--gold); }
+  .producer-box { background: #231633; border: 1px solid var(--gold); border-radius: 10px; padding: 14px; margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -142,8 +148,8 @@
     </div>
 
     <div class="card" id="relationships-card">
-      <h3>Quick Relationships</h3>
-      <p style="color:var(--muted); font-size:0.85rem; margin-top:0;">Set key rivalries or alliances before Episode 1 begins.</p>
+      <h3>Relationships (Affects Gameplay & Lip Syncs)</h3>
+      <p style="color:var(--muted); font-size:0.85rem; margin-top:0;">Allies help each other in challenges; Rivals sabotage & trigger grudge-match lip syncs; Showmances stir drama.</p>
       <div class="row">
         <select id="rel-a"></select>
         <select id="rel-type">
@@ -165,7 +171,7 @@
     <div class="card">
       <div class="row" style="justify-content:space-between;">
         <h2 id="ep-title" style="margin:0;">Episode 1</h2>
-        <span class="badge" id="ep-step-badge">Step 1 of 9</span>
+        <span class="badge" id="ep-step-badge">Step 1 of 8</span>
       </div>
       <p id="ep-subtitle" style="color:var(--muted); margin:4px 0 14px 0;"></p>
       <div id="ep-content"></div>
@@ -180,7 +186,7 @@
   <div id="chart-screen" class="hidden">
     <div class="card">
       <div class="row" style="justify-content:space-between;">
-        <h2 style="margin:0;">Season Track Record</h2>
+        <h2 style="margin:0;">Season Track Record & PPE</h2>
         <button class="secondary small" onclick="toggleChartModal()">Close Chart</button>
       </div>
       <div style="margin-top:14px; overflow-x:auto;">
@@ -249,6 +255,20 @@ function pronounSet(p) {
 }
 
 function cap(str) { return str.charAt(0).toUpperCase() + str.slice(1); }
+function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function calculatePPE(queen) {
+  const pointsMap = { WIN: 5, HIGH: 4, SAFE: 3, LOW: 2, BTM2: 1, ELIM: 0 };
+  let total = 0;
+  let count = 0;
+  queen.track.forEach(st => {
+    if (st && pointsMap[st] !== undefined) {
+      total += pointsMap[st];
+      count++;
+    }
+  });
+  return count > 0 ? (total / count) : 0;
+}
 
 function renderCast() {
   document.getElementById('cast-count').textContent = cast.length;
@@ -291,13 +311,13 @@ function addContestant() {
   if (fileInput.files && fileInput.files[0]) {
     const reader = new FileReader();
     reader.onload = e => {
-      cast.push({ id: Date.now() + Math.random(), name, pronouns, vibe, photo: e.target.result, track: [] });
+      cast.push({ id: Date.now() + Math.random(), name, pronouns, vibe, photo: e.target.result, track: [], fanLove: 0.5, momentum: 0 });
       clearAddForm();
       renderCast();
     };
     reader.readAsDataURL(fileInput.files[0]);
   } else {
-    cast.push({ id: Date.now() + Math.random(), name, pronouns, vibe, photo: url || DEFAULT_AVATAR, track: [] });
+    cast.push({ id: Date.now() + Math.random(), name, pronouns, vibe, photo: url || DEFAULT_AVATAR, track: [], fanLove: 0.5, momentum: 0 });
     clearAddForm();
     renderCast();
   }
@@ -327,7 +347,7 @@ function addRelationship() {
 function renderRelationships() {
   const list = document.getElementById('rel-list');
   list.innerHTML = relationships.map((r, i) => `
-    <div class="log-entry" style="display:flex; justify-content:space-between; align-items:center;">
+    <div class="log-entry rel" style="display:flex; justify-content:space-between; align-items:center;">
       <span><strong>${r.a}</strong> & <strong>${r.b}</strong> — ${r.type}</span>
       <button class="secondary small" onclick="relationships.splice(${i},1); renderRelationships();">✕</button>
     </div>
@@ -336,14 +356,14 @@ function renderRelationships() {
 
 function loadSampleCast() {
   cast = [
-    { id: 1, name: "Stiles Stilinski", pronouns: "he/him", vibe: "Sarcastic overthinker & chaos strategist", photo: DEFAULT_AVATAR, track: [] },
-    { id: 2, name: "Chanel Oberlin", pronouns: "she/her", vibe: "Cutthroat sorority HBIC", photo: DEFAULT_AVATAR, track: [] },
-    { id: 3, name: "Santana Lopez", pronouns: "she/her", vibe: "Razor-sharp vocalist & truth-teller", photo: DEFAULT_AVATAR, track: [] },
-    { id: 4, name: "Alison DiLaurentis", pronouns: "she/her", vibe: "Master manipulator with secrets", photo: DEFAULT_AVATAR, track: [] },
-    { id: 5, name: "Buffy Summers", pronouns: "she/her", vibe: "Slayer stunt queen & reluctant leader", photo: DEFAULT_AVATAR, track: [] },
-    { id: 6, name: "Spencer Hastings", pronouns: "she/her", vibe: "Type-A perfectionist & trivia powerhouse", photo: DEFAULT_AVATAR, track: [] },
-    { id: 7, name: "Amy Juergens", pronouns: "she/her", vibe: "Unpredictable wildcard & drama magnet", photo: DEFAULT_AVATAR, track: [] },
-    { id: 8, name: "Blair Waldorf", pronouns: "she/her", vibe: "Old-money couture & scheming mastermind", photo: DEFAULT_AVATAR, track: [] }
+    { id: 1, name: "Stiles Stilinski", pronouns: "he/him", vibe: "Sarcastic overthinker & chaos strategist", photo: DEFAULT_AVATAR, track: [], fanLove: 0.5, momentum: 0 },
+    { id: 2, name: "Chanel Oberlin", pronouns: "she/her", vibe: "Cutthroat sorority HBIC", photo: DEFAULT_AVATAR, track: [], fanLove: 0.5, momentum: 0 },
+    { id: 3, name: "Santana Lopez", pronouns: "she/her", vibe: "Razor-sharp vocalist & truth-teller", photo: DEFAULT_AVATAR, track: [], fanLove: 0.5, momentum: 0 },
+    { id: 4, name: "Alison DiLaurentis", pronouns: "she/her", vibe: "Master manipulator with secrets", photo: DEFAULT_AVATAR, track: [], fanLove: 0.5, momentum: 0 },
+    { id: 5, name: "Buffy Summers", pronouns: "she/her", vibe: "Slayer stunt queen & reluctant leader", photo: DEFAULT_AVATAR, track: [], fanLove: 0.5, momentum: 0 },
+    { id: 6, name: "Spencer Hastings", pronouns: "she/her", vibe: "Type-A perfectionist & trivia powerhouse", photo: DEFAULT_AVATAR, track: [], fanLove: 0.5, momentum: 0 },
+    { id: 7, name: "Amy Juergens", pronouns: "she/her", vibe: "Unpredictable wildcard & drama magnet", photo: DEFAULT_AVATAR, track: [], fanLove: 0.5, momentum: 0 },
+    { id: 8, name: "Blair Waldorf", pronouns: "she/her", vibe: "Old-money couture & scheming mastermind", photo: DEFAULT_AVATAR, track: [], fanLove: 0.5, momentum: 0 }
   ];
   relationships = [
     { a: "Alison DiLaurentis", b: "Santana Lopez", type: "Rivals" },
@@ -370,6 +390,22 @@ function saveCurrentCastPreset() {
   localStorage.setItem('dr_presets', JSON.stringify(presets));
   refreshPresetsDropdown();
   alert(`Saved "${name}"!`);
+}
+
+function saveWinnerToHallOfFame(winnerQueen) {
+  const presets = JSON.parse(localStorage.getItem('dr_presets') || '{}');
+  const hof = presets['All Winners Hall of Fame'] || { cast: [], relationships: [] };
+  if (!hof.cast.some(q => q.name === winnerQueen.name)) {
+    const cleanQueen = JSON.parse(JSON.stringify(winnerQueen));
+    cleanQueen.track = [];
+    cleanQueen.fanLove = 0.6;
+    cleanQueen.momentum = 0;
+    hof.cast.push(cleanQueen);
+  }
+  presets['All Winners Hall of Fame'] = hof;
+  localStorage.setItem('dr_presets', JSON.stringify(presets));
+  refreshPresetsDropdown();
+  alert(`${winnerQueen.name} added to "All Winners Hall of Fame" preset!`);
 }
 
 function loadSelectedPreset() {
@@ -405,12 +441,13 @@ function toggleChartModal() {
   }
 }
 
-function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
-
 function startSeason() {
   if (cast.length < 4) return alert("Add at least 4 contestants to start a season!");
-  cast.forEach(q => q.track = []);
+  cast.forEach(q => {
+    q.track = [];
+    q.fanLove = 0.5;
+    q.momentum = 0;
+  });
   seasonState = {
     active: true,
     format: document.getElementById('season-format').value,
@@ -426,6 +463,11 @@ function startSeason() {
 
 function activeContestants() {
   return cast.filter(q => !seasonState.eliminated.includes(q.id));
+}
+
+function getActiveRelationships(active) {
+  const names = new Set(active.map(q => q.name));
+  return relationships.filter(r => names.has(r.a) && names.has(r.b));
 }
 
 function generateEpisode(epNum) {
@@ -448,58 +490,194 @@ function generateEpisode(epNum) {
   const miniWinner = pickRandom(active);
   const miniReward = pickRandom(MINI_REWARDS);
 
-  // Outfit quality affects overall episode outcome
-  const scored = active.map(q => {
-    const outfitScore = Math.random();
-    const challengeScore = Math.random();
-    const outfitDesc = outfitScore > 0.7 ? "jaw-dropping couture" : outfitScore > 0.35 ? "polished and on-theme" : "a risky silhouette that divided the panel";
-    return { queen: q, outfitScore, outfitDesc, total: challengeScore * 0.65 + outfitScore * 0.35 };
-  }).sort((a, b) => b.total - a.total);
+  // Build base raw scores + relationship effects
+  const activeRels = getActiveRelationships(active);
+  const featuredRel = activeRels.length ? pickRandom(activeRels) : null;
 
-  if (isFinale) {
-    const winner = scored[0].queen;
-    const runnersUp = scored.slice(1).map(s => s.queen);
-    seasonState.episodesData[epNum - 1] = {
-      epNum, isFinale: true, active, maxi, runway, song, entrances,
-      winner, runnersUp, scored, committed: false
-    };
+  const rawEntries = active.map(q => {
+    let outfitScore = Math.random();
+    let challengeScore = Math.random();
+    let relLog = null;
+
+    if (featuredRel && (q.name === featuredRel.a || q.name === featuredRel.b)) {
+      const partnerName = q.name === featuredRel.a ? featuredRel.b : featuredRel.a;
+      if (featuredRel.type === 'Allies') {
+        outfitScore = Math.min(1, outfitScore + 0.18);
+        challengeScore = Math.min(1, challengeScore + 0.12);
+        relLog = `<strong>Alliance Boost:</strong> ${featuredRel.a} and ${featuredRel.b} bounce ideas off each other at the workroom table, elevating both of their ${runway} concepts.`;
+      } else if (featuredRel.type === 'Rivals') {
+        challengeScore = Math.max(0, challengeScore - 0.16);
+        relLog = `<strong>Rivalry Clash:</strong> ${featuredRel.a} and ${featuredRel.b} trade sharp remarks during rehearsal, throwing off their focus ahead of judging.`;
+      } else if (featuredRel.type === 'Showmance') {
+        outfitScore = Math.min(1, outfitScore + 0.1);
+        challengeScore = Math.max(0, challengeScore - 0.08);
+        relLog = `<strong>Showmance Distraction:</strong> ${featuredRel.a} and ${featuredRel.b} spend half of prep flirting at the mirrors instead of running lines.`;
+      }
+    }
+
+    return { queen: q, outfitScore, challengeScore, relLog, producerBonus: 0, lsBonus: 0 };
+  });
+
+  // Create interactive Producer Choice for regular episodes
+  let producerChoices = [];
+  if (!isFinale) {
+    const qA = rawEntries[0].queen;
+    const qB = rawEntries[Math.min(1, rawEntries.length - 1)].queen;
+    const qC = rawEntries[rawEntries.length - 1].queen;
+
+    producerChoices = [
+      {
+        id: 'spotlight',
+        label: `Spotlight ${qA.name}'s workroom breakthrough (+Challenge boost & +Fan Love)`,
+        apply: (ep) => {
+          const entry = ep.rawEntries.find(e => e.queen.id === qA.id);
+          if (entry) entry.producerBonus += 0.22;
+          qA.fanLove = Math.min(1, (qA.fanLove || 0.5) + 0.15);
+        }
+      },
+      {
+        id: 'underdog',
+        label: `Give ${qC.name} a sympathetic underdog edit (+Fan Love & +Lip Sync fight)`,
+        apply: (ep) => {
+          const entry = ep.rawEntries.find(e => e.queen.id === qC.id);
+          if (entry) entry.lsBonus += 0.25;
+          qC.fanLove = Math.min(1, (qC.fanLove || 0.5) + 0.2);
+        }
+      },
+      {
+        id: 'drama',
+        label: featuredRel
+          ? `Stir the pot between ${featuredRel.a} & ${featuredRel.b} (High-stakes grudge match odds)`
+          : `Stir workroom tension around ${qB.name} (Shady edit — shakes up placements)`,
+        apply: (ep) => {
+          if (featuredRel) {
+            ep.rawEntries.forEach(e => {
+              if (e.queen.name === featuredRel.a || e.queen.name === featuredRel.b) {
+                e.producerBonus -= 0.18;
+                e.queen.fanLove = Math.min(1, (e.queen.fanLove || 0.5) + 0.12);
+              }
+            });
+          } else {
+            const entry = ep.rawEntries.find(e => e.queen.id === qB.id);
+            if (entry) entry.producerBonus -= 0.18;
+          }
+        }
+      }
+    ];
+  }
+
+  const epObj = {
+    epNum, isFinale, active, maxi, runway, song, entrances,
+    miniWinner, miniReward, featuredRel, rawEntries,
+    producerChoices, selectedChoiceId: null,
+    scored: [], win: null, high: [], safe: [], low: [], btm2: [],
+    lsWinner: null, eliminatedQueen: null, revealStage: 1, committed: false,
+    // Finale specific
+    finaleStage: 1, top2: [], thirdPlace: null, winner: null, runnerUp: null, finaleBreakdown: []
+  };
+
+  seasonState.episodesData[epNum - 1] = epObj;
+  recalculateEpisodeOutcomes(epObj);
+}
+
+function recalculateEpisodeOutcomes(ep) {
+  ep.rawEntries.forEach(e => {
+    e.outfitDesc = e.outfitScore > 0.7 ? "jaw-dropping couture" : e.outfitScore > 0.35 ? "polished and on-theme" : "a risky silhouette that divided the panel";
+    e.total = (e.challengeScore * 0.6) + (e.outfitScore * 0.4) + e.producerBonus;
+  });
+
+  ep.scored = [...ep.rawEntries].sort((a, b) => b.total - a.total);
+
+  if (ep.isFinale) {
+    // Combine Track Record (PPE), Finale Performance, and Audience Reception
+    ep.finaleBreakdown = ep.scored.map(s => {
+      const ppe = calculatePPE(s.queen); // 0 to 5
+      const ppeNorm = ppe / 5; // 0 to 1
+      const finalePerf = s.total; // ~0 to 1
+      const fanLove = s.queen.fanLove || 0.5; // 0 to 1
+      const winsCount = s.queen.track.filter(t => t === 'WIN').length;
+
+      // Weighted formula: 45% Track Record/PPE, 35% Finale Runway & Verse, 20% Audience Reception
+      const finaleComposite = (ppeNorm * 0.45) + (finalePerf * 0.35) + (fanLove * 0.20);
+      return {
+        queen: s.queen,
+        ppe: ppe.toFixed(2),
+        winsCount,
+        outfitDesc: s.outfitDesc,
+        fanTier: fanLove >= 0.72 ? "Fan Favorite" : fanLove >= 0.48 ? "Strong Support" : "Divisive",
+        finaleComposite
+      };
+    }).sort((a, b) => b.finaleComposite - a.finaleComposite);
+
+    if (ep.finaleBreakdown.length >= 3) {
+      ep.top2 = [ep.finaleBreakdown[0].queen, ep.finaleBreakdown[1].queen];
+      ep.thirdPlace = ep.finaleBreakdown[2].queen;
+    } else {
+      ep.top2 = ep.finaleBreakdown.map(f => f.queen);
+      ep.thirdPlace = null;
+    }
+
+    // Top 2 Lip Sync for the Crown: Frontrunner has slight edge, underdog can upset
+    const f0 = ep.finaleBreakdown[0];
+    const f1 = ep.finaleBreakdown[1];
+    const lipSync0 = f0.finaleComposite + (Math.random() * 0.28);
+    const lipSync1 = f1.finaleComposite + (Math.random() * 0.28);
+
+    if (lipSync0 >= lipSync1) {
+      ep.winner = f0.queen;
+      ep.runnerUp = f1.queen;
+    } else {
+      ep.winner = f1.queen;
+      ep.runnerUp = f0.queen;
+    }
     return;
   }
 
-  const win = scored[0].queen;
-  const high = scored.length > 4 ? [scored[1].queen] : [];
-  const btm2 = [scored[scored.length - 2].queen, scored[scored.length - 1].queen];
-  const low = scored.length > 5 ? [scored[scored.length - 3].queen] : [];
-  const safe = scored.filter(s => ![win, ...high, ...low, ...btm2].includes(s.queen)).map(s => s.queen);
+  ep.win = ep.scored[0].queen;
+  ep.high = ep.scored.length > 4 ? [ep.scored[1].queen] : [];
+  ep.btm2 = [ep.scored[ep.scored.length - 2].queen, ep.scored[ep.scored.length - 1].queen];
+  ep.low = ep.scored.length > 5 ? [ep.scored[ep.scored.length - 3].queen] : [];
+  ep.safe = ep.scored.filter(s => ![ep.win, ...ep.high, ...ep.low, ...ep.btm2].includes(s.queen)).map(s => s.queen);
 
-  // Lip sync winner (weighted slightly toward better overall episode)
-  const lsWinner = Math.random() > 0.45 ? btm2[0] : btm2[1];
-  const eliminatedQueen = seasonState.format === 'allwinners' ? null : (lsWinner.id === btm2[0].id ? btm2[1] : btm2[0]);
+  // Lip sync winner factors in episode momentum + producer underdog bonus
+  const b0Entry = ep.rawEntries.find(e => e.queen.id === ep.btm2[0].id);
+  const b1Entry = ep.rawEntries.find(e => e.queen.id === ep.btm2[1].id);
+  const lsScore0 = Math.random() + (b0Entry ? b0Entry.lsBonus : 0);
+  const lsScore1 = Math.random() + (b1Entry ? b1Entry.lsBonus : 0);
 
-  seasonState.episodesData[epNum - 1] = {
-    epNum, isFinale: false, active, maxi, runway, song, entrances,
-    miniWinner, miniReward, scored, win, high, safe, low, btm2,
-    lsWinner, eliminatedQueen, revealStage: 1, committed: false
-  };
+  ep.lsWinner = lsScore0 >= lsScore1 ? ep.btm2[0] : ep.btm2[1];
+  ep.eliminatedQueen = seasonState.format === 'allwinners' ? null : (ep.lsWinner.id === ep.btm2[0].id ? ep.btm2[1] : ep.btm2[0]);
+}
+
+function selectProducerChoice(choiceId) {
+  const ep = seasonState.episodesData[seasonState.episode - 1];
+  if (ep.committed) return;
+  // Reset any prior choice bonuses on this episode before applying new one
+  ep.rawEntries.forEach(e => { e.producerBonus = 0; e.lsBonus = 0; });
+  ep.selectedChoiceId = choiceId;
+  const choice = ep.producerChoices.find(c => c.id === choiceId);
+  if (choice) choice.apply(ep);
+  recalculateEpisodeOutcomes(ep);
+  renderCurrentStep();
 }
 
 function getStepsForEpisode(ep) {
   if (ep.isFinale) {
     return [
       { title: "Finale Workroom & Reflections", sub: "The finalists look back on their journey." },
-      { title: "Final Runway & Performance", sub: `Category: ${ep.runway}` },
-      { title: "Lip Sync for the Crown & Crowning", sub: `Song: ${ep.song}` }
+      { title: "Final Runway & Solo Verse", sub: `Category: ${ep.runway}` },
+      { title: "Top 2 Cut & Lip Sync for the Crown", sub: `Final Song: ${ep.song}` }
     ];
   }
   return [
     { title: ep.epNum === 1 ? "Workroom Entrances" : "Workroom Check-In", sub: "The cast gathers in the workroom." },
     { title: "Mini & Maxi Challenge Announcements", sub: `Maxi: ${ep.maxi.title}` },
-    { title: "Getting Ready & Workroom Prep", sub: "Alliances, shade, and runway prep." },
+    { title: "Workroom Prep & Producer Edit", sub: "Relationships play out—and you shape the episode storyline." },
     { title: `Runway: ${ep.runway}`, sub: "Outfits hit the main stage—and impact the judges' decision." },
     { title: "Judges' Critiques", sub: "Tops and bottoms face the panel." },
     { title: "Untucked Lounge", sub: "Behind the curtain while the judges deliberate." },
     { title: "Results & Lip Sync Reveal", sub: "Three-stage reveal: Placements → Lip Sync → Elimination." },
-    { title: "Updated Placement Chart", sub: `Standings after Episode ${ep.epNum}` }
+    { title: "Updated Placement Chart", sub: `Standings & PPE after Episode ${ep.epNum}` }
   ];
 }
 
@@ -523,7 +701,7 @@ function renderCurrentStep() {
   }
 
   switch (seasonState.step) {
-    case 0: // Workroom Entrances / Check-in
+    case 0:
       box.innerHTML = ep.entrances.map(e => `
         <div class="log-entry row" style="align-items:center;">
           <img src="${e.queen.photo}" class="avatar" style="width:52px;height:52px;flex:0 0 52px;margin:0;">
@@ -532,7 +710,7 @@ function renderCurrentStep() {
       `).join('');
       break;
 
-    case 1: // Mini & Maxi
+    case 1:
       const p = pronounSet(ep.miniWinner.pronouns);
       box.innerHTML = `
         <div class="log-entry">
@@ -544,18 +722,29 @@ function renderCurrentStep() {
       `;
       break;
 
-    case 2: // Getting Ready
-      const rel = relationships.find(r => ep.active.some(q => q.name === r.a) && ep.active.some(q => q.name === r.b));
-      const relNote = rel
-        ? `Tension sparks at the makeup mirrors between <strong>${rel.a}</strong> and <strong>${rel.b}</strong> (${rel.type}).`
-        : `${ep.win.name} locks in early while ${ep.btm2[0].name} second-guesses ${pronounSet(ep.btm2[0].pronouns).pos} strategy.`;
+    case 2: // Workroom Prep + Relationships + Interactive Choice
+      const relLogEntry = ep.rawEntries.find(e => e.relLog);
+      const relHTML = relLogEntry
+        ? `<div class="log-entry rel">${relLogEntry.relLog}</div>`
+        : `<div class="log-entry">${ep.win.name} locks in early while ${ep.btm2[0].name} second-guesses ${pronounSet(ep.btm2[0].pronouns).pos} strategy.</div>`;
+
+      const choicesHTML = ep.producerChoices.map(c => `
+        <button class="choice-btn ${ep.selectedChoiceId === c.id ? 'selected' : ''}" onclick="selectProducerChoice('${c.id}')">
+          ${ep.selectedChoiceId === c.id ? '✅ ' : '🎬 '}${c.label}
+        </button>
+      `).join('');
+
       box.innerHTML = `
-        <div class="log-entry">${relNote}</div>
+        ${relHTML}
         <div class="log-entry">Everyone puts the finishing touches on their looks for <strong>${ep.runway}</strong> before heading to the main stage.</div>
+        <div class="producer-box">
+          <strong style="color:var(--gold); display:block; margin-bottom:6px;">🎬 Producer's Cut — Shape Tonight's Storyline (Optional):</strong>
+          ${choicesHTML}
+        </div>
       `;
       break;
 
-    case 3: // Runway
+    case 3:
       box.innerHTML = ep.scored.map(s => `
         <div class="log-entry row" style="align-items:center;">
           <img src="${s.queen.photo}" class="avatar" style="width:52px;height:52px;flex:0 0 52px;margin:0;">
@@ -564,25 +753,32 @@ function renderCurrentStep() {
       `).join('');
       break;
 
-    case 4: // Critiques
+    case 4:
+      const rivalryInBtm = ep.featuredRel && ep.featuredRel.type === 'Rivals' &&
+        ep.btm2.some(q => q.name === ep.featuredRel.a) && ep.btm2.some(q => q.name === ep.featuredRel.b);
+      const grudgeNote = rivalryInBtm
+        ? `<div class="log-entry rel"><strong>🔥 Rivalry Fallout:</strong> ${ep.featuredRel.a} and ${ep.featuredRel.b} throw each other under the bus on the main stage—landing BOTH of them in the Bottom 2!</div>`
+        : '';
+
       box.innerHTML = `
+        ${grudgeNote}
         <div class="log-entry"><strong>Safe:</strong> ${ep.safe.map(q => q.name).join(', ') || 'None — everyone is critiqued!'}</div>
         <div class="log-entry"><strong>Praise from the Judges:</strong> ${[ep.win, ...ep.high].map(q => q.name).join(' and ')} nailed both the ${ep.maxi.title} and the ${ep.runway} runway.</div>
         <div class="log-entry"><strong>Tough Critiques:</strong> ${[...ep.low, ...ep.btm2].map(q => q.name).join(' and ')} stumbled on pacing and runway execution.</div>
       `;
       break;
 
-    case 5: // Untucked
+    case 5:
       box.innerHTML = `
         <div class="log-entry">Backstage in Untucked, <strong>${ep.btm2[0].name}</strong> and <strong>${ep.btm2[1].name}</strong> rehearse the lyrics to <em>${ep.song}</em> while the safe contestants dissect the judges' feedback.</div>
       `;
       break;
 
-    case 6: // 3-Card Reveal
+    case 6:
       renderThreeCardReveal(ep, box);
       break;
 
-    case 7: // Chart
+    case 7:
       commitEpisodeResults(ep);
       box.innerHTML = `<div style="overflow-x:auto;"><table>${buildChartHTML()}</table></div>`;
       break;
@@ -626,22 +822,56 @@ function setRevealStage(stage) {
   renderCurrentStep();
 }
 
+function setFinaleStage(stage) {
+  const ep = seasonState.episodesData[seasonState.episode - 1];
+  ep.finaleStage = stage;
+  renderCurrentStep();
+}
+
 function renderFinaleStep(ep, step, box) {
   if (step === 0) {
-    box.innerHTML = ep.active.map(q => `
-      <div class="log-entry"><strong>${q.name}</strong> reflects on making the Top ${ep.active.length} and why ${pronounSet(q.pronouns).sub} deserves the crown.</div>
+    box.innerHTML = ep.finaleBreakdown.map(f => `
+      <div class="log-entry row" style="align-items:center;">
+        <img src="${f.queen.photo}" class="avatar" style="width:52px;height:52px;flex:0 0 52px;margin:0;">
+        <div>
+          <strong>${f.queen.name}</strong> enters the finale with <strong>${f.winsCount} win(s)</strong> (PPE: <strong>${f.ppe}</strong>) and <em>${f.fanTier}</em> audience reception.
+        </div>
+      </div>
     `).join('');
   } else if (step === 1) {
-    box.innerHTML = ep.scored.map(s => `
-      <div class="log-entry"><strong>${s.queen.name}</strong> delivers ${s.outfitDesc} on the Grand Finale runway and crushes ${pronounSet(s.queen.pronouns).pos} solo verse!</div>
+    box.innerHTML = ep.finaleBreakdown.map(f => `
+      <div class="log-entry"><strong>${f.queen.name}</strong> delivers ${f.outfitDesc} on the Grand Finale runway and crushes ${pronounSet(f.queen.pronouns).pos} solo verse!</div>
     `).join('');
   } else {
     commitEpisodeResults(ep);
+    const cutCardHTML = ep.thirdPlace ? `
+      <div class="reveal-card highlight">
+        <span class="badge">1. Top Two Cut</span>
+        <h3>"The Top Two queens of the season are..."</h3>
+        <p style="font-size:1.05rem; font-weight:700; color:var(--gold);">${ep.top2[0].name} & ${ep.top2[1].name}</p>
+        <p style="color:var(--muted); font-size:0.9rem;">RuPaul turns to <strong>${ep.thirdPlace.name}</strong>: <em>"I'm sorry, my dear, but it is not your time. Please step backstage."</em></p>
+      </div>
+    ` : '';
+
     box.innerHTML = `
-      <div class="reveal-card highlight" style="max-width:460px; margin:0 auto 16px auto;">
-        <span class="badge">Grand Finale Crowning</span>
-        <h2>👑 Condragulations, ${ep.winner.name}!</h2>
-        <p>Runners-Up: ${ep.runnersUp.map(r => r.name).join(' & ')}</p>
+      <div class="row" style="margin-bottom:10px;">
+        <button class="secondary small" onclick="setFinaleStage(1)">1. Top 2 Cut</button>
+        <button class="secondary small" onclick="setFinaleStage(2)">2. Final Lip Sync</button>
+        <button class="secondary small" onclick="setFinaleStage(3)">3. Crowning</button>
+      </div>
+      <div class="reveal-grid" style="margin-bottom:16px;">
+        ${cutCardHTML}
+        <div class="reveal-card ${ep.finaleStage >= 2 ? 'highlight' : 'hidden'}">
+          <span class="badge">2. Lip Sync for the Crown</span>
+          <h3>🎵 ${ep.song}</h3>
+          <p><strong>${ep.top2[0].name}</strong> vs. <strong>${ep.top2[1].name}</strong> battle head-to-head for the crown!</p>
+        </div>
+        <div class="reveal-card ${ep.finaleStage >= 3 ? 'highlight' : 'hidden'}">
+          <span class="badge">3. America's Next Drag Superstar</span>
+          <h2>👑 ${ep.winner.name}!</h2>
+          <p>Runner-Up: <strong>${ep.runnerUp.name}</strong></p>
+          <button class="secondary small" onclick='saveWinnerToHallOfFame(${JSON.stringify(ep.winner).replace(/'/g, "&#39;")})'>+ Save Winner to All Winners Cast</button>
+        </div>
       </div>
       <div style="overflow-x:auto;"><table>${buildChartHTML()}</table></div>
     `;
@@ -654,12 +884,17 @@ function commitEpisodeResults(ep) {
 
   if (ep.isFinale) {
     ep.winner.track[ep.epNum - 1] = 'WINNER';
-    ep.runnersUp.forEach(r => r.track[ep.epNum - 1] = 'RUNNERUP');
+    ep.runnerUp.track[ep.epNum - 1] = 'RUNNERUP';
+    if (ep.thirdPlace) ep.thirdPlace.track[ep.epNum - 1] = 'THIRD';
     return;
   }
 
   ep.win.track[ep.epNum - 1] = 'WIN';
-  ep.high.forEach(q => q.track[ep.epNum - 1] = 'HIGH');
+  ep.win.fanLove = Math.min(1, (ep.win.fanLove || 0.5) + 0.12);
+  ep.high.forEach(q => {
+    q.track[ep.epNum - 1] = 'HIGH';
+    q.fanLove = Math.min(1, (q.fanLove || 0.5) + 0.05);
+  });
   ep.safe.forEach(q => q.track[ep.epNum - 1] = 'SAFE');
   ep.low.forEach(q => q.track[ep.epNum - 1] = 'LOW');
 
@@ -677,11 +912,14 @@ function buildChartHTML() {
   const maxEp = seasonState.episode;
   let head = `<tr><th>Contestant</th>`;
   for (let i = 1; i <= maxEp; i++) head += `<th>Ep ${i}</th>`;
-  head += `</tr>`;
+  head += `<th>PPE</th></tr>`;
 
-  // Sort active first, then most recently eliminated
+  // Sort: Winner -> RunnerUp -> Third -> Active -> Most recently eliminated
   const ordered = [
-    ...cast.filter(q => !seasonState.eliminated.includes(q.id)),
+    ...cast.filter(q => !seasonState.eliminated.includes(q.id)).sort((a, b) => {
+      const rank = q => q.track.includes('WINNER') ? 0 : q.track.includes('RUNNERUP') ? 1 : q.track.includes('THIRD') ? 2 : 3;
+      return rank(a) - rank(b);
+    }),
     ...[...seasonState.eliminated].reverse().map(id => cast.find(q => q.id === id))
   ];
 
@@ -689,9 +927,11 @@ function buildChartHTML() {
     let row = `<tr><td style="text-align:left; font-weight:700;">${q.name}</td>`;
     for (let i = 0; i < maxEp; i++) {
       const st = q.track[i] || '';
-      row += `<td class="${st ? 'st-' + st : ''}">${st}</td>`;
+      const label = st === 'THIRD' ? '3RD' : st;
+      row += `<td class="${st ? 'st-' + st : ''}">${label}</td>`;
     }
-    row += `</tr>`;
+    const ppe = calculatePPE(q).toFixed(2);
+    row += `<td style="font-weight:800; color:var(--gold);">${ppe}</td></tr>`;
     return row;
   }).join('');
 
@@ -706,9 +946,14 @@ function nextStep() {
   const ep = seasonState.episodesData[seasonState.episode - 1];
   const steps = getStepsForEpisode(ep);
 
-  // Auto-advance the 3 reveal cards on step 6 if user clicks Continue
   if (!ep.isFinale && seasonState.step === 6 && ep.revealStage < 3) {
     ep.revealStage++;
+    renderCurrentStep();
+    return;
+  }
+
+  if (ep.isFinale && seasonState.step === 2 && ep.finaleStage < 3) {
+    ep.finaleStage++;
     renderCurrentStep();
     return;
   }
