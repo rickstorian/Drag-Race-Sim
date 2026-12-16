@@ -8,7 +8,8 @@ let seasonState = {
   episode: 1,
   step: 0,
   episodesData: [],
-  eliminated: []
+  eliminated: [],
+  seasonPlaylist: []
 };
 
 function pronounSet(p) {
@@ -19,6 +20,7 @@ function pronounSet(p) {
 
 function cap(str) { return str.charAt(0).toUpperCase() + str.slice(1); }
 function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffleArray(arr) { return [...arr].sort(() => Math.random() - 0.5); }
 
 function drawUniqueLines(pool, count) {
   const copy = [...pool];
@@ -31,11 +33,11 @@ function drawUniqueLines(pool, count) {
   return out;
 }
 
-function calculatePPE(queen) {
+function calculatePPEFromTrack(track) {
   const pointsMap = { WIN: 5, HIGH: 4, SAFE: 3, LOW: 2, BTM2: 1, ELIM: 0 };
   let total = 0;
   let count = 0;
-  queen.track.forEach(st => {
+  (track || []).forEach(st => {
     if (st && pointsMap[st] !== undefined) {
       total += pointsMap[st];
       count++;
@@ -56,7 +58,7 @@ function addCustomSong() {
   const inp = document.getElementById('custom-song-input');
   const val = inp.value.trim();
   if (!val) return;
-  songPool.push(val);
+  songPool.unshift(val); // Put newly added song at front so it's easy to see
   localStorage.setItem('dr_songs', JSON.stringify(songPool));
   inp.value = '';
   renderSongTags();
@@ -231,19 +233,119 @@ function deleteSelectedPreset() {
   refreshPresetsDropdown();
 }
 
+/* ---------- NAVIGATION & HEADER BUTTONS ---------- */
 function showScreen(id) {
   ['setup-screen', 'episode-screen', 'chart-screen'].forEach(s => document.getElementById(s).classList.add('hidden'));
   document.getElementById(id).classList.remove('hidden');
+  updateHeaderButtons();
 }
 
-function toggleChartModal() {
-  const chart = document.getElementById('chart-screen');
-  if (chart.classList.contains('hidden')) {
-    renderPlacementChart();
-    showScreen('chart-screen');
-  } else {
-    showScreen(seasonState.active ? 'episode-screen' : 'setup-screen');
+function updateHeaderButtons() {
+  const resumeBtn = document.getElementById('btn-resume-season');
+  const onSetup = !document.getElementById('setup-screen').classList.contains('hidden');
+  resumeBtn.style.display = (seasonState.active && onSetup) ? 'inline-block' : 'none';
+}
+
+function goToSetup() {
+  showScreen('setup-screen');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resumeActiveSeason() {
+  if (!seasonState.active) return;
+  showScreen('episode-screen');
+  renderCurrentStep();
+}
+
+function openChartScreen() {
+  populateChartSeasonSelector();
+  renderSelectedSeasonChart();
+  showScreen('chart-screen');
+}
+
+function closeChartScreen() {
+  showScreen(seasonState.active ? 'episode-screen' : 'setup-screen');
+}
+
+/* ---------- SEASON ARCHIVE (PAST CHARTS) ---------- */
+function getSeasonHistory() {
+  return JSON.parse(localStorage.getItem('dr_season_history') || '[]');
+}
+
+function archiveCompletedSeason(winnerName) {
+  const history = getSeasonHistory();
+  const formatLabels = { regular: "Regular Season", allstars: "All Stars", allwinners: "All Winners" };
+  const orderedCast = getOrderedRoster(cast, seasonState.eliminated).map(q => ({
+    name: q.name,
+    track: [...q.track],
+    ppe: calculatePPEFromTrack(q.track).toFixed(2)
+  }));
+
+  history.unshift({
+    id: Date.now(),
+    title: `Season ${history.length + 1} (${formatLabels[seasonState.format]}) — Winner: ${winnerName}`,
+    date: new Date().toLocaleDateString(),
+    episodesCount: seasonState.episode,
+    roster: orderedCast
+  });
+
+  localStorage.setItem('dr_season_history', JSON.stringify(history));
+}
+
+function populateChartSeasonSelector() {
+  const sel = document.getElementById('chart-season-selector');
+  const history = getSeasonHistory();
+  let options = '';
+
+  if (seasonState.active) {
+    options += `<option value="current">Current Active Season (Episode ${seasonState.episode})</option>`;
   }
+
+  history.forEach((h, idx) => {
+    options += `<option value="hist_${idx}">${h.title} (${h.date})</option>`;
+  });
+
+  if (!options) {
+    options = `<option value="empty">No seasons played yet</option>`;
+  }
+
+  sel.innerHTML = options;
+}
+
+function renderSelectedSeasonChart() {
+  const val = document.getElementById('chart-season-selector').value;
+  const table = document.getElementById('chart-table');
+  const meta = document.getElementById('chart-meta');
+  const delBtn = document.getElementById('btn-delete-history');
+
+  if (val === 'current') {
+    delBtn.style.display = 'none';
+    meta.textContent = `Live standings through Episode ${seasonState.episode}`;
+    table.innerHTML = buildCurrentSeasonChartHTML();
+  } else if (val.startsWith('hist_')) {
+    delBtn.style.display = 'inline-block';
+    const idx = parseInt(val.split('_')[1], 10);
+    const history = getSeasonHistory();
+    const record = history[idx];
+    if (!record) return;
+    meta.textContent = `Archived on ${record.date} • ${record.episodesCount} Episodes`;
+    table.innerHTML = buildArchivedChartHTML(record);
+  } else {
+    delBtn.style.display = 'none';
+    meta.textContent = "Start and finish a season to build your Season Archive!";
+    table.innerHTML = '';
+  }
+}
+
+function deleteSelectedHistory() {
+  const val = document.getElementById('chart-season-selector').value;
+  if (!val.startsWith('hist_')) return;
+  const idx = parseInt(val.split('_')[1], 10);
+  const history = getSeasonHistory();
+  history.splice(idx, 1);
+  localStorage.setItem('dr_season_history', JSON.stringify(history));
+  populateChartSeasonSelector();
+  renderSelectedSeasonChart();
 }
 
 /* ---------- SEASON & EPISODE GENERATION ---------- */
@@ -259,7 +361,8 @@ function startSeason() {
     episode: 1,
     step: 0,
     episodesData: [],
-    eliminated: []
+    eliminated: [],
+    seasonPlaylist: shuffleArray(songPool)
   };
   generateEpisode(1);
   showScreen('episode-screen');
@@ -284,9 +387,8 @@ function generateEpisode(epNum) {
   const runway = isFinale
     ? "Crowning Eleganza"
     : RUNWAY_THEMES[(epNum - 1) % RUNWAY_THEMES.length];
-  const song = songPool[(epNum - 1) % songPool.length];
+  const song = seasonState.seasonPlaylist[(epNum - 1) % seasonState.seasonPlaylist.length];
 
-  // Unique entrance/check-in lines per queen so no repeats in the same episode
   const lineTemplates = drawUniqueLines(
     epNum === 1 ? DIALOGUE_POOLS.entrances : DIALOGUE_POOLS.checkin,
     active.length
@@ -314,71 +416,80 @@ function generateEpisode(epNum) {
 
     if (featuredRel && (q.name === featuredRel.a || q.name === featuredRel.b)) {
       if (featuredRel.type === 'Allies') {
-        outfitScore = Math.min(1, outfitScore + 0.18);
-        challengeScore = Math.min(1, challengeScore + 0.12);
+        outfitScore = Math.min(1, outfitScore + 0.14);
+        challengeScore = Math.min(1, challengeScore + 0.10);
         relLog = `<strong>Alliance Boost:</strong> ${featuredRel.a} and ${featuredRel.b} bounce ideas off each other at the workroom table, elevating both of their <em>${runway}</em> looks.`;
       } else if (featuredRel.type === 'Rivals') {
-        challengeScore = Math.max(0, challengeScore - 0.17);
-        relLog = `<strong>Rivalry Clash:</strong> ${featuredRel.a} and ${featuredRel.b} trade sharp remarks during rehearsal, throwing off their focus ahead of judging.`;
+        challengeScore = Math.max(0, challengeScore - 0.12);
+        relLog = `<strong>Rivalry Clash:</strong> ${featuredRel.a} and ${featuredRel.b} trade sharp remarks during rehearsal, creating palpable tension ahead of judging.`;
       } else if (featuredRel.type === 'Showmance') {
-        outfitScore = Math.min(1, outfitScore + 0.1);
-        challengeScore = Math.max(0, challengeScore - 0.08);
+        outfitScore = Math.min(1, outfitScore + 0.08);
+        challengeScore = Math.max(0, challengeScore - 0.07);
         relLog = `<strong>Showmance Distraction:</strong> ${featuredRel.a} and ${featuredRel.b} spend half of prep flirting at the mirrors instead of running lines.`;
       }
     }
 
     const outfitDesc = outfitScore > 0.7
-      ? highLookPool[idx]
+      ? highLookPool[idx](p)
       : outfitScore > 0.35
-        ? midLookPool[idx]
-        : lowLookPool[idx].replace('${pos}', p.pos);
+        ? midLookPool[idx](p)
+        : lowLookPool[idx](p);
 
     return { queen: q, outfitScore, challengeScore, outfitDesc, relLog, producerBonus: 0, lsBonus: 0 };
   });
 
-  // Producer choices
+  // Producer choices: Pick 3 varied contestants from the cast (not locked to #1 or dead last) and apply moderate, varied nudges
   let producerChoices = [];
   if (!isFinale) {
-    const sortedPreview = [...rawEntries].sort((a, b) => (b.challengeScore + b.outfitScore) - (a.challengeScore + a.outfitScore));
-    const frontQueen = sortedPreview[0].queen;
-    const midQueen = sortedPreview[Math.floor(sortedPreview.length / 2)].queen;
-    const dangerQueen = sortedPreview[sortedPreview.length - 1].queen;
+    const shuffledCast = shuffleArray(active);
+    const q1 = shuffledCast[0];
+    const q2 = shuffledCast[1 % shuffledCast.length];
+    const q3 = shuffledCast[2 % shuffledCast.length];
+
+    // Varied nudge values so an edit can help someone climb to SAFE/HIGH/WIN or still end in a dramatic lip sync
+    const spotlightBoost = 0.08 + (Math.random() * 0.14);
+    const underdogBoost = 0.06 + (Math.random() * 0.14);
+    const dramaSwing = (Math.random() > 0.45 ? -1 : 1) * (0.08 + Math.random() * 0.12);
 
     producerChoices = [
       {
         id: 'spotlight',
-        label: `Spotlight ${frontQueen.name}'s workroom breakthrough (+Challenge boost & +Fan Love)`,
+        label: `Spotlight ${q1.name}'s workroom breakthrough (+Momentum & +Fan Love)`,
         apply: (ep) => {
-          const entry = ep.rawEntries.find(e => e.queen.id === frontQueen.id);
-          if (entry) entry.producerBonus += 0.22;
-          frontQueen.fanLove = Math.min(1, (frontQueen.fanLove || 0.5) + 0.15);
+          const entry = ep.rawEntries.find(e => e.queen.id === q1.id);
+          if (entry) entry.producerBonus += spotlightBoost;
+          q1.fanLove = Math.min(1, (q1.fanLove || 0.5) + 0.15);
         }
       },
       {
         id: 'underdog',
-        label: `Give ${dangerQueen.name} a sympathetic underdog edit (+Fan Love & +Lip Sync fight)`,
+        label: `Give ${q2.name} a sympathetic underdog edit (+Fan Love & +Comeback grit)`,
         apply: (ep) => {
-          const entry = ep.rawEntries.find(e => e.queen.id === dangerQueen.id);
-          if (entry) entry.lsBonus += 0.28;
-          dangerQueen.fanLove = Math.min(1, (dangerQueen.fanLove || 0.5) + 0.2);
+          const entry = ep.rawEntries.find(e => e.queen.id === q2.id);
+          if (entry) {
+            entry.producerBonus += underdogBoost;
+            entry.lsBonus += 0.22;
+          }
+          q2.fanLove = Math.min(1, (q2.fanLove || 0.5) + 0.2);
         }
       },
       {
         id: 'drama',
         label: featuredRel
-          ? `Stir the pot between ${featuredRel.a} & ${featuredRel.b} (High-stakes grudge match odds)`
-          : `Give ${midQueen.name} a shady edit (Shakes up placements & sparks drama)`,
+          ? `Stir the pot between ${featuredRel.a} & ${featuredRel.b} (Unpredictable rivalry ripple)`
+          : `Give ${q3.name} a bold villain/wildcard edit (Shakes up judging & +Fan buzz)`,
         apply: (ep) => {
           if (featuredRel) {
             ep.rawEntries.forEach(e => {
               if (e.queen.name === featuredRel.a || e.queen.name === featuredRel.b) {
-                e.producerBonus -= 0.18;
+                e.producerBonus += dramaSwing;
                 e.queen.fanLove = Math.min(1, (e.queen.fanLove || 0.5) + 0.12);
               }
             });
           } else {
-            const entry = ep.rawEntries.find(e => e.queen.id === midQueen.id);
-            if (entry) entry.producerBonus -= 0.2;
+            const entry = ep.rawEntries.find(e => e.queen.id === q3.id);
+            if (entry) entry.producerBonus += dramaSwing;
+            q3.fanLove = Math.min(1, (q3.fanLove || 0.5) + 0.12);
           }
         }
       }
@@ -399,9 +510,8 @@ function generateEpisode(epNum) {
 
   seasonState.episodesData[epNum - 1] = epObj;
   recalculateEpisodeOutcomes(epObj);
-  epObj.untuckedLine = pickRandom(DIALOGUE_POOLS.untucked)(epObj);
+  refreshUntuckedText(epObj);
 
-  // Chance for a new dynamic relationship to form during Untucked
   if (!isFinale && epObj.btm2.length === 2 && Math.random() < 0.35) {
     const q1 = epObj.btm2[0].name;
     const q2 = epObj.safe.length ? epObj.safe[0].name : epObj.win.name;
@@ -409,6 +519,12 @@ function generateEpisode(epNum) {
       epObj.dynamicRelShift = { a: q1, b: q2, type: Math.random() > 0.5 ? 'Rivals' : 'Allies' };
     }
   }
+}
+
+function refreshUntuckedText(ep) {
+  if (ep.isFinale) return;
+  const critiqued = [ep.win, ...ep.high, ...ep.low, ...ep.btm2];
+  ep.untuckedLine = pickRandom(DIALOGUE_POOLS.untucked)(critiqued, ep.safe);
 }
 
 function recalculateEpisodeOutcomes(ep) {
@@ -420,13 +536,12 @@ function recalculateEpisodeOutcomes(ep) {
 
   if (ep.isFinale) {
     ep.finaleBreakdown = ep.scored.map(s => {
-      const ppe = calculatePPE(s.queen);
+      const ppe = calculatePPEFromTrack(s.queen.track);
       const ppeNorm = ppe / 5;
       const finalePerf = s.total;
       const fanLove = s.queen.fanLove || 0.5;
       const winsCount = s.queen.track.filter(t => t === 'WIN').length;
 
-      // 45% Track Record/PPE, 35% Finale Runway & Verse, 20% Audience Reception
       const finaleComposite = (ppeNorm * 0.45) + (finalePerf * 0.35) + (fanLove * 0.20);
       return {
         queen: s.queen,
@@ -491,7 +606,7 @@ function selectProducerChoice(choiceId) {
   const choice = ep.producerChoices.find(c => c.id === choiceId);
   if (choice) choice.apply(ep);
   recalculateEpisodeOutcomes(ep);
-  ep.untuckedLine = pickRandom(DIALOGUE_POOLS.untucked)(ep);
+  refreshUntuckedText(ep);
   renderCurrentStep();
 }
 
@@ -569,7 +684,7 @@ function renderCurrentStep() {
       const relLogEntry = ep.rawEntries.find(e => e.relLog);
       const relHTML = relLogEntry
         ? `<div class="log-entry rel">${relLogEntry.relLog}</div>`
-        : `<div class="log-entry">${ep.win.name} locks in early while ${ep.btm2[0].name} second-guesses ${pronounSet(ep.btm2[0].pronouns).pos} strategy.</div>`;
+        : `<div class="log-entry">Everyone locks in at their stations, trading playful shade across the tables as the clock ticks down.</div>`;
 
       const choicesHTML = ep.producerChoices.map(c => `
         <button class="choice-btn ${ep.selectedChoiceId === c.id ? 'selected' : ''}" onclick="selectProducerChoice('${c.id}')">
@@ -600,7 +715,7 @@ function renderCurrentStep() {
       const rivalryInBtm = ep.featuredRel && ep.featuredRel.type === 'Rivals' &&
         ep.btm2.some(q => q.name === ep.featuredRel.a) && ep.btm2.some(q => q.name === ep.featuredRel.b);
       const grudgeNote = rivalryInBtm
-        ? `<div class="log-entry rel"><strong>🔥 Rivalry Fallout:</strong> ${ep.featuredRel.a} and ${ep.featuredRel.b} throw each other under the bus on the main stage—landing BOTH of them in the Bottom 2!</div>`
+        ? `<div class="log-entry rel"><strong>🔥 Rivalry Fallout:</strong> ${ep.featuredRel.a} and ${ep.featuredRel.b} throw each other under the bus during critiques—putting BOTH of them in hot water!</div>`
         : '';
 
       box.innerHTML = `
@@ -627,7 +742,7 @@ function renderCurrentStep() {
 
     case 7:
       commitEpisodeResults(ep);
-      box.innerHTML = `<div style="overflow-x:auto;"><table>${buildChartHTML()}</table></div>`;
+      box.innerHTML = `<div style="overflow-x:auto;"><table>${buildCurrentSeasonChartHTML()}</table></div>`;
       break;
   }
 }
@@ -719,6 +834,11 @@ function renderFinaleStep(ep, step, box) {
       </div>
     ` : '';
 
+    // Only show the final Placement Chart once Card 3 (Crowning) is unlocked!
+    const finaleChartHTML = ep.finaleStage >= 3
+      ? `<div style="overflow-x:auto;"><table>${buildCurrentSeasonChartHTML()}</table></div>`
+      : '';
+
     box.innerHTML = `
       <div class="row" style="margin-bottom:10px;">
         <button class="secondary small" onclick="setFinaleStage(1)">1. Top 2 Cut</button>
@@ -739,7 +859,7 @@ function renderFinaleStep(ep, step, box) {
           <button class="secondary small" onclick='saveWinnerToHallOfFame(${JSON.stringify(ep.winner).replace(/'/g, "&#39;")})'>+ Save Winner to All Winners Cast</button>
         </div>
       </div>
-      <div style="overflow-x:auto;"><table>${buildChartHTML()}</table></div>
+      ${finaleChartHTML}
     `;
   }
 }
@@ -756,6 +876,7 @@ function commitEpisodeResults(ep) {
     ep.winner.track[ep.epNum - 1] = 'WINNER';
     ep.runnerUp.track[ep.epNum - 1] = 'RUNNERUP';
     if (ep.thirdPlace) ep.thirdPlace.track[ep.epNum - 1] = 'THIRD';
+    archiveCompletedSeason(ep.winner.name);
     return;
   }
 
@@ -778,20 +899,23 @@ function commitEpisodeResults(ep) {
   }
 }
 
-function buildChartHTML() {
+function getOrderedRoster(rosterList, elimIds) {
+  return [
+    ...rosterList.filter(q => !elimIds.includes(q.id)).sort((a, b) => {
+      const rank = q => q.track.includes('WINNER') ? 0 : q.track.includes('RUNNERUP') ? 1 : q.track.includes('THIRD') ? 2 : 3;
+      return rank(a) - rank(b);
+    }),
+    ...[...elimIds].reverse().map(id => rosterList.find(q => q.id === id)).filter(Boolean)
+  ];
+}
+
+function buildCurrentSeasonChartHTML() {
   const maxEp = seasonState.episode;
   let head = `<tr><th>Contestant</th>`;
   for (let i = 1; i <= maxEp; i++) head += `<th>Ep ${i}</th>`;
   head += `<th>PPE</th></tr>`;
 
-  const ordered = [
-    ...cast.filter(q => !seasonState.eliminated.includes(q.id)).sort((a, b) => {
-      const rank = q => q.track.includes('WINNER') ? 0 : q.track.includes('RUNNERUP') ? 1 : q.track.includes('THIRD') ? 2 : 3;
-      return rank(a) - rank(b);
-    }),
-    ...[...seasonState.eliminated].reverse().map(id => cast.find(q => q.id === id))
-  ];
-
+  const ordered = getOrderedRoster(cast, seasonState.eliminated);
   const rows = ordered.map(q => {
     let row = `<tr><td style="text-align:left; font-weight:700;">${q.name}</td>`;
     for (let i = 0; i < maxEp; i++) {
@@ -799,7 +923,7 @@ function buildChartHTML() {
       const label = st === 'THIRD' ? '3RD' : st;
       row += `<td class="${st ? 'st-' + st : ''}">${label}</td>`;
     }
-    const ppe = calculatePPE(q).toFixed(2);
+    const ppe = calculatePPEFromTrack(q.track).toFixed(2);
     row += `<td style="font-weight:800; color:var(--gold);">${ppe}</td></tr>`;
     return row;
   }).join('');
@@ -807,8 +931,24 @@ function buildChartHTML() {
   return head + rows;
 }
 
-function renderPlacementChart() {
-  document.getElementById('chart-table').innerHTML = buildChartHTML();
+function buildArchivedChartHTML(record) {
+  const maxEp = record.episodesCount;
+  let head = `<tr><th>Contestant</th>`;
+  for (let i = 1; i <= maxEp; i++) head += `<th>Ep ${i}</th>`;
+  head += `<th>PPE</th></tr>`;
+
+  const rows = record.roster.map(q => {
+    let row = `<tr><td style="text-align:left; font-weight:700;">${q.name}</td>`;
+    for (let i = 0; i < maxEp; i++) {
+      const st = q.track[i] || '';
+      const label = st === 'THIRD' ? '3RD' : st;
+      row += `<td class="${st ? 'st-' + st : ''}">${label}</td>`;
+    }
+    row += `<td style="font-weight:800; color:var(--gold);">${q.ppe}</td></tr>`;
+    return row;
+  }).join('');
+
+  return head + rows;
 }
 
 function nextStep() {
@@ -832,7 +972,7 @@ function nextStep() {
     renderCurrentStep();
   } else if (ep.isFinale) {
     seasonState.active = false;
-    showScreen('setup-screen');
+    goToSetup();
   } else {
     seasonState.episode++;
     seasonState.step = 0;
