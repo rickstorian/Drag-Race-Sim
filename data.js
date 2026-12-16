@@ -48,12 +48,12 @@ const DEFAULT_LIP_SYNC_SONGS = [
 
 const DIALOGUE_POOLS = {
   entrances: [
-    (q, p) => `${q.name} struts through the doorway serving pure ${q.vibe || 'star power'}, striking a pose before ${p.sub} claims a station.`,
+    (q, p) => `${q.name} struts through the doorway serving pure ${q.vibe || "star power"}, striking a pose before ${p.sub} claims a station.`,
     (q, p) => `${q.name} enters with a deadpan one-liner that immediately turns heads across the workroom.`,
     (q, p) => `${q.name} walks in looking completely unbothered, sizing up the room as ${p.sub} drops ${p.pos} bags.`,
     (q, p) => `${q.name} makes a theatrical entrance, spinning in the center of the floor before eyeing the competition.`,
     (q, p) => `${q.name} steps into the light with effortless confidence, already calculating ${p.pos} next move.`,
-    (q, p) => `${q.name} arrives with a sharp smirk, letting everyone know ${p.sub} didn't come here to play safe.`,
+    (q, p) => `${q.name} arrives with a sharp smirk, letting everyone know ${p.sub} did not come here to play safe.`,
     (q, p) => `${q.name} sweeps into the workroom like ${p.sub} already owns the main stage.`,
     (q, p) => `${q.name} pauses at the entrance to let the camera catch every angle before strolling over to the mirrors.`
   ],
@@ -61,32 +61,33 @@ const DIALOGUE_POOLS = {
     (q, p) => `${q.name} wipes away the mirror message from last week, determined to lock in a win tonight.`,
     (q, p) => `${q.name} sips ${p.pos} morning coffee quietly, watching to see who is feeling threatened.`,
     (q, p) => `${q.name} stretches by the fabric wall, ready to shake off last episode's critiques.`,
-    (q, p) => `${q.name} checks in at the main table, already brainstorming how to stand out in ${q.vibe || 'today\'s challenge'}.`,
+    (q, p) => `${q.name} checks in at the main table, already brainstorming how to stand out in ${q.vibe || "the main challenge"}.`,
     (q, p) => `${q.name} trades knowing glances across the room as everyone gathers around the worktable.`,
     (q, p) => `${q.name} adjusts ${p.pos} station setup, visibly hungry to prove ${p.sub} belongs in the endgame.`
   ],
   runwayHigh: [
-    "jaw-dropping couture that stops the judges in their tracks",
-    "a razor-sharp silhouette with immaculate detailing from head to toe",
-    "high-fashion drama with a reveal that gets an audible gasp from the panel",
-    "editorial perfection tailored to the inch"
+    (p) => "jaw-dropping couture that stops the judges in their tracks",
+    (p) => "a razor-sharp silhouette with immaculate detailing from head to toe",
+    (p) => "high-fashion drama with a reveal that gets an audible gasp from the panel",
+    (p) => "editorial perfection tailored to the inch"
   ],
   runwayMid: [
-    "a polished, cohesive look that hits the theme cleanly",
-    "a stylish ensemble with strong hair and makeup, though slightly safe",
-    "a well-constructed outfit that sells the fantasy on the walk",
-    "a solid garment elevated by fierce runway attitude"
+    (p) => "a polished, cohesive look that hits the theme cleanly",
+    (p) => "a stylish ensemble with strong hair and makeup, though slightly safe",
+    (p) => "a well-constructed outfit that sells the fantasy on the walk",
+    (p) => "a solid garment elevated by fierce runway attitude"
   ],
   runwayLow: [
-    "a risky silhouette with visible hem issues that divided the panel",
-    "an unfinished concept that feels half-baked under the stage lights",
-    "a confusing mix of textures that swallowed ${pos} proportions",
-    "a last-minute outfit that missed the brief"
+    (p) => "a risky silhouette with visible hem issues that divided the panel",
+    (p) => "an unfinished concept that feels half-baked under the stage lights",
+    (p) => `a confusing mix of textures that swallowed ${p.pos} proportions`,
+    (p) => "a last-minute outfit that missed the brief"
   ],
+  // Spoiler-free Untucked lines: ONLY references critiqued queens (tops & bottoms) without revealing who is lip-syncing or what the song is!
   untucked: [
-    (ep) => `Backstage in Untucked, <strong>${ep.btm2[0].name}</strong> and <strong>${ep.btm2[1].name}</strong> put on headphones to drill the lyrics to <em>${ep.song}</em> while the safe cast debates who really deserved to be in the top.`,
-    (ep) => `Tension hangs heavy in the Untucked lounge as <strong>${ep.btm2[0].name}</strong> questions the judges' critiques, prompting <strong>${ep.win.name}</strong> to defend the panel's decision.`,
-    (ep) => `In Untucked, <strong>${ep.btm2[1].name}</strong> vows to fight tooth and nail during <em>${ep.song}</em>, while ${ep.safe.length ? ep.safe[0].name : ep.win.name} quietly stirs the pot over cocktails.`,
-    (ep) => `Emotions run high backstage—<strong>${ep.btm2[0].name}</strong> and <strong>${ep.btm2[1].name}</strong> share a tense silence before heading back to the main stage for <em>${ep.song}</em>.`
+    (critiqued, safe) => `Backstage in Untucked, the critiqued group (${critiqued.map(q => `<strong>${q.name}</strong>`).join(', ')}) unpacks every word from the judges while waiting for the final verdict.`,
+    (critiqued, safe) => `Tension hangs heavy in the Untucked lounge as <strong>${critiqued[critiqued.length - 1].name}</strong> pushes back against the judges' notes, while <strong>${critiqued[0].name}</strong> tries to stay composed.`,
+    (critiqued, safe) => `In Untucked, everyone who was kept on stage reviews their choreography in silence—nobody knows who will be called to lip-sync when the lights dim.`,
+    (critiqued, safe) => `Over cocktails in Untucked, ${safe.length ? `<strong>${safe[0].name}</strong> asks` : 'the room debates'} who is in real danger tonight as <strong>${critiqued[critiqued.length - 2]?.name || critiqued[0].name}</strong> and <strong>${critiqued[critiqued.length - 1].name}</strong> quietly brace for the call.`
   ]
 };
