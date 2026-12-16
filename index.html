@@ -11,8 +11,9 @@
   <header>
     <h1>👑 Drag Race Simulator</h1>
     <div class="row" style="flex:0 0 auto;">
-      <button class="secondary small" onclick="showScreen('setup-screen')">Cast & Setup</button>
-      <button class="secondary small" onclick="toggleChartModal()">Placement Chart</button>
+      <button class="secondary small" id="btn-resume-season" style="display:none; border-color:var(--gold); color:var(--gold);" onclick="resumeActiveSeason()">▶ Resume Season</button>
+      <button class="secondary small" onclick="goToSetup()">Cast & Setup</button>
+      <button class="secondary small" onclick="openChartScreen()">Placement Chart</button>
     </div>
   </header>
 
@@ -103,9 +104,9 @@
 
     <div class="card">
       <h3>Custom Lip-Sync Song Playlist</h3>
-      <p class="muted-note">Add your favorite songs to the season pool (saved automatically).</p>
+      <p class="muted-note">Add your favorite songs (press Enter or click + Add Song). Shuffled into every season!</p>
       <div class="row">
-        <input type="text" id="custom-song-input" placeholder="e.g., Good Luck, Babe! — Chappell Roan">
+        <input type="text" id="custom-song-input" placeholder="e.g., Good Luck, Babe! — Chappell Roan" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomSong();}">
         <button class="secondary" style="flex:0 0 auto;" onclick="addCustomSong()">+ Add Song</button>
         <button class="secondary small" style="flex:0 0 auto;" onclick="resetSongs()">Reset Default Songs</button>
       </div>
@@ -131,14 +132,24 @@
     </div>
   </div>
 
-  <!-- SCREEN 3: PLACEMENT CHART MODAL -->
+  <!-- SCREEN 3: PLACEMENT CHART & ARCHIVE MODAL -->
   <div id="chart-screen" class="hidden">
     <div class="card">
-      <div class="row" style="justify-content:space-between;">
-        <h2 style="margin:0;">Season Track Record & PPE</h2>
-        <button class="secondary small" onclick="toggleChartModal()">Close Chart</button>
+      <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+        <h2 style="margin:0;">Track Record & Season Archive</h2>
+        <button class="secondary small" onclick="closeChartScreen()">Close Chart</button>
       </div>
-      <div style="margin-top:14px; overflow-x:auto;">
+      <div class="row" style="margin-bottom:12px;">
+        <div>
+          <label>Select Season to View</label>
+          <select id="chart-season-selector" onchange="renderSelectedSeasonChart()"></select>
+        </div>
+        <div style="flex:0 0 auto; align-self:flex-end;">
+          <button class="secondary small" id="btn-delete-history" onclick="deleteSelectedHistory()" style="margin-bottom:10px;">Delete Archived Season</button>
+        </div>
+      </div>
+      <div id="chart-meta" class="muted-note" style="margin-bottom:10px;"></div>
+      <div style="overflow-x:auto;">
         <table id="chart-table"></table>
       </div>
     </div>
