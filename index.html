@@ -477,3 +477,717 @@ function applyArchetype() {
 }
 function randomizeSliders() {
   document.getElementById('q-archetype').value = 'custom';
+  STAT_KEYS.forEach(k => { document.getElementById('st-'+k).value = Math.floor(Math.random()*7)+4; syncSlider(k); });
+}
+function editContestant(id) {
+  const q = cast.find(c => c.id === id); if (!q) return;
+  editingId = id;
+  document.getElementById('creator-heading').textContent = `Editing: ${q.name}`;
+  document.getElementById('btn-save-contestant').textContent = "Save Changes";
+  document.getElementById('btn-cancel-edit').classList.remove('hidden');
+  document.getElementById('q-name').value = q.name;
+  document.getElementById('q-pronouns').value = q.pronouns;
+  document.getElementById('q-archetype').value = 'custom';
+  document.getElementById('q-photo').value = '';
+  document.getElementById('q-photo-url').value = '';
+  STAT_KEYS.forEach(k => { document.getElementById('st-'+k).value = q.stats[k] || 7; syncSlider(k); });
+  renderCast();
+  document.getElementById('creator-card').scrollIntoView({ behavior: 'smooth' });
+}
+function cancelEdit() {
+  editingId = null;
+  document.getElementById('creator-heading').textContent = "Create Contestant";
+  document.getElementById('btn-save-contestant').textContent = "Create Contestant";
+  document.getElementById('btn-cancel-edit').classList.add('hidden');
+  document.getElementById('q-name').value = '';
+  document.getElementById('q-photo').value = '';
+  document.getElementById('q-photo-url').value = '';
+  renderCast();
+}
+function saveContestant() {
+  const name = document.getElementById('q-name').value.trim();
+  if (!name) return alert("Enter a contestant name!");
+  const pronouns = document.getElementById('q-pronouns').value;
+  const stats = {}; STAT_KEYS.forEach(k => stats[k] = parseInt(document.getElementById('st-'+k).value, 10));
+  const url = document.getElementById('q-photo-url').value.trim();
+  const file = document.getElementById('q-photo').files[0];
+
+  const finish = photoData => {
+    if (editingId !== null) {
+      const existing = cast.find(c => c.id === editingId);
+      if (existing) { existing.name = name; existing.pronouns = pronouns; existing.stats = stats; if (photoData) existing.photo = photoData; }
+      cancelEdit();
+    } else {
+      cast.push({ id: Date.now()+Math.random(), name, pronouns, stats, photo: photoData || DEFAULT_AVATAR, track: [], growthNote: '' });
+      document.getElementById('q-name').value = ''; document.getElementById('q-photo').value = ''; document.getElementById('q-photo-url').value = '';
+      renderCast();
+    }
+    document.getElementById('ready-cast-count').textContent = cast.length;
+  };
+  if (file) { const r = new FileReader(); r.onload = e => finish(e.target.result); r.readAsDataURL(file); }
+  else finish(url || null);
+}
+function renderCast() {
+  document.getElementById('cast-count').textContent = cast.length;
+  document.getElementById('ready-cast-count').textContent = cast.length;
+  document.getElementById('cast-grid').innerHTML = cast.map((q, i) => `
+    <div class="queen-card ${editingId === q.id ? 'editing' : ''}">
+      <img src="${q.photo || DEFAULT_AVATAR}" class="avatar">
+      <div style="font-weight:800;">${q.name}</div>
+      <div class="muted" style="font-size:0.75rem; margin-bottom:6px;">${q.pronouns}</div>
+      ${q.growthNote ? `<div class="badge b-twist" style="margin-bottom:6px;">${q.growthNote}</div>` : ''}
+      <div class="row" style="gap:6px; justify-content:center;">
+        <button class="secondary small" onclick="editContestant(${q.id})">Edit</button>
+        <button class="secondary small" onclick="if(editingId===${q.id})cancelEdit(); cast.splice(${i},1); renderCast();">Del</button>
+      </div>
+    </div>
+  `).join('');
+}
+function loadSampleCast() {
+  cancelEdit();
+  cast = [
+    { id:1, name:"Stiles Stilinski", pronouns:"he/him", photo:DEFAULT_AVATAR, stats:{acting:7,comedy:9,dance:5,design:4,improv:9,lipsync:6,runway:5}, track:[], growthNote:'' },
+    { id:2, name:"Chanel Oberlin", pronouns:"she/her", photo:DEFAULT_AVATAR, stats:{acting:6,comedy:8,dance:5,design:9,improv:7,lipsync:5,runway:10}, track:[], growthNote:'' },
+    { id:3, name:"Santana Lopez", pronouns:"she/her", photo:DEFAULT_AVATAR, stats:{acting:7,comedy:8,dance:8,design:6,improv:8,lipsync:9,runway:7}, track:[], growthNote:'' },
+    { id:4, name:"Alison DiLaurentis", pronouns:"she/her", photo:DEFAULT_AVATAR, stats:{acting:9,comedy:6,dance:6,design:7,improv:8,lipsync:6,runway:8}, track:[], growthNote:'' },
+    { id:5, name:"Buffy Summers", pronouns:"she/her", photo:DEFAULT_AVATAR, stats:{acting:7,comedy:6,dance:9,design:5,improv:6,lipsync:9,runway:6}, track:[], growthNote:'' },
+    { id:6, name:"Spencer Hastings", pronouns:"she/her", photo:DEFAULT_AVATAR, stats:{acting:8,comedy:7,dance:6,design:8,improv:8,lipsync:6,runway:8}, track:[], growthNote:'' },
+    { id:7, name:"Amy Juergens", pronouns:"she/her", photo:DEFAULT_AVATAR, stats:{acting:5,comedy:6,dance:5,design:5,improv:5,lipsync:6,runway:6}, track:[], growthNote:'' },
+    { id:8, name:"Blair Waldorf", pronouns:"she/her", photo:DEFAULT_AVATAR, stats:{acting:7,comedy:6,dance:5,design:10,improv:6,lipsync:5,runway:10}, track:[], growthNote:'' }
+  ];
+  renderCast();
+}
+
+/* ---------- ALUMNI, PRESETS, SONGS & EXPORT/IMPORT ---------- */
+function getAlumni() { return JSON.parse(localStorage.getItem('dr6_alumni') || '[]'); }
+function getHistory() { return JSON.parse(localStorage.getItem('dr6_history') || '[]'); }
+
+function exportSave() {
+  const data = {
+    songs, customRunways, customChallenges,
+    alumni: getAlumni(),
+    history: getHistory(),
+    presets: JSON.parse(localStorage.getItem('dr6_presets') || '{}')
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `drag-race-sim-save-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+function importSave(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const d = JSON.parse(ev.target.result);
+      if (d.songs) { songs = d.songs; localStorage.setItem('dr6_songs', JSON.stringify(songs)); }
+      if (d.customRunways) { customRunways = d.customRunways; localStorage.setItem('dr6_runways', JSON.stringify(customRunways)); }
+      if (d.customChallenges) { customChallenges = d.customChallenges; localStorage.setItem('dr6_challenges', JSON.stringify(customChallenges)); }
+      if (d.alumni) localStorage.setItem('dr6_alumni', JSON.stringify(d.alumni));
+      if (d.history) localStorage.setItem('dr6_history', JSON.stringify(d.history));
+      if (d.presets) localStorage.setItem('dr6_presets', JSON.stringify(d.presets));
+      renderHallOfFame(); populateHistorySel(); renderHistoryChart(); refreshPresets(); updateUnlocks();
+      alert("Save imported successfully!");
+    } catch { alert("Invalid save file."); }
+  };
+  r.readAsText(file);
+}
+
+function updateUnlocks() {
+  const alumni = getAlumni();
+  const winners = alumni.filter(a => a.won);
+  const asOpt = document.getElementById('opt-allstars');
+  const awOpt = document.getElementById('opt-allwinners');
+  asOpt.disabled = alumni.length < 4;
+  asOpt.textContent = alumni.length >= 4 ? `All Stars (${alumni.length} Alumni Ready)` : "🔒 All Stars (Finish 1 Regular Season to Unlock)";
+  awOpt.disabled = winners.length < 4;
+  awOpt.textContent = winners.length >= 4 ? `All Winners (${winners.length} Winners Ready)` : `🔒 All Winners (${winners.length}/4 Winners Crowned)`;
+  document.getElementById('alumni-status').textContent = alumni.length
+    ? `Alumni Hall: ${alumni.length} contestants recorded (${winners.length} winner(s)). Returning alumni receive automatic cross-season growth!`
+    : "Finish your first Regular Season to unlock All Stars & cross-season stat growth.";
+}
+function loadAlumniForAllStars() {
+  const fmt = document.getElementById('season-format').value;
+  const alumni = getAlumni();
+  if (!alumni.length) return alert("Finish a Regular Season first!");
+  const pool = fmt === 'allwinners' ? alumni.filter(a => a.won) : alumni;
+  if (pool.length < 4) return alert("Need at least 4 eligible alumni for that format!");
+  cancelEdit();
+  cast = pool.slice(0, 12).map(a => ({ id: Date.now()+Math.random(), name: a.name, pronouns: a.pronouns, photo: a.photo || DEFAULT_AVATAR, stats: { ...a.stats }, track: [], growthNote: a.growthNote || 'Veteran' }));
+  renderCast();
+}
+function saveCurrentPreset() {
+  const n = document.getElementById('preset-name').value.trim();
+  if (!n || cast.length < 4) return alert("Enter a name and have at least 4 contestants.");
+  const p = JSON.parse(localStorage.getItem('dr6_presets') || '{}');
+  p[n] = cast; localStorage.setItem('dr6_presets', JSON.stringify(p)); refreshPresets(); alert(`Saved "${n}"!`);
+}
+function refreshPresets() {
+  const p = JSON.parse(localStorage.getItem('dr6_presets') || '{}');
+  document.getElementById('saved-casts-dropdown').innerHTML = Object.keys(p).length ? Object.keys(p).map(k => `<option value="${k}">${k}</option>`).join('') : '<option value="">None saved</option>';
+}
+function loadSelectedPreset() {
+  const p = JSON.parse(localStorage.getItem('dr6_presets') || '{}');
+  const k = document.getElementById('saved-casts-dropdown').value;
+  if (!p[k]) return; cancelEdit(); cast = JSON.parse(JSON.stringify(p[k])); cast.forEach(q => q.track = []); renderCast();
+}
+function deleteSelectedPreset() {
+  const p = JSON.parse(localStorage.getItem('dr6_presets') || '{}');
+  delete p[document.getElementById('saved-casts-dropdown').value];
+  localStorage.setItem('dr6_presets', JSON.stringify(p)); refreshPresets();
+}
+function renderSongs() {
+  document.getElementById('song-tags').innerHTML = songs.map((s,i) => `<div class="song-tag">${s}<span onclick="songs.splice(${i},1);localStorage.setItem('dr6_songs',JSON.stringify(songs));renderSongs();">×</span></div>`).join('');
+}
+function addSong() {
+  const inp = document.getElementById('song-input'); if (!inp.value.trim()) return;
+  songs.unshift(inp.value.trim()); localStorage.setItem('dr6_songs', JSON.stringify(songs)); inp.value = ''; renderSongs();
+}
+function resetSongs() { songs = [...DEFAULT_SONGS]; localStorage.setItem('dr6_songs', JSON.stringify(songs)); renderSongs(); }
+
+/* ---------- SEASON ENGINE ---------- */
+function startSeason() {
+  if (cast.length < 4) return alert("Add at least 4 contestants!");
+  const fmt = document.getElementById('season-format').value;
+  if (fmt === 'allstars' && getAlumni().length < 4) return alert("Finish 1 Regular Season to unlock All Stars!");
+  if (fmt === 'allwinners' && getAlumni().filter(a => a.won).length < 4) return alert("Crown 4 winners first to unlock All Winners!");
+
+  cast.forEach(q => q.track = []);
+  rels = {};
+  const useChocolate = document.getElementById('opt-chocolate').checked;
+  season = {
+    active: true, format: fmt,
+    premiereNonElim: document.getElementById('opt-premiere-nonelim').checked,
+    allowDoubles: document.getElementById('opt-double-outcomes').checked,
+    useChocolate,
+    useReturn: document.getElementById('opt-return').checked,
+    allowBadSnatch: document.getElementById('opt-badsnatch').checked,
+    legacyLipstick: document.getElementById('opt-lipstick').checked && fmt === 'allstars',
+    runwayHeavy: document.getElementById('opt-runway-weight').checked,
+    useLaLaPaRuZa: document.getElementById('opt-lalaparuza').checked,
+    goldHolderId: useChocolate ? pick(cast).id : null,
+    goldUsed: false, returnDone: false,
+    ep: 1, step: 0, eps: [], elim: [],
+    playlist: shuffle(songs), askedWhoGoHomeCount: 0,
+    lastEliminatedName: null, lastMirrorMsg: null, lalaWinner: null
+  };
+  genEpisode(1);
+  switchTab('play');
+  renderStep();
+}
+
+function getActive() { return cast.filter(q => !season.elim.includes(q.id)); }
+
+function genEpisode(epNum) {
+  const active = getActive();
+
+  // Mid-Season Return Challenge
+  if (season.useReturn && !season.returnDone && season.elim.length >= 3 && active.length >= 4 && active.length <= Math.ceil(cast.length / 2)) {
+    genReturnEpisode(epNum, active);
+    return;
+  }
+
+  // Optional Pre-Finale LaLaPaRuZa Smackdown
+  const prevEp = epNum > 1 ? season.eps[epNum - 2] : null;
+  if (active.length <= 3 && season.useLaLaPaRuZa && season.elim.length >= 4 && (!prevEp || prevEp.type !== 'LALAPARUZA')) {
+    genLaLaPaRuZaEpisode(epNum, active);
+    return;
+  }
+  if (active.length <= 3) {
+    genFinaleEpisode(epNum, active);
+    return;
+  }
+
+  const isPremiere = epNum === 1;
+  const isPremiereTop2 = isPremiere && season.premiereNonElim;
+  const baseCh = DEFAULT_CHALLENGES[(epNum - 1) % DEFAULT_CHALLENGES.length];
+  const chTitle = customChallenges.length && Math.random() < 0.45 ? pick(customChallenges) : baseCh.title;
+  const chRunway = customRunways.length && Math.random() < 0.55 ? pick(customRunways) : baseCh.runway;
+  const ch = { ...baseCh, title: chTitle, runway: chRunway };
+
+  const mini = MINI_CHALLENGES[(epNum - 1) % MINI_CHALLENGES.length];
+  const miniWinner = pick(active);
+  const song = season.playlist[(epNum - 1) % season.playlist.length];
+
+  const entranceLines = isPremiere ? shuffle(ENTRANCE_LINES).map((fn, i) => active[i] ? { q: active[i], text: fn(active.length) } : null).filter(Boolean) : [];
+
+  // Score weighting: 50/50 if Runway Matters More is on, else 70/30 challenge/runway
+  const chW = season.runwayHeavy ? 0.5 : 0.7;
+  const rwW = season.runwayHeavy ? 0.5 : 0.3;
+
+  const scored = active.map(q => {
+    const statAvg = ch.skills.reduce((sum,k) => sum + (q.stats[k] || 6), 0) / ch.skills.length;
+    const runwayStat = q.stats.runway || 6;
+    const statPart = ((statAvg * chW) + (runwayStat * rwW)) / 10;
+    const score = (statPart * 0.6) + (Math.random() * 0.4);
+    const tier = score >= 0.70 ? 'GREAT' : score >= 0.48 ? 'GOOD' : 'BAD';
+    let note = '';
+    if (tier === 'GREAT') note = statAvg >= 7.5 ? `Nailed ${ch.skillLabel} + runway` : `Surprise breakout!`;
+    else if (tier === 'GOOD') note = runwayStat >= 7.5 ? `Saved by strong runway` : `Solid, safe showing`;
+    else note = statAvg <= 5.5 ? `Struggled in ${ch.skillLabel}` : `Uncharacteristic off week`;
+    return { q, score, tier, note };
+  }).sort((a,b) => b.score - a.score);
+
+  const pair = shuffle(active).slice(0, 2);
+  const mirrorChat = pair.length === 2 ? pick(MIRROR_CHAT_TOPICS)(pair[0], pair[1], epNum) : '';
+
+  const isBadSnatch = season.allowBadSnatch && !isPremiereTop2 && ch.isSnatch && active.length >= 5 && Math.random() < 0.18;
+  const isDoubleWin = !isPremiereTop2 && !isBadSnatch && !season.legacyLipstick && active.length >= 5 && Math.random() < 0.06;
+  const isAllStarsQuit = !isPremiereTop2 && season.format === 'allstars' && active.length >= 5 && Math.random() < 0.06;
+
+  let topGroup = [], btmGroup = [], safe = [], winners = [], top2Legacy = [], btm2 = [];
+  if (isPremiereTop2 || (season.legacyLipstick && !isBadSnatch)) {
+    top2Legacy = [scored[0].q, scored[1].q];
+    if (active.length === 4) { topGroup = top2Legacy; btmGroup = [scored[2].q, scored[3].q]; safe = []; }
+    else {
+      const tCount = Math.min(3, Math.max(2, active.length - 3));
+      topGroup = scored.slice(0, tCount).map(s => s.q);
+      btmGroup = scored.slice(Math.max(tCount, active.length - 3)).map(s => s.q);
+      safe = scored.filter(s => !topGroup.includes(s.q) && !btmGroup.includes(s.q)).map(s => s.q);
+    }
+    btm2 = [scored[active.length - 2].q, scored[active.length - 1].q];
+  } else if (isBadSnatch) {
+    winners = [scored[0].q]; topGroup = winners; btmGroup = scored.slice(1).map(s => s.q); safe = []; btm2 = btmGroup;
+  } else {
+    const winCount = isDoubleWin ? 2 : 1;
+    winners = scored.slice(0, winCount).map(s => s.q);
+    if (active.length === 4) { topGroup = [scored[0].q, scored[1].q]; btmGroup = [scored[2].q, scored[3].q]; safe = []; btm2 = btmGroup; }
+    else if (active.length === 5) { topGroup = [scored[0].q, scored[1].q]; btmGroup = [scored[3].q, scored[4].q]; safe = [scored[2].q]; btm2 = btmGroup; }
+    else {
+      topGroup = scored.slice(0, 3).map(s => s.q);
+      btmGroup = scored.slice(active.length - 3).map(s => s.q);
+      safe = scored.slice(3, active.length - 3).map(s => s.q);
+      btm2 = [scored[active.length - 2].q, scored[active.length - 1].q];
+    }
+  }
+
+  const askWhoGoHome = !isPremiereTop2 && !isBadSnatch && active.length >= 5 && season.askedWhoGoHomeCount < 2 && Math.random() < 0.35;
+  let whoGoHomeVotes = [], voteTally = {};
+  if (askWhoGoHome) {
+    season.askedWhoGoHomeCount++;
+    [...topGroup, ...btmGroup].forEach(q => {
+      const pool = btmGroup.filter(b => b.id !== q.id);
+      const target = pick(pool.length ? pool : btmGroup);
+      setRel(q.name, target.name, 'Rivals');
+      voteTally[target.name] = (voteTally[target.name] || 0) + 1;
+      whoGoHomeVotes.push({ voter: q.name, target: target.name, reason: pick(VOTE_REASONS) });
+    });
+  }
+
+  // Lip sync & Verdict
+  const lipSyncPool = (isPremiereTop2 || (season.legacyLipstick && !isBadSnatch)) ? top2Legacy : btm2;
+  let twistType = null, quitter = null, lsWinner = null, eliminated = [], lsPerformances = [], goldSaved = null;
+
+  if (isAllStarsQuit) {
+    quitter = pick(btm2); twistType = 'QUIT'; eliminated = [quitter];
+  } else {
+    lsPerformances = lipSyncPool.map(q => {
+      const lsScore = ((q.stats.lipsync/10) * 0.55) + (Math.random() * 0.45);
+      const badge = lsScore >= 0.72 ? 'SLAYED' : lsScore >= 0.45 ? 'GOOD' : 'FLOP';
+      return { q, lsScore, badge };
+    }).sort((a,b) => b.lsScore - a.lsScore);
+
+    lsWinner = lsPerformances[0].q;
+
+    if (isPremiereTop2) {
+      winners = [lsWinner]; eliminated = [];
+    } else if (season.legacyLipstick && !isBadSnatch) {
+      winners = [lsWinner];
+      const cut = pick(btm2);
+      if (season.useChocolate && !season.goldUsed && cut.id === season.goldHolderId) {
+        season.goldUsed = true; goldSaved = cut; twistType = 'GOLD'; eliminated = [];
+      } else eliminated = [cut];
+    } else {
+      if (season.allowDoubles && !isBadSnatch && season.format !== 'allwinners') {
+        const bothSlayed = lsPerformances.every(p => p.badge === 'SLAYED');
+        const bothFlopped = lsPerformances.every(p => p.badge === 'FLOP');
+        if (bothSlayed && Math.random() < 0.35) { twistType = 'DOUBLE_SHANTAY'; eliminated = []; }
+        else if (bothFlopped && active.length > 4 && Math.random() < 0.35) { twistType = 'DOUBLE_SASHAY'; eliminated = [btm2[0], btm2[1]]; }
+      }
+      if (!twistType) {
+        if (season.format === 'allwinners') eliminated = [];
+        else {
+          const loser = lsPerformances[lsPerformances.length - 1].q;
+          if (season.useChocolate && !season.goldUsed && loser.id === season.goldHolderId) {
+            season.goldUsed = true; goldSaved = loser; twistType = 'GOLD'; eliminated = [];
+          } else eliminated = [loser];
+        }
+      }
+    }
+  }
+
+  let untuckedRelNote = '';
+  if (active.length >= 2) {
+    const a = pick(topGroup), b = pick(btmGroup);
+    if (a && b && a.id !== b.id && !askWhoGoHome) {
+      const type = Math.random() > 0.5 ? 'Friends' : 'Rivals';
+      setRel(a.name, b.name, type);
+      untuckedRelNote = type === 'Friends' ? `<strong>${a.name}</strong> reassures <strong>${b.name}</strong> backstage.` : `<strong>${a.name}</strong> and <strong>${b.name}</strong> clash over critiques.`;
+    }
+  }
+
+  season.eps[epNum - 1] = {
+    epNum, type: 'REGULAR', isPremiere, isPremiereTop2, isLegacy: (season.legacyLipstick && !isBadSnatch && !isPremiereTop2),
+    prevElimName: season.lastEliminatedName, prevMirrorMsg: season.lastMirrorMsg,
+    ch, mini, miniWinner, song, active, scored, entranceLines, mirrorChat,
+    isBadSnatch, isDoubleWin, winners, top2Legacy, topGroup, btmGroup, safe, btm2, lipSyncPool,
+    askWhoGoHome, whoGoHomeVotes, voteTally, untuckedRelNote, showRels: false,
+    lsPerformances, lsWinner, twistType, quitter, goldSaved, eliminated,
+    resultsRevealed: false, committed: false
+  };
+}
+
+function genReturnEpisode(epNum, active) {
+  const elimQueens = season.elim.map(id => cast.find(q => q.id === id)).filter(Boolean);
+  const returnee = pick(elimQueens.sort((a,b) => (b.stats.lipsync+b.stats.runway) - (a.stats.lipsync+a.stats.runway)).slice(0, 3));
+  season.eps[epNum - 1] = {
+    epNum, type: 'RETURN', active, elimQueens, returnee, song: season.playlist[(epNum-1)%season.playlist.length],
+    revealed: false, committed: false
+  };
+}
+
+function genLaLaPaRuZaEpisode(epNum, finalists) {
+  const elimQueens = season.elim.map(id => cast.find(q => q.id === id)).filter(Boolean);
+  const bracketQueens = shuffle(elimQueens).slice(0, 6);
+  const r1Songs = shuffle(songs);
+  const simMatch = (q1, q2, track) => {
+    const s1 = (q1.stats.lipsync/10)*0.55 + Math.random()*0.45;
+    const s2 = (q2.stats.lipsync/10)*0.55 + Math.random()*0.45;
+    return { q1, q2, track, winner: s1 >= s2 ? q1 : q2 };
+  };
+  const round1 = [];
+  for (let i = 0; i < bracketQueens.length - 1; i += 2) round1.push(simMatch(bracketQueens[i], bracketQueens[i+1], r1Songs[i % r1Songs.length]));
+  const r1Winners = round1.map(m => m.winner);
+  if (bracketQueens.length % 2 === 1) r1Winners.push(bracketQueens[bracketQueens.length - 1]);
+  const finalMatch = r1Winners.length >= 2 ? simMatch(r1Winners[0], r1Winners[r1Winners.length - 1], r1Songs[r1Songs.length - 1]) : { q1: r1Winners[0], q2: r1Winners[0], track: r1Songs[0], winner: r1Winners[0] };
+  season.eps[epNum - 1] = { epNum, type: 'LALAPARUZA', finalists, bracketQueens, round1, finalMatch, champion: finalMatch.winner, revealed: false, committed: false };
+}
+
+function genFinaleEpisode(epNum, active) {
+  const song = season.playlist[(epNum - 1) % season.playlist.length];
+  const breakdown = active.map(q => {
+    const ppe = calcPPE(q.track);
+    const finalePerf = ((q.stats.acting + q.stats.dance + q.stats.runway) / 30) * 0.6 + Math.random() * 0.4;
+    const comp = ((ppe/5) * 0.45) + (finalePerf * 0.35) + ((q.stats.lipsync/10) * 0.20);
+    return { q, ppe: ppe.toFixed(2), wins: q.track.filter(t => t==='WIN').length, comp };
+  }).sort((a,b) => b.comp - a.comp);
+
+  const top2 = breakdown.length >= 2 ? [breakdown[0].q, breakdown[1].q] : [breakdown[0].q];
+  const third = breakdown.length >= 3 ? breakdown[2].q : null;
+  const ls0 = breakdown[0].comp + Math.random()*0.25;
+  const ls1 = breakdown[1] ? (breakdown[1].comp + Math.random()*0.25) : -1;
+  const winner = ls0 >= ls1 ? top2[0] : top2[1];
+  const runnerUp = winner.id === top2[0].id ? top2[1] : top2[0];
+  const elimQueens = season.elim.map(id => cast.find(q => q.id === id)).filter(Boolean);
+  const missC = elimQueens.length ? pick(elimQueens) : (third || runnerUp);
+  season.eps[epNum - 1] = { epNum, type: 'FINALE', song, active, breakdown, top2, third, winner, runnerUp, missC, revealDone: false, committed: false };
+}
+
+/* ---------- STEPPER & RENDERING ---------- */
+function getSteps(ep) {
+  if (ep.type === 'RETURN') return [{ t: "Mid-Season Return Challenge", s: "An eliminated queen fights her way back into the race!" }];
+  if (ep.type === 'LALAPARUZA') return [{ t: "Reunion Open & Rules", s: "Eliminated queens battle for $50,000!" }, { t: "LaLaPaRuZa Smackdown", s: "Head-to-head rounds & Final Smackdown" }];
+  if (ep.type === 'FINALE') return [{ t: "Grand Finale Spotlights", s: "Finalist numbers & Miss Congeniality" }, { t: "Top 2 & Crowning", s: `Lip Sync for the Crown: ${ep.song}` }];
+  return [
+    { t: ep.isPremiere ? "Entrances & Maxi-Challenge" : "Mirror Message & Challenge", s: `${ep.active.length} queens remain` },
+    { t: "Mirror Moments & Prep", s: `${ep.ch.title} (${ep.ch.skillLabel})` },
+    { t: "Challenge & Runway", s: `Category: ${ep.ch.runway}` },
+    { t: `Top ${ep.topGroup.length} & Bottom ${ep.btmGroup.length}`, s: ep.safe.length ? "Safe queens sent backstage." : "Everyone is critiqued!" },
+    { t: "Judges' Critiques", s: ep.askWhoGoHome ? "Who should go home tonight?" : "Panel feedback" },
+    { t: "Untucked", s: "Backstage deliberations" },
+    { t: (ep.isPremiereTop2 || ep.isLegacy) ? "Top 2 Announced" : "Winner & Bottom 2", s: ep.isPremiereTop2 ? "Non-Elimination Premiere" : ep.isLegacy ? "All Stars Legacy Rules" : "RuPaul makes the call" },
+    { t: ep.isLegacy ? "Lip Sync for Your Legacy" : "Lip Sync", s: `🎵 ${ep.song}` },
+    { t: "Results & Chart", s: `Episode ${ep.epNum} Verdict` }
+  ];
+}
+
+function renderStep() {
+  const ep = season.eps[season.ep - 1];
+  const steps = getSteps(ep);
+  const st = steps[season.step];
+  document.getElementById('ep-title').textContent = `Episode ${ep.epNum}: ${st.t}`;
+  document.getElementById('ep-sub').textContent = st.s;
+  document.getElementById('ep-badge').textContent = `${season.step + 1} / ${steps.length}`;
+  document.getElementById('btn-back').disabled = (season.ep === 1 && season.step === 0);
+
+  const nextBtn = document.getElementById('btn-next');
+  if (ep.type === 'FINALE' && season.step === 1 && !ep.revealDone) nextBtn.textContent = "Reveal & Finish 👑";
+  else if (season.step === steps.length - 1) nextBtn.textContent = ep.type === 'FINALE' ? "View Archive 👑" : "Next Episode →";
+  else nextBtn.textContent = "Continue →";
+
+  const box = document.getElementById('ep-content');
+  const renderPortraits = (list, ring='') => `<div class="portrait-row">${list.map(q => `<div class="portrait-item"><img src="${q.photo}" class="avatar ${ring}">${q.name}</div>`).join('')}</div>`;
+  const renderPerfCards = (items, ring='') => `<div class="tier-card-grid">${items.map(s => `<div class="perf-card"><img src="${s.q.photo}" class="avatar ${ring}" style="width:62px;height:62px;"><div style="font-weight:800;font-size:0.84rem;">${s.q.name}</div><div class="perf-note">${s.note}</div></div>`).join('')}</div>`;
+
+  if (ep.type === 'RETURN') {
+    if (!ep.revealed) {
+      box.innerHTML = `<div class="tier-box"><strong style="color:var(--gold);">Eliminated Queens Returning to Compete</strong>${renderPortraits(ep.elimQueens, 'ring-good')}</div><button class="reveal-btn" onclick="season.eps[season.ep-1].revealed=true; commitEp(season.eps[season.ep-1]); renderStep();">REVEAL RETURNING QUEEN</button>`;
+    } else {
+      box.innerHTML = `<div class="verdict-box"><span class="badge b-twist">She's Back!</span><img src="${ep.returnee.photo}" class="avatar ring-win" style="width:92px;height:92px;margin-top:10px;"><h2>${ep.returnee.name} returns to the competition!</h2></div>`;
+    }
+    return;
+  }
+
+  if (ep.type === 'LALAPARUZA') {
+    if (season.step === 0) {
+      box.innerHTML = `<div class="log-entry twist"><strong>Welcome Back!</strong> ${ep.bracketQueens.length} eliminated queens return for a lip-sync tournament!</div><div class="tier-box"><strong style="color:var(--gold);">Smackdown Competitors</strong>${renderPortraits(ep.bracketQueens, 'ring-good')}</div>`;
+    } else if (!ep.revealed) {
+      box.innerHTML = `${ep.round1.map((m,i) => `<div class="log-entry"><strong>Round ${i+1} (🎵 ${m.track}):</strong> ${m.q1.name} vs. ${m.q2.name} → <strong>${m.winner.name}</strong> advances!</div>`).join('')}<div class="tier-box" style="text-align:center;"><span class="badge b-twist">Final Smackdown</span><h3>${ep.finalMatch.q1.name} vs. ${ep.finalMatch.q2.name}</h3><p class="muted">🎵 ${ep.finalMatch.track}</p><button class="reveal-btn" onclick="season.eps[season.ep-1].revealed=true; commitEp(season.eps[season.ep-1]); renderStep();">CROWN SMACKDOWN WINNER</button></div>`;
+    } else {
+      box.innerHTML = `<div class="verdict-box"><span class="badge b-twist">$50,000 Cash Prize</span><img src="${ep.champion.photo}" class="avatar ring-win" style="width:92px;height:92px;margin-top:10px;"><h2>👑 ${ep.champion.name}</h2><p style="color:var(--gold); font-weight:700;">"Queen of She Done Already Done Had Herses!"</p></div>`;
+    }
+    return;
+  }
+
+  if (ep.type === 'FINALE') {
+    if (season.step === 0) {
+      box.innerHTML = `<div class="tier-card-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); margin-bottom:12px;">${ep.breakdown.map(f => `<div class="perf-card" style="padding:14px;"><img src="${f.q.photo}" class="avatar ring-win"><div style="font-weight:800;">${f.q.name}</div><div class="muted" style="font-size:0.8rem;">${f.wins} win(s) • PPE ${f.ppe}</div></div>`).join('')}</div><div class="log-entry dramatic"><strong>💖 Miss Congeniality:</strong> <strong>${ep.missC.name}</strong> takes home the fan-favorite crown!</div>`;
+    } else if (!ep.revealDone) {
+      box.innerHTML = `<div class="tier-box" style="text-align:center;"><strong style="color:var(--gold);">"The Top Two queens of the season are..."</strong><div class="portrait-row">${ep.top2.map(q=>`<div class="portrait-item"><img src="${q.photo}" class="avatar ring-win">${q.name}</div>`).join('')}</div>${ep.third ? `<p class="muted">RuPaul turns to <strong>${ep.third.name}</strong>: <em>"Please step backstage."</em></p>` : ''}</div><button class="reveal-btn" onclick="season.eps[season.ep-1].revealDone=true; commitEp(season.eps[season.ep-1]); renderStep();">REVEAL WINNER</button>`;
+    } else {
+      box.innerHTML = `<div class="verdict-box" style="margin-bottom:16px;"><span class="badge b-good">America's Next Drag Superstar • $200,000</span><img src="${ep.winner.photo}" class="avatar ring-win" style="width:96px;height:96px;margin-top:10px;"><h2>👑 ${ep.winner.name}!</h2><p class="muted">Runner-Up: <strong>${ep.runnerUp.name}</strong>${ep.third ? ` • 3rd: <strong>${ep.third.name}</strong>` : ''}</p></div><div style="overflow-x:auto;"><table>${buildChartHTML(cast, season.elim, season.ep)}</table></div>`;
+    }
+    return;
+  }
+
+  switch (season.step) {
+    case 0:
+      if (ep.isPremiere) {
+        box.innerHTML = `<div class="two-col" style="margin-bottom:12px;">${ep.entranceLines.map(e => `<div class="entrance-card"><img src="${e.q.photo}" class="avatar-sm" style="width:46px;height:46px;margin:0;flex:0 0 46px;"><div><strong>${e.q.name}</strong><p>${e.text}</p></div></div>`).join('')}</div><div class="log-entry dramatic"><strong>Maxi-Challenge — ${ep.ch.title}:</strong> Testing <strong>${ep.ch.skillLabel}</strong> • Runway: <strong>${ep.ch.runway}</strong></div>`;
+      } else {
+        const mirrorHTML = ep.prevElimName ? `<div class="mirror-box">${ep.prevMirrorMsg}<br><span style="font-size:0.78rem; color:var(--muted);">— ${ep.prevElimName}'s mirror message (${ep.active.length} remain)</span></div>` : `<div class="log-entry">Nobody went home last week—all <strong>${ep.active.length} queens</strong> return!</div>`;
+        box.innerHTML = `${mirrorHTML}<div class="log-entry"><strong>Mini-Challenge (${ep.mini.name}):</strong> <strong>${ep.miniWinner.name}</strong> wins <em>${ep.mini.perk}</em>.</div><div class="log-entry dramatic"><strong>Maxi-Challenge — ${ep.ch.title}:</strong> Testing <strong>${ep.ch.skillLabel}</strong> • Runway: <strong>${ep.ch.runway}</strong></div>`;
+      }
+      break;
+    case 1:
+      box.innerHTML = `<div class="log-entry">${ep.mirrorChat}</div><div class="log-entry dramatic"><strong>Walkthrough:</strong> <strong>${ep.scored[0].q.name}</strong> impresses Ru with a clear vision, while <strong>${ep.scored[ep.scored.length-1].q.name}</strong> is warned not to play it too safe.</div>`;
+      break;
+    case 2:
+      const great = ep.scored.filter(s => s.tier==='GREAT'), good = ep.scored.filter(s => s.tier==='GOOD'), bad = ep.scored.filter(s => s.tier==='BAD');
+      box.innerHTML = `${ep.isBadSnatch ? `<div class="log-entry twist"><span class="badge b-twist">Twist Incoming</span> This Snatch Game is a trainwreck...</div>` : ''}<div class="tier-box"><span class="badge b-great">Great</span>${great.length ? renderPerfCards(great, 'ring-great') : '<p class="muted">None.</p>'}</div><div class="tier-box"><span class="badge b-good">Good</span>${good.length ? renderPerfCards(good, 'ring-good') : '<p class="muted">None.</p>'}</div><div class="tier-box"><span class="badge b-bad">Bad</span>${bad.length ? renderPerfCards(bad, 'ring-bad') : '<p class="muted">No major stumbles!</p>'}</div>`;
+      break;
+    case 3:
+      box.innerHTML = `<div class="tier-box"><strong style="color:var(--high);">TOP ${ep.topGroup.length} OF THE WEEK</strong>${renderPortraits(ep.topGroup, 'ring-win')}</div><div class="tier-box"><strong style="color:var(--btm);">BOTTOM ${ep.btmGroup.length} OF THE WEEK</strong>${renderPortraits(ep.btmGroup, 'ring-btm')}</div><div class="log-entry"><strong>Safe (Sent Backstage):</strong> ${ep.safe.length ? ep.safe.map(q=>q.name).join(', ') : 'Nobody is safe tonight!'}</div>`;
+      break;
+    case 4:
+      const tallyHTML = Object.entries(ep.voteTally).sort((a,b) => b[1]-a[1]).map(([name, cnt]) => `<span class="vote-chip"><strong>${name}</strong> <span class="vote-count">${cnt}</span></span>`).join('');
+      box.innerHTML = `<div class="log-entry"><strong>Top Praise:</strong> ${ep.topGroup.map(q=>q.name).join(', ')} stand out in <em>${ep.ch.title}</em> and <em>${ep.ch.runway}</em>.</div><div class="log-entry"><strong>Bottom Critiques:</strong> ${ep.btmGroup.map(q=>q.name).join(', ')} are pushed to step up.</div>${ep.askWhoGoHome ? `<div class="tier-box"><strong style="color:var(--gold);">"Who should go home tonight, and why?"</strong><div style="margin:8px 0;">${tallyHTML}</div><div class="two-col" style="margin-top:8px;">${ep.whoGoHomeVotes.map(v => `<div class="muted" style="font-size:0.82rem; background:var(--bg); padding:6px 9px; border-radius:8px;"><strong>${v.voter}</strong> → <strong>${v.target}</strong> (${v.reason})</div>`).join('')}</div></div>` : ''}`;
+      break;
+    case 5:
+      const relRows = Object.entries(rels).filter(([k,v]) => v !== 'Neutral').map(([k,v]) => { const [a,b] = k.split('||'); return `<span class="vote-chip"><strong>${a}</strong> & <strong>${b}</strong>: ${v}</span>`; }).join('') || '<span class="muted">Everyone is keeping things neutral so far.</span>';
+      box.innerHTML = `<div class="log-entry">${ep.untuckedRelNote || "Critiqued queens decompress backstage while everyone waits for the final verdict."}</div><button class="secondary small" onclick="season.eps[season.ep-1].showRels = !season.eps[season.ep-1].showRels; renderStep();">${ep.showRels ? 'Hide' : 'Show'} Relationships</button>${ep.showRels ? `<div class="tier-box" style="margin-top:10px;">${relRows}</div>` : ''}`;
+      break;
+    case 6:
+      if (ep.isPremiereTop2 || ep.isLegacy) {
+        box.innerHTML = `<div class="log-entry twist"><span class="badge b-twist">${ep.isPremiereTop2 ? 'Premiere Twist' : 'All Stars Legacy'}</span> ${ep.isPremiereTop2 ? 'Non-elimination! The Top Two lip-sync for the win.' : 'Top Two lip-sync for the win and choose who gets the chop!'}</div><div class="tier-box" style="text-align:center;"><strong style="color:var(--win);">🏆 TOP TWO OF THE WEEK</strong>${renderPortraits(ep.top2Legacy, 'ring-win')}</div>${ep.isLegacy ? `<div class="tier-box" style="text-align:center;"><strong style="color:var(--btm);">🔥 BOTTOM 2 (UP FOR ELIMINATION)</strong>${renderPortraits(ep.btm2, 'ring-btm')}</div>` : ''}`;
+      } else {
+        box.innerHTML = `${ep.isDoubleWin ? `<div class="log-entry twist"><span class="badge b-twist">Super Rare!</span> <strong>DOUBLE WIN!</strong></div>` : ''}${ep.isBadSnatch ? `<div class="log-entry twist"><span class="badge b-twist">Bad Snatch Game!</span> Everyone except <strong>${ep.winners[0].name}</strong> is in a full <strong>LaLaPaRuZa</strong>!</div>` : ''}<div class="tier-box" style="text-align:center;"><strong style="color:var(--win);">🏆 CHALLENGE WINNER${ep.winners.length>1?'S':''}</strong>${renderPortraits(ep.winners, 'ring-win')}</div><div class="tier-box" style="text-align:center;"><strong style="color:var(--btm);">🔥 ${ep.isBadSnatch ? 'ALL UP FOR ELIMINATION' : 'BOTTOM 2 — UP FOR ELIMINATION'}</strong>${renderPortraits(ep.btm2, 'ring-btm')}</div>`;
+      }
+      break;
+    case 7:
+      if (ep.twistType === 'QUIT') box.innerHTML = `<div class="verdict-box"><span class="badge b-twist">Super Rare Shock!</span><h2>${ep.quitter.name} pulls ${pSet(ep.quitter.pronouns).p} own lipstick and quits All Stars!</h2></div>`;
+      else box.innerHTML = ep.lsPerformances.map(p => `<div class="log-entry row" style="align-items:center;"><img src="${p.q.photo}" class="avatar-sm" style="width:46px;height:46px;flex:0 0 46px;"><div><strong>${p.q.name}</strong> <span class="badge ${p.badge==='SLAYED'?'b-great':p.badge==='GOOD'?'b-good':'b-bad'}">${p.badge}</span><br><span class="muted">${p.badge==='SLAYED' ? 'Commands the stage with pure star power!' : p.badge==='GOOD' ? 'Solid, committed performance.' : 'Struggles with the words.'}</span></div></div>`).join('');
+      break;
+    case 8:
+      if (!ep.resultsRevealed) {
+        box.innerHTML = `<div style="text-align:center; padding:26px 10px;"><p class="muted" style="font-size:1rem;">The lights dim. The music stops. The final verdict is ready...</p><button class="reveal-btn" onclick="season.eps[season.ep-1].resultsRevealed=true; commitEp(season.eps[season.ep-1]); renderStep();">SHOW RESULTS</button></div>`;
+      } else {
+        let html = '';
+        if (ep.isPremiereTop2) html = `<span class="badge b-twist">Premiere Winner</span><h2>Condragulations, ${ep.lsWinner.name}!</h2><p>All ${ep.active.length} queens advance!</p>`;
+        else if (ep.twistType === 'GOLD') html = `<span class="badge b-gold">🍫 Golden Chocolate Bar!</span><h2>"WAIT—IT'S GOLD!"</h2><p><strong>${ep.goldSaved.name}</strong> unwraps the Golden Bar and is SAVED from elimination!</p>`;
+        else if (ep.twistType === 'QUIT') html = `<span class="badge b-twist">Shocking Departure</span><h2>${ep.quitter.name} has left the competition.</h2>`;
+        else if (ep.twistType === 'DOUBLE_SHANTAY') html = `<span class="badge b-twist">Rare Double Shantay!</span><h2>"Shantay, you BOTH stay!"</h2>`;
+        else if (ep.twistType === 'DOUBLE_SASHAY') html = `<span class="badge b-bad">Rare Double Sashay!</span><h2>"I must ask you BOTH to sashay away."</h2>`;
+        else if (season.format === 'allwinners') html = `<span class="badge b-good">Non-Elimination</span><h2>${ep.lsWinner.name} wins the lip sync!</h2>`;
+        else if (ep.isLegacy) html = `<span class="badge b-great">${ep.lsWinner.name} wins the Legacy!</span><h2 style="color:var(--elim); margin-top:10px;">Pulled lipstick: ${ep.eliminated[0].name} goes home.</h2>`;
+        else html = `<span class="badge b-great">${ep.lsWinner.name}, shantay you stay!</span><h2 style="color:var(--elim); margin-top:10px;">${ep.eliminated[0].name}, sashay away.</h2>`;
+        box.innerHTML = `<div class="verdict-box" style="margin-bottom:16px;">${html}</div><div style="overflow-x:auto;"><table>${buildChartHTML(cast, season.elim, season.ep)}</table></div>`;
+      }
+      break;
+  }
+}
+
+function commitEp(ep) {
+  if (ep.committed) return;
+  ep.committed = true;
+
+  if (ep.type === 'RETURN') {
+    season.returnDone = true;
+    season.elim = season.elim.filter(id => id !== ep.returnee.id);
+    ep.returnee.track[ep.epNum - 1] = 'RET';
+    ep.active.forEach(q => q.track[ep.epNum - 1] = 'SAFE');
+    return;
+  }
+  if (ep.type === 'LALAPARUZA') {
+    season.lalaWinner = ep.champion.name;
+    cast.forEach(q => { if (q.id === ep.champion.id) q.track[ep.epNum - 1] = 'WIN'; else if (!season.elim.includes(q.id)) q.track[ep.epNum - 1] = 'SAFE'; });
+    return;
+  }
+  if (ep.type === 'FINALE') {
+    ep.winner.track[ep.epNum - 1] = 'WINNER';
+    ep.runnerUp.track[ep.epNum - 1] = 'RUNNERUP';
+    if (ep.third) ep.third.track[ep.epNum - 1] = 'THIRD';
+    archiveSeason(ep.winner);
+    updateAlumni(ep.winner.name);
+    return;
+  }
+
+  if (ep.isPremiereTop2) {
+    ep.lsWinner.track[ep.epNum - 1] = 'WIN';
+    const otherTop = ep.top2Legacy.find(q => q.id !== ep.lsWinner.id);
+    if (otherTop) otherTop.track[ep.epNum - 1] = 'TOP2';
+    ep.topGroup.filter(q => !ep.top2Legacy.includes(q)).forEach(q => q.track[ep.epNum - 1] = 'HIGH');
+    ep.safe.forEach(q => q.track[ep.epNum - 1] = 'SAFE');
+    ep.btmGroup.forEach(q => q.track[ep.epNum - 1] = 'LOW');
+    season.lastEliminatedName = null;
+    return;
+  }
+
+  const elimIds = ep.eliminated.map(q => q.id);
+  if (ep.isLegacy) {
+    ep.lsWinner.track[ep.epNum - 1] = 'WIN';
+    const otherTop = ep.top2Legacy.find(q => q.id !== ep.lsWinner.id);
+    if (otherTop) otherTop.track[ep.epNum - 1] = 'TOP2';
+    ep.topGroup.filter(q => !ep.top2Legacy.includes(q)).forEach(q => q.track[ep.epNum - 1] = 'HIGH');
+  } else {
+    ep.winners.forEach(w => w.track[ep.epNum - 1] = 'WIN');
+    ep.topGroup.filter(q => !ep.winners.includes(q)).forEach(q => q.track[ep.epNum - 1] = 'HIGH');
+  }
+  ep.safe.forEach(q => q.track[ep.epNum - 1] = 'SAFE');
+  ep.btmGroup.filter(q => !ep.btm2.includes(q)).forEach(q => q.track[ep.epNum - 1] = 'LOW');
+
+  ep.btm2.forEach(q => {
+    if (ep.twistType === 'QUIT' && q.id === ep.quitter.id) { q.track[ep.epNum - 1] = 'QUIT'; season.elim.push(q.id); }
+    else if (elimIds.includes(q.id)) { q.track[ep.epNum - 1] = 'ELIM'; season.elim.push(q.id); }
+    else q.track[ep.epNum - 1] = ep.isBadSnatch ? 'BTM' : 'BTM2';
+  });
+
+  if (ep.eliminated.length > 0) {
+    const lastOut = ep.eliminated[ep.eliminated.length - 1];
+    season.lastEliminatedName = lastOut.name;
+    season.lastMirrorMsg = pick(MIRROR_MESSAGES)(lastOut);
+  } else season.lastEliminatedName = null;
+}
+
+/* ---------- ALUMNI, HALL OF FAME & ARCHIVE ---------- */
+function updateAlumni(winnerName) {
+  const alumni = getAlumni();
+  cast.forEach(q => {
+    const won = q.name === winnerName;
+    const isEarlyOut = q.track.filter(Boolean).length <= 3 && !won;
+    const newStats = { ...q.stats };
+    let growthNote = won ? 'Winner' : isEarlyOut ? 'Rudemption +2' : 'Veteran +1';
+    if (isEarlyOut) {
+      const weakest = STAT_KEYS.reduce((a,b) => newStats[a] < newStats[b] ? a : b);
+      newStats[weakest] = Math.min(10, newStats[weakest] + 2);
+    } else {
+      const k = pick(STAT_KEYS);
+      newStats[k] = Math.min(10, newStats[k] + 1);
+    }
+    const existing = alumni.find(a => a.name === q.name);
+    if (existing) { existing.won = existing.won || won; existing.stats = newStats; existing.growthNote = growthNote; existing.photo = q.photo; }
+    else alumni.push({ name: q.name, pronouns: q.pronouns, photo: q.photo, stats: newStats, won, growthNote });
+  });
+  localStorage.setItem('dr6_alumni', JSON.stringify(alumni));
+}
+
+function archiveSeason(winnerObj) {
+  const hist = getHistory();
+  const ordered = getOrdered(cast, season.elim).map(q => ({ name: q.name, photo: q.photo, track: [...q.track], ppe: calcPPE(q.track).toFixed(2) }));
+  hist.unshift({
+    seasonNum: hist.length + 1,
+    format: season.format.toUpperCase(),
+    winnerName: winnerObj.name,
+    winnerPhoto: winnerObj.photo || DEFAULT_AVATAR,
+    winnerWins: winnerObj.track.filter(t => t === 'WIN').length,
+    winnerPPE: calcPPE(winnerObj.track).toFixed(2),
+    title: `Season ${hist.length + 1} (${season.format.toUpperCase()}) — ${winnerObj.name}`,
+    date: new Date().toLocaleDateString(),
+    eps: season.ep, lalaWinner: season.lalaWinner, roster: ordered
+  });
+  localStorage.setItem('dr6_history', JSON.stringify(hist));
+}
+
+function renderHallOfFame() {
+  const hist = getHistory();
+  const box = document.getElementById('hof-container');
+  if (!hist.length) {
+    box.innerHTML = '<p class="muted" style="margin:0;">Finish a season to crown your first winner in the Hall of Fame!</p>';
+    return;
+  }
+  box.innerHTML = hist.map(h => `
+    <div class="hof-card">
+      <div class="badge b-gold" style="margin-bottom:6px;">S${h.seasonNum || '?'} • ${h.format || 'REG'}</div>
+      <img src="${h.winnerPhoto || DEFAULT_AVATAR}" class="avatar ring-gold">
+      <div style="font-weight:800; font-size:0.86rem;">${h.winnerName || h.title}</div>
+      <div class="muted" style="font-size:0.74rem;">${h.winnerWins ?? '-'} win(s) • PPE ${h.winnerPPE ?? '-'}</div>
+    </div>
+  `).join('');
+}
+
+function getOrdered(list, elimIds) {
+  const rank = q => q.track.includes('WINNER') ? 0 : q.track.includes('RUNNERUP') ? 1 : q.track.includes('THIRD') ? 2 : 3;
+  return [...list.filter(q => !elimIds.includes(q.id)).sort((a,b) => rank(a)-rank(b)), ...[...elimIds].reverse().map(id => list.find(q=>q.id===id)).filter(Boolean)];
+}
+function buildChartHTML(list, elimIds, maxEp) {
+  let h = `<tr><th>Contestant</th>`; for (let i=1; i<=maxEp; i++) h += `<th>E${i}</th>`; h += `<th>PPE</th></tr>`;
+  return h + getOrdered(list, elimIds).map(q => {
+    let r = `<tr><td style="text-align:left;font-weight:700;"><img src="${q.photo||DEFAULT_AVATAR}" class="avatar-sm">${q.name}</td>`;
+    for (let i=0; i<maxEp; i++) { const s = q.track[i] || ''; r += `<td class="${s?'st-'+s:''}">${s==='THIRD'?'3RD':s}</td>`; }
+    return r + `<td style="color:var(--gold);font-weight:800;">${calcPPE(q.track).toFixed(2)}</td></tr>`;
+  }).join('');
+}
+function populateHistorySel() {
+  const sel = document.getElementById('history-season-sel');
+  const hist = getHistory();
+  let opts = season.active ? `<option value="cur">Active Season (Episode ${season.ep})</option>` : '';
+  hist.forEach((h,i) => opts += `<option value="h_${i}">${h.title} (${h.date})</option>`);
+  sel.innerHTML = opts || `<option value="none">No seasons played yet</option>`;
+}
+function renderHistoryChart() {
+  const v = document.getElementById('history-season-sel').value;
+  const tbl = document.getElementById('history-table');
+  const meta = document.getElementById('history-meta');
+  const del = document.getElementById('btn-del-archive');
+  if (v === 'cur') { del.style.display = 'none'; meta.textContent = `Live standings through Episode ${season.ep}`; tbl.innerHTML = buildChartHTML(cast, season.elim, season.ep); }
+  else if (v.startsWith('h_')) {
+    del.style.display = 'inline-block';
+    const rec = getHistory()[parseInt(v.split('_')[1],10)]; if (!rec) return;
+    meta.textContent = `Archived ${rec.date} • ${rec.eps} Episodes` + (rec.lalaWinner ? ` • LaLaPaRuZa Winner: ${rec.lalaWinner}` : '');
+    let h = `<tr><th>Contestant</th>`; for (let i=1; i<=rec.eps; i++) h += `<th>E${i}</th>`; h += `<th>PPE</th></tr>`;
+    tbl.innerHTML = h + rec.roster.map(q => `<tr><td style="text-align:left;font-weight:700;"><img src="${q.photo||DEFAULT_AVATAR}" class="avatar-sm">${q.name}</td>${Array.from({length:rec.eps},(_,i)=>`<td class="${q.track[i]?'st-'+q.track[i]:''}">${q.track[i]==='THIRD'?'3RD':(q.track[i]||'')}</td>`).join('')}<td style="color:var(--gold);font-weight:800;">${q.ppe}</td></tr>`).join('');
+  } else { del.style.display = 'none'; tbl.innerHTML = ''; meta.textContent = 'Finish a season to view its PPE chart here.'; }
+}
+function deleteArchive() {
+  const v = document.getElementById('history-season-sel').value; if (!v.startsWith('h_')) return;
+  const hist = getHistory(); hist.splice(parseInt(v.split('_')[1],10), 1);
+  localStorage.setItem('dr6_history', JSON.stringify(hist));
+  renderHallOfFame(); populateHistorySel(); renderHistoryChart();
+}
+
+function nextStep() {
+  const ep = season.eps[season.ep - 1];
+  const steps = getSteps(ep);
+  if (ep.type === 'FINALE' && season.step === 1 && !ep.revealDone) { ep.revealDone = true; commitEp(ep); renderStep(); return; }
+  if (ep.type === 'REGULAR' && season.step === steps.length - 1 && !ep.resultsRevealed) { ep.resultsRevealed = true; commitEp(ep); renderStep(); return; }
+  if (ep.type === 'RETURN' && !ep.revealed) { ep.revealed = true; commitEp(ep); renderStep(); return; }
+
+  if (season.step < steps.length - 1) { season.step++; renderStep(); }
+  else if (ep.type === 'FINALE') { commitEp(ep); season.active = false; switchTab('history'); }
+  else { commitEp(ep); season.ep++; season.step = 0; genEpisode(season.ep); renderStep(); }
+}
+function prevStep() {
+  if (season.step > 0) { season.step--; renderStep(); }
+  else if (season.ep > 1) { season.ep--; season.step = getSteps(season.eps[season.ep-1]).length - 1; renderStep(); }
+}
+
+renderSongs();
+renderCustomThemes();
+refreshPresets();
+updateUnlocks();
+loadSampleCast();
+switchTab('play');
+</script>
+</body>
+</html>
