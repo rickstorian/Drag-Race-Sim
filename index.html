@@ -6,22 +6,22 @@
 <title>Drag Race Multiverse</title>
 <style>
   :root {
-    --bg: #0c0713;
-    --surface: #160e22;
-    --surface-2: #211533;
-    --card: #191027;
-    --border: #35224f;
+    --bg: #0b0612;
+    --surface: #170e25;
+    --surface-2: #231538;
+    --card: #1b112c;
+    --border: #3d275c;
     --magenta: #ff2a85;
-    --magenta-soft: rgba(255, 42, 133, 0.16);
+    --magenta-soft: rgba(255, 42, 133, 0.18);
     --gold: #ffd166;
-    --gold-soft: rgba(255, 209, 102, 0.15);
+    --gold-soft: rgba(255, 209, 102, 0.16);
     --violet: #a855f7;
-    --violet-soft: rgba(168, 85, 247, 0.16);
+    --violet-soft: rgba(168, 85, 247, 0.18);
     --teal: #2dd4bf;
     --red: #fb7185;
     --green: #4ade80;
-    --txt: #faf7ff;
-    --muted: #b3a3c7;
+    --txt: #fcfaff;
+    --muted: #c2b3d6;
   }
 
   * {
@@ -32,68 +32,90 @@
 
   body {
     margin: 0;
-    background: radial-gradient(circle at top, #24123b 0%, var(--bg) 55%);
+    background: radial-gradient(circle at top, #2e144d 0%, var(--bg) 60%);
     color: var(--txt);
     min-height: 100vh;
-    padding-bottom: calc(82px + env(safe-area-inset-bottom));
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
   }
 
   .app-shell {
-    max-width: 540px;
+    max-width: 580px;
     margin: 0 auto;
-    padding: 14px 14px 24px;
+    padding: 14px 14px 28px;
   }
 
   .top-header {
     text-align: center;
-    padding: 6px 0 12px;
+    padding: 8px 0 14px;
   }
 
   .app-title {
     margin: 0;
-    font-size: 1.35rem;
+    font-size: 1.45rem;
     font-weight: 900;
-    letter-spacing: 0.6px;
-    background: linear-gradient(90deg, var(--gold), var(--magenta), #c084fc);
+    letter-spacing: 0.7px;
+    background: linear-gradient(90deg, var(--gold), var(--magenta), #d8b4fe);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
   .app-sub {
-    margin: 2px 0 0;
-    font-size: 0.75rem;
+    margin: 4px 0 0;
+    font-size: 0.76rem;
     color: var(--muted);
   }
 
+  /* LARGER STYLIZED CARDS */
   .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 14px;
-    margin-bottom: 12px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    background: linear-gradient(170deg, rgba(41, 23, 66, 0.95), rgba(21, 13, 34, 0.99));
+    border: 1.5px solid var(--border);
+    border-radius: 22px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
   }
 
-  .active-hero {
-    border-color: rgba(255, 209, 102, 0.6);
-    background: linear-gradient(160deg, rgba(255, 42, 133, 0.14), rgba(22, 14, 34, 0.96) 55%, rgba(255, 209, 102, 0.09));
+  .card.ep-premiere {
+    border-color: rgba(255, 42, 133, 0.75);
+    background: linear-gradient(160deg, rgba(255, 42, 133, 0.2), rgba(22, 13, 35, 0.98) 55%, rgba(168, 85, 247, 0.14));
+  }
+
+  .card.ep-regular {
+    border-color: rgba(168, 85, 247, 0.7);
+    background: linear-gradient(160deg, rgba(168, 85, 247, 0.18), rgba(20, 12, 33, 0.98) 58%, rgba(45, 212, 191, 0.08));
+  }
+
+  .card.ep-allstars {
+    border-color: rgba(255, 209, 102, 0.8);
+    background: linear-gradient(160deg, rgba(255, 209, 102, 0.2), rgba(24, 14, 38, 0.98) 55%, rgba(255, 42, 133, 0.14));
+  }
+
+  .card.ep-finale {
+    border-color: var(--gold);
+    box-shadow: 0 0 28px rgba(255, 209, 102, 0.22), 0 14px 34px rgba(0, 0, 0, 0.5);
+    background: linear-gradient(160deg, rgba(255, 209, 102, 0.24), rgba(25, 13, 40, 0.98) 50%, rgba(255, 42, 133, 0.18));
+  }
+
+  .wrapup-card {
+    border-color: var(--gold);
+    background: linear-gradient(165deg, rgba(255, 209, 102, 0.18), rgba(23, 14, 36, 0.98) 50%, rgba(255, 42, 133, 0.14));
   }
 
   .awareness-box {
-    background: linear-gradient(90deg, rgba(255, 209, 102, 0.14), rgba(168, 85, 247, 0.14));
-    border: 1px solid rgba(255, 209, 102, 0.5);
-    border-radius: 14px;
-    padding: 11px 12px;
-    margin-bottom: 12px;
+    background: linear-gradient(95deg, rgba(255, 209, 102, 0.15), rgba(255, 42, 133, 0.15));
+    border: 1.5px solid rgba(255, 209, 102, 0.55);
+    border-radius: 16px;
+    padding: 13px 14px;
+    margin-bottom: 14px;
   }
 
   .eyebrow {
-    font-size: 0.66rem;
+    font-size: 0.7rem;
     font-weight: 800;
-    letter-spacing: 1px;
+    letter-spacing: 1.1px;
     text-transform: uppercase;
     color: var(--gold);
-    margin-bottom: 4px;
+    margin-bottom: 5px;
   }
 
   .row-between {
@@ -101,15 +123,16 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
+    flex-wrap: wrap;
   }
 
   .pill {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 4px 10px;
+    padding: 5px 11px;
     border-radius: 999px;
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     font-weight: 700;
     background: var(--surface-2);
     border: 1px solid var(--border);
@@ -118,30 +141,36 @@
 
   .pill.gold {
     background: var(--gold-soft);
-    border-color: rgba(255, 209, 102, 0.45);
+    border-color: rgba(255, 209, 102, 0.5);
     color: var(--gold);
   }
 
   .pill.pink {
     background: var(--magenta-soft);
-    border-color: rgba(255, 42, 133, 0.45);
-    color: #ff9ec7;
+    border-color: rgba(255, 42, 133, 0.5);
+    color: #ffa8ce;
   }
 
   .pill.violet {
     background: var(--violet-soft);
-    border-color: rgba(168, 85, 247, 0.45);
+    border-color: rgba(168, 85, 247, 0.5);
     color: #e9d5ff;
   }
 
+  .pill.teal {
+    background: rgba(45, 212, 191, 0.16);
+    border-color: rgba(45, 212, 191, 0.5);
+    color: #99f6e4;
+  }
+
   .btn {
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border);
     background: var(--surface-2);
     color: var(--txt);
-    border-radius: 12px;
-    padding: 10px 14px;
-    font-size: 0.84rem;
-    font-weight: 700;
+    border-radius: 14px;
+    padding: 11px 15px;
+    font-size: 0.86rem;
+    font-weight: 800;
     cursor: pointer;
     transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
   }
@@ -154,7 +183,7 @@
     background: linear-gradient(90deg, var(--magenta), #d91b72);
     border-color: transparent;
     color: #fff;
-    box-shadow: 0 6px 20px rgba(255, 42, 133, 0.35);
+    box-shadow: 0 8px 22px rgba(255, 42, 133, 0.38);
   }
 
   .btn.gold {
@@ -164,15 +193,15 @@
   }
 
   .btn.danger {
-    background: rgba(251, 113, 133, 0.14);
-    border-color: rgba(251, 113, 133, 0.45);
+    background: rgba(251, 113, 133, 0.16);
+    border-color: rgba(251, 113, 133, 0.5);
     color: #fecdd3;
   }
 
   .btn.sm {
-    padding: 6px 10px;
-    font-size: 0.74rem;
-    border-radius: 9px;
+    padding: 7px 11px;
+    font-size: 0.76rem;
+    border-radius: 10px;
   }
 
   .btn.full {
@@ -182,17 +211,17 @@
   .avatar-strip {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     margin: 12px 0 6px;
     flex-wrap: wrap;
   }
 
   .ava-ring {
-    width: 44px;
-    height: 44px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid var(--magenta);
+    border: 2.5px solid var(--magenta);
     background: var(--surface-2);
   }
 
@@ -201,34 +230,34 @@
   }
 
   .ava-ring.lg {
-    width: 56px;
-    height: 56px;
+    width: 68px;
+    height: 68px;
   }
 
   .ava-ring.elim {
-    opacity: 0.42;
-    filter: grayscale(0.75);
+    opacity: 0.38;
+    filter: grayscale(0.85);
     border-color: var(--muted);
   }
 
   .home-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 12px;
+    margin-bottom: 14px;
   }
 
   .tile {
     background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
     text-align: left;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 124px;
+    min-height: 142px;
   }
 
   .tile:active {
@@ -237,32 +266,32 @@
   }
 
   .tile-icon {
-    font-size: 1.35rem;
+    font-size: 1.45rem;
     margin-bottom: 6px;
   }
 
   .tile-title {
-    font-size: 0.92rem;
+    font-size: 0.98rem;
     font-weight: 800;
-    margin: 0 0 3px;
+    margin: 0 0 4px;
   }
 
   .tile-desc {
-    font-size: 0.73rem;
+    font-size: 0.76rem;
     color: var(--muted);
     margin: 0 0 10px;
-    line-height: 1.3;
+    line-height: 1.35;
   }
 
   .seg-bar {
     display: grid;
     grid-template-columns: 1fr 1fr;
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 3px;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 4px;
     gap: 4px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
 
   .seg-bar-3 {
@@ -273,10 +302,10 @@
     border: none;
     background: transparent;
     color: var(--muted);
-    padding: 8px 10px;
-    border-radius: 9px;
-    font-size: 0.8rem;
-    font-weight: 700;
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 800;
     cursor: pointer;
   }
 
@@ -289,86 +318,93 @@
   select {
     width: 100%;
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border);
     color: var(--txt);
-    border-radius: 10px;
-    padding: 9px 11px;
-    font-size: 0.86rem;
-    margin-bottom: 8px;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+    margin-bottom: 10px;
   }
 
   label.lbl {
     display: block;
-    font-size: 0.68rem;
-    font-weight: 700;
+    font-size: 0.7rem;
+    font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.6px;
     color: var(--muted);
-    margin-bottom: 4px;
+    margin-bottom: 5px;
   }
 
   .queen-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 12px;
   }
 
   .q-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 11px;
+    background: linear-gradient(170deg, rgba(46, 25, 74, 0.96), rgba(20, 12, 32, 0.99));
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 15px;
     text-align: center;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
   }
 
   .q-card.selected {
     border-color: var(--magenta);
-    box-shadow: 0 0 0 1px rgba(255, 42, 133, 0.35);
+    box-shadow: 0 0 0 1.5px rgba(255, 42, 133, 0.5);
+  }
+
+  .q-card.elim-card {
+    opacity: 0.62;
+    border-style: dashed;
   }
 
   .q-name {
-    font-weight: 800;
-    font-size: 0.88rem;
-    margin-top: 4px;
+    font-weight: 900;
+    font-size: 0.98rem;
+    margin-top: 6px;
   }
 
   .q-quote {
-    font-size: 0.7rem;
+    font-size: 0.74rem;
     font-style: italic;
-    color: #e6d8f7;
-    margin: 4px 0 6px;
-    min-height: 28px;
+    color: #efe4ff;
+    margin: 6px 0 8px;
+    min-height: 32px;
+    line-height: 1.3;
   }
 
   .stat-line {
-    font-size: 0.68rem;
+    font-size: 0.72rem;
     color: var(--gold);
-    font-weight: 700;
-    margin-bottom: 8px;
+    font-weight: 800;
+    margin-bottom: 10px;
   }
 
   .slider-row {
     display: grid;
-    grid-template-columns: 78px 1fr 34px;
+    grid-template-columns: 80px 1fr 36px;
     gap: 8px;
     align-items: center;
-    margin-bottom: 7px;
+    margin-bottom: 8px;
   }
 
   .slider-row span.sname {
-    font-size: 0.73rem;
+    font-size: 0.75rem;
     font-weight: 700;
     color: var(--muted);
   }
 
   .slider-row span.sval {
     text-align: center;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 800;
     color: var(--gold);
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 7px;
+    border-radius: 8px;
     padding: 2px 0;
   }
 
@@ -381,17 +417,17 @@
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 6px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
 
   .step-chip {
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 7px 6px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 6px;
     text-align: center;
-    font-size: 0.68rem;
-    font-weight: 700;
+    font-size: 0.7rem;
+    font-weight: 800;
     color: var(--muted);
   }
 
@@ -402,7 +438,7 @@
   }
 
   .step-chip.done {
-    border-color: rgba(255, 209, 102, 0.45);
+    border-color: rgba(255, 209, 102, 0.5);
     color: var(--gold);
   }
 
@@ -411,8 +447,8 @@
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    padding: 9px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   }
 
   .toggle-row:last-child {
@@ -428,10 +464,10 @@
 
   .rpg-scene {
     background: var(--surface);
-    border: 1px solid rgba(168, 85, 247, 0.5);
-    border-radius: 14px;
-    padding: 12px;
-    margin-top: 8px;
+    border: 1.5px solid rgba(168, 85, 247, 0.55);
+    border-radius: 16px;
+    padding: 14px;
+    margin-top: 10px;
   }
 
   .rpg-choice {
@@ -439,35 +475,35 @@
     width: 100%;
     text-align: left;
     background: var(--surface-2);
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border);
     color: var(--txt);
-    border-radius: 11px;
-    padding: 9px 11px;
-    font-size: 0.78rem;
+    border-radius: 13px;
+    padding: 11px 13px;
+    font-size: 0.82rem;
     font-weight: 700;
-    margin-top: 6px;
+    margin-top: 8px;
     cursor: pointer;
   }
 
-  .rpg-choice:hover {
+  .rpg-choice:hover,
+  .rpg-choice:active {
     border-color: var(--gold);
   }
 
-  /* PPE CHART TABLE */
   .ppe-wrap {
     overflow-x: auto;
-    margin-top: 8px;
+    margin-top: 10px;
   }
 
   table.ppe-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
   }
 
   .ppe-table th,
   .ppe-table td {
-    padding: 6px 7px;
+    padding: 7px 8px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     text-align: left;
     white-space: nowrap;
@@ -475,36 +511,36 @@
 
   .ppe-table th {
     color: var(--gold);
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
 
   .badge-trk {
     display: inline-block;
-    padding: 2px 6px;
-    border-radius: 6px;
-    font-size: 0.64rem;
+    padding: 2px 7px;
+    border-radius: 7px;
+    font-size: 0.66rem;
     font-weight: 800;
     margin-right: 3px;
     background: var(--surface-2);
     border: 1px solid var(--border);
   }
 
-  .trk-WIN { background: rgba(255, 209, 102, 0.22); border-color: var(--gold); color: var(--gold); }
-  .trk-HIGH { background: rgba(74, 222, 128, 0.16); border-color: var(--green); color: #bbf7d0; }
-  .trk-LOW { background: rgba(168, 85, 247, 0.18); border-color: var(--violet); color: #e9d5ff; }
-  .trk-BTM2 { background: rgba(251, 113, 133, 0.22); border-color: var(--red); color: #fecdd3; }
-  .trk-ELIM { background: rgba(148, 163, 184, 0.16); border-color: #94a3b8; color: #cbd5e1; }
+  .trk-WIN { background: rgba(255, 209, 102, 0.24); border-color: var(--gold); color: var(--gold); }
+  .trk-HIGH { background: rgba(74, 222, 128, 0.18); border-color: var(--green); color: #bbf7d0; }
+  .trk-LOW { background: rgba(168, 85, 247, 0.2); border-color: var(--violet); color: #e9d5ff; }
+  .trk-BTM2 { background: rgba(251, 113, 133, 0.24); border-color: var(--red); color: #fecdd3; }
+  .trk-ELIM { background: rgba(148, 163, 184, 0.18); border-color: #94a3b8; color: #cbd5e1; }
 
   .bottom-nav {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(15, 9, 24, 0.96);
-    backdrop-filter: blur(12px);
-    border-top: 1px solid var(--border);
+    background: rgba(14, 8, 23, 0.97);
+    backdrop-filter: blur(14px);
+    border-top: 1.5px solid var(--border);
     padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -516,15 +552,15 @@
     border: none;
     background: transparent;
     color: var(--muted);
-    border-radius: 10px;
-    padding: 5px 4px;
+    border-radius: 12px;
+    padding: 6px 4px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    font-size: 0.68rem;
-    font-weight: 700;
+    font-size: 0.7rem;
+    font-weight: 800;
   }
 
   .nav-item.active {
@@ -533,7 +569,7 @@
   }
 
   .nav-ico {
-    font-size: 1.05rem;
+    font-size: 1.08rem;
   }
 
   .banner {
@@ -542,16 +578,16 @@
     left: 50%;
     transform: translateX(-50%);
     width: calc(100% - 28px);
-    max-width: 500px;
+    max-width: 520px;
     background: #2c101a;
-    border: 1px solid var(--red);
+    border: 1.5px solid var(--red);
     color: #ffe4e6;
-    padding: 10px 12px;
-    border-radius: 12px;
-    font-size: 0.78rem;
+    padding: 11px 14px;
+    border-radius: 14px;
+    font-size: 0.8rem;
     font-weight: 700;
     z-index: 100;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
   }
 
   .banner.ok {
@@ -566,7 +602,8 @@
 
   .muted {
     color: var(--muted);
-    font-size: 0.78rem;
+    font-size: 0.79rem;
+    line-height: 1.38;
   }
 </style>
 </head>
@@ -576,7 +613,7 @@
   <div class="app-shell">
     <header class="top-header">
       <h1 class="app-title">👑 DRAG RACE MULTIVERSE</h1>
-      <p class="app-sub">1–15 Stat Scale · Soft-Odds Judging · Episode Awareness</p>
+      <p class="app-sub">1–15 Stat Scale · 2-Dice Judging · Episode Styling &amp; PPE Chart</p>
     </header>
 
     <!-- HOME VIEW -->
@@ -586,12 +623,12 @@
           <span class="eyebrow">Active Season</span>
           <span class="pill gold" id="home-ep-pill">Ep 1 · Premiere</span>
         </div>
-        <div style="font-size:1.08rem;font-weight:800;margin-top:2px;" id="home-season-name">Multiverse Season 1</div>
-        <div class="muted" id="home-season-meta">Regular · Balanced Soft Odds · 4 Queens</div>
+        <div style="font-size:1.15rem;font-weight:900;margin-top:4px;" id="home-season-name">Multiverse Season 1</div>
+        <div class="muted" id="home-season-meta">Regular · Balanced Soft Odds · 4/4 Active</div>
 
         <div class="avatar-strip" id="home-cast-strip"></div>
 
-        <div style="display:flex;gap:8px;margin-top:10px;">
+        <div style="display:flex;gap:8px;margin-top:14px;">
           <button class="btn primary full" onclick="openEpisodeStage()">▶ Enter Episode</button>
           <button class="btn" onclick="openCreateSeasonWizard()">+ New Season</button>
         </div>
@@ -611,7 +648,7 @@
           <div class="tile-icon">👗</div>
           <div>
             <p class="tile-title">My Casts</p>
-            <p class="tile-desc">Saved presets, edit/delete casts &amp; 1–15 queens.</p>
+            <p class="tile-desc">Large queen cards, presets &amp; 1–15 stats.</p>
           </div>
           <span class="pill pink" id="home-casts-pill">1 Presets · 4 Queens</span>
         </button>
@@ -620,16 +657,16 @@
           <div class="tile-icon">🎵</div>
           <div>
             <p class="tile-title">My Customs</p>
-            <p class="tile-desc">Songs, separate runways &amp; challenges.</p>
+            <p class="tile-desc">Songs, runways &amp; challenges.</p>
           </div>
-          <span class="pill violet" id="home-customs-pill">5 Custom Items</span>
+          <span class="pill violet" id="home-customs-pill">6 Custom Items</span>
         </button>
 
         <button class="tile" onclick="goTab('seasons')">
           <div class="tile-icon">🏆</div>
           <div>
             <p class="tile-title">Seasons &amp; HOF</p>
-            <p class="tile-desc">PPE chart, past seasons &amp; crowned winners.</p>
+            <p class="tile-desc">PPE chart, recaps &amp; winners.</p>
           </div>
           <span class="pill gold" id="home-hof-pill">0 Crowned Winners</span>
         </button>
@@ -638,9 +675,9 @@
 
     <!-- DEDICATED EPISODE STAGE VIEW -->
     <section id="view-episode" class="hidden">
-      <div class="row-between" style="margin-bottom:8px;">
+      <div class="row-between" style="margin-bottom:10px;">
         <button class="btn sm" onclick="goTab('home')">← Home</button>
-        <span class="pill gold" id="ep-stage-badge">Ep 1 · Premiere</span>
+        <span class="pill gold" id="ep-stage-badge">Ep 1 · Premiere · 1. Workroom</span>
       </div>
 
       <div class="step-track" id="ep-beat-bar">
@@ -652,14 +689,19 @@
 
       <div class="awareness-box">
         <div class="eyebrow">⚡ Episode Awareness</div>
-        <div style="font-size:0.82rem;font-weight:700;" id="ep-stage-awareness"></div>
+        <div style="font-size:0.84rem;font-weight:700;" id="ep-stage-awareness"></div>
       </div>
 
-      <div class="card" id="ep-stage-body"></div>
+      <!-- END-OF-EPISODE PLACEMENT CHART & WRAP-UP CARD -->
+      <div class="card wrapup-card hidden" id="ep-wrapup-card"></div>
 
+      <!-- STYLIZED PER-EPISODE MAIN CARD -->
+      <div class="card ep-premiere" id="ep-stage-body"></div>
+
+      <!-- SEASON PPE & PLACEMENT CHART CARD -->
       <div class="card">
         <div class="row-between">
-          <span class="eyebrow" style="margin:0;">📊 Live PPE &amp; Placement Chart</span>
+          <span class="eyebrow" style="margin:0;">📊 Season PPE &amp; Placement Chart</span>
           <span class="pill pink" id="ep-active-count">4 Active</span>
         </div>
         <div id="ep-ppe-chart" class="ppe-wrap"></div>
@@ -673,7 +715,7 @@
 
     <!-- 4-STEP CREATE A SEASON WIZARD -->
     <section id="view-wizard" class="hidden">
-      <div class="row-between" style="margin-bottom:8px;">
+      <div class="row-between" style="margin-bottom:10px;">
         <span class="eyebrow" style="margin:0;">Create a Season</span>
         <button class="btn sm" onclick="goTab('home')">Cancel</button>
       </div>
@@ -734,10 +776,10 @@
           <option value="All Winners">All Winners</option>
         </select>
 
-        <label class="lbl">Judging Balance (Soft Odds)</label>
+        <label class="lbl">Judging Balance (2-Dice &amp; Soft Odds)</label>
         <select id="wiz-judging">
-          <option value="Balanced Soft Odds">Balanced Soft Odds (Skill favors, upsets &amp; underdog sparks possible)</option>
-          <option value="High Drama / Chaos">High Drama / Chaos (Wider swings &amp; surprise breakthroughs)</option>
+          <option value="Balanced Soft Odds">Balanced Soft Odds (2d6 + stats, upsets &amp; underdog sparks possible)</option>
+          <option value="High Drama / Chaos">High Drama / Chaos (Wider 2d6 swings &amp; surprise breakthroughs)</option>
           <option value="Skill Leaning">Skill Leaning (Higher stats edge more often, still no lock)</option>
         </select>
 
@@ -875,7 +917,7 @@
         </div>
 
         <div class="card">
-          <span class="eyebrow">All Queens Roster</span>
+          <span class="eyebrow">All Queens Roster (Stylized Cards)</span>
           <input type="text" id="q-search" placeholder="Search queens by name or catchphrase..." oninput="renderAllQueens()" style="margin-top:6px;">
           <div id="all-queens-grid" class="queen-grid"></div>
         </div>
@@ -885,7 +927,7 @@
     <!-- SEASONS, PPE CHART & HALL OF FAME VIEW -->
     <section id="view-seasons" class="hidden">
       <div class="card">
-        <span class="eyebrow">📊 Active Season PPE &amp; Track Record</span>
+        <span class="eyebrow">📊 Active Season PPE &amp; Placement Chart</span>
         <div id="seasons-ppe-chart" class="ppe-wrap"></div>
       </div>
 
@@ -896,14 +938,14 @@
 
       <div class="card">
         <div class="row-between" style="margin-bottom:8px;">
-          <span class="eyebrow" style="margin:0;">Seasons</span>
+          <span class="eyebrow" style="margin:0;">Seasons &amp; Episode Recaps</span>
           <button class="btn sm gold" onclick="crownCurrentSeasonWinner()">Crown Current Winner</button>
         </div>
         <div id="seasons-list"></div>
       </div>
     </section>
 
-    <!-- MY CUSTOMS VIEW (SEPARATE RUNWAYS & CHALLENGES) -->
+    <!-- MY CUSTOMS VIEW -->
     <section id="view-customs" class="hidden">
       <div class="card">
         <span class="eyebrow">🎵 Lip-Sync Songs</span>
@@ -963,7 +1005,7 @@
   </nav>
 
 <script>
-const STORAGE_KEY = "drm_page1_state_v4";
+const STORAGE_KEY = "drm_page1_state_v7";
 const STATS = ["acting", "comedy", "dance", "design", "improv", "lipsync", "runway"];
 const STAT_LABELS = {
   acting: "Acting",
@@ -1015,6 +1057,14 @@ const CHALLENGE_POOL = [
   { name: "Rusical Choreography", stat: "dance" },
   { name: "Sitcom Acting", stat: "acting" },
   { name: "Improv Talk Show", stat: "improv" }
+];
+
+const RUNWAY_POOL = [
+  "Hot Glue Couture",
+  "Midnight Velvet",
+  "Night of 1000 Leather Looks",
+  "Silver Screen Glamour",
+  "Neon Pop Art"
 ];
 
 const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
@@ -1098,11 +1148,13 @@ function createSeedState() {
       eliminatedIds: [],
       track: initSeasonTrack(qIds),
       pendingChallenge: null,
+      lastEpisodeWrapup: null,
+      crownedWinnerId: null,
       bonds: [
         { a: "q_chanel", b: "q_santana", type: "Rivals" },
         { a: "q_stiles", b: "q_buffy", type: "Besties" }
       ],
-      rpgLog: ["Ep 1: Cast enters the workroom with pre-season bonds active."]
+      rpgLog: ["Ep 1 Premiere: Cast enters the workroom with pre-season bonds active."]
     },
     customs: {
       songs: ["Bad Romance — Lady Gaga", "Toxic — Britney Spears"],
@@ -1166,7 +1218,7 @@ function showBanner(msg, ok = false) {
   el.textContent = msg;
   el.className = ok ? "banner ok" : "banner";
   clearTimeout(showBanner._t);
-  showBanner._t = setTimeout(() => el.classList.add("hidden"), 3200);
+  showBanner._t = setTimeout(() => el.classList.add("hidden"), 3000);
 }
 
 function escapeHtml(str) {
@@ -1205,6 +1257,22 @@ async function compressAvatar(file) {
   return canvas.toDataURL("image/jpeg", 0.72);
 }
 
+/* ---------- EPISODE STYLE & TYPE HELPERS ---------- */
+function getEpisodeTypeLabel(s, activeCount) {
+  if (activeCount <= 2 && s.episode > 1) return "Finale";
+  if (s.episode === 1) return "Premiere";
+  if (s.format === "All Stars" || s.format === "All Winners") return s.format;
+  return "Regular";
+}
+
+function applyEpisodeCardStyle(cardEl, epType) {
+  cardEl.classList.remove("ep-premiere", "ep-regular", "ep-allstars", "ep-finale");
+  if (epType === "Premiere") cardEl.classList.add("ep-premiere");
+  else if (epType === "All Stars" || epType === "All Winners") cardEl.classList.add("ep-allstars");
+  else if (epType === "Finale") cardEl.classList.add("ep-finale");
+  else cardEl.classList.add("ep-regular");
+}
+
 /* ---------- PPE & PLACEMENT HELPERS ---------- */
 function getCompetingQueens() {
   const s = state.activeSeason;
@@ -1222,7 +1290,7 @@ function calcPpe(qId) {
   return (sum / arr.length).toFixed(2);
 }
 
-function renderPpeTableHtml() {
+function renderPpeTableHtml(highlightEpIndex = null) {
   const s = state.activeSeason;
   const elimSet = new Set(s.eliminatedIds || []);
   const cast = s.queenIds.map(id => state.queens.find(q => q.id === id)).filter(Boolean);
@@ -1231,13 +1299,17 @@ function renderPpeTableHtml() {
   const sorted = [...cast].sort((a, b) => Number(calcPpe(b.id)) - Number(calcPpe(a.id)));
   const maxEps = Math.max(1, ...cast.map(q => (s.track?.[q.id] || []).length));
 
-  const epHeaders = Array.from({ length: maxEps }, (_, idx) => `<th>E${idx + 1}</th>`).join("");
+  const epHeaders = Array.from({ length: maxEps }, (_, idx) =>
+    `<th style="${idx === highlightEpIndex ? "color:var(--magenta);" : ""}">E${idx + 1}</th>`
+  ).join("");
+
   const rows = sorted.map(q => {
     const hist = s.track?.[q.id] || [];
     const cells = Array.from({ length: maxEps }, (_, i) => {
       const code = hist[i];
       if (!code) return `<td><span class="muted">-</span></td>`;
-      return `<td><span class="badge-trk trk-${code}">${code}</span></td>`;
+      const glow = i === highlightEpIndex ? "box-shadow:0 0 0 1px rgba(255,209,102,0.55);" : "";
+      return `<td><span class="badge-trk trk-${code}" style="${glow}">${code}</span></td>`;
     }).join("");
     const isElim = elimSet.has(q.id);
     return `
@@ -1289,33 +1361,51 @@ function setCastSub(sub) {
   document.getElementById("seg-queens").classList.toggle("active", sub === "queens");
 }
 
-/* ---------- EPISODE STAGE WITH REAL ELIMINATION & FINALE PACING ---------- */
+/* ---------- EPISODE STAGE WITH PER-EPISODE STYLING, 2-DICE JUDGING & WRAP-UP ---------- */
 function openEpisodeStage() {
   goTab("episode");
+}
+
+function getEpisodeChallengeSpec() {
+  const s = state.activeSeason;
+  const combined = [
+    ...state.customs.challenges.map(c => ({ name: c.title, stat: c.stat || "comedy" })),
+    ...CHALLENGE_POOL
+  ];
+  return combined[(s.episode - 1) % combined.length];
+}
+
+function getEpisodeRunwayName() {
+  const s = state.activeSeason;
+  const combined = [...state.customs.runways, ...RUNWAY_POOL];
+  return combined[(s.episode - 1) % combined.length];
+}
+
+function rollTwoDice() {
+  const d1 = Math.floor(Math.random() * 6) + 1;
+  const d2 = Math.floor(Math.random() * 6) + 1;
+  return { d1, d2, sum: d1 + d2 };
 }
 
 function runEpisodeChallenge() {
   const s = state.activeSeason;
   const active = getCompetingQueens();
-  if (active.length < 2) {
-    showBanner("Finale time! Click Crown Finale to crown the winner.", true);
-    return;
+  if (active.length < 2) return;
+  if (s.pendingChallenge && s.pendingChallenge.episode === s.episode) {
+    return s.pendingChallenge;
   }
 
-  const customCh = state.customs.challenges[0];
-  const ch = customCh
-    ? { name: customCh.title, stat: customCh.stat || "comedy" }
-    : CHALLENGE_POOL[(s.episode - 1) % CHALLENGE_POOL.length];
+  const ch = getEpisodeChallengeSpec();
   const statKey = ch.stat;
   const isChaos = s.judgingMode === "High Drama / Chaos";
   const isSkill = s.judgingMode === "Skill Leaning";
 
   const scored = active.map(q => {
     const statVal = Number(q.stats?.[statKey] ?? 8);
-    const roll = Math.floor(Math.random() * 12) + 1;
-    const statWeight = statVal >= 12 ? (isSkill ? 4 : 3) : statVal >= 9 ? 2 : statVal >= 6 ? 1 : 0;
-    const underdogSpark = (statVal <= 8 && roll >= (isChaos ? 9 : 10)) ? 4 : 0;
-    return { q, statVal, roll, underdogSpark, total: roll + statWeight + underdogSpark };
+    const dice = rollTwoDice();
+    const statWeight = statVal >= 12 ? (isSkill ? 5 : 3) : statVal >= 9 ? 2 : statVal >= 6 ? 1 : 0;
+    const underdogSpark = (statVal <= 8 && dice.sum >= (isChaos ? 9 : 11)) ? 4 : 0;
+    return { q, statVal, dice, underdogSpark, total: dice.sum + statWeight + underdogSpark };
   }).sort((a, b) => b.total - a.total);
 
   const placements = {};
@@ -1326,11 +1416,10 @@ function runEpisodeChallenge() {
     else placements[entry.q.id] = "SAFE";
   });
 
-  // Record non-bottom placements now; bottom-2 gets resolved in Lip Sync
   active.forEach(q => {
     const code = placements[q.id];
+    s.track[q.id] = s.track[q.id] || [];
     if (code && code !== "BTM2") {
-      s.track[q.id] = s.track[q.id] || [];
       s.track[q.id].push(code);
     }
   });
@@ -1338,56 +1427,73 @@ function runEpisodeChallenge() {
   const btmTwo = scored.slice(-2).map(x => x.q.id);
   const winQueen = scored[0].q;
   s.pendingChallenge = {
+    episode: s.episode,
     challengeName: ch.name,
     statKey,
     winnerId: winQueen.id,
-    btmTwo
+    winnerDice: scored[0].dice,
+    btmTwo,
+    btmRecorded: false
   };
 
   const sparkMsg = scored[0].underdogSpark > 0
-    ? `⚡ Underdog spark! ${winQueen.name} wins ${ch.name}!`
-    : `🏆 ${winQueen.name} wins ${ch.name}!`;
+    ? `⚡ 2d6 (${scored[0].dice.d1}+${scored[0].dice.d2}) underdog spark! ${winQueen.name} wins ${ch.name}!`
+    : `🏆 2d6 (${scored[0].dice.d1}+${scored[0].dice.d2}) · ${winQueen.name} wins ${ch.name}!`;
   s.rpgLog.unshift(`Ep ${s.episode}: ${sparkMsg}`);
   saveState();
   renderEpisodeStage();
   showBanner(sparkMsg, true);
+  return s.pendingChallenge;
 }
 
 function resolveLipSyncElimination(elimId) {
   const s = state.activeSeason;
   const active = getCompetingQueens();
   if (active.length <= 2) {
-    showBanner("Top 2 reached! Ready to Crown Finale.", true);
     crownCurrentSeasonWinner();
     return;
   }
 
+  const finishedEp = s.episode;
   const btm = s.pendingChallenge?.btmTwo || active.slice(-2).map(q => q.id);
-  btm.forEach(qId => {
-    s.track[qId] = s.track[qId] || [];
-    if (qId === elimId) {
-      s.track[qId].push("ELIM");
-    } else {
-      s.track[qId].push("BTM2");
-    }
-  });
+  if (!s.pendingChallenge?.btmRecorded) {
+    btm.forEach(qId => {
+      s.track[qId] = s.track[qId] || [];
+      if (qId === elimId) {
+        s.track[qId].push("ELIM");
+      } else {
+        s.track[qId].push("BTM2");
+      }
+    });
+    if (s.pendingChallenge) s.pendingChallenge.btmRecorded = true;
+  }
 
   if (!s.eliminatedIds.includes(elimId)) {
     s.eliminatedIds.push(elimId);
   }
   const elimQueen = state.queens.find(q => q.id === elimId);
   const shantayQueen = state.queens.find(q => q.id === btm.find(id => id !== elimId));
+  const winQueen = s.pendingChallenge?.winnerId
+    ? state.queens.find(q => q.id === s.pendingChallenge.winnerId)
+    : null;
+
+  s.lastEpisodeWrapup = {
+    episode: finishedEp,
+    challengeName: s.pendingChallenge?.challengeName || getEpisodeChallengeSpec().name,
+    winnerName: winQueen?.name || "Challenge Winner",
+    shantayName: shantayQueen?.name || "Shantay Queen",
+    elimName: elimQueen?.name || "Sashay Queen"
+  };
+
   s.pendingChallenge = null;
-
   const line = `Lip Sync: ${shantayQueen?.name || "Queen"} shantays; ${elimQueen?.name || "Queen"} sashays away.`;
-  s.rpgLog.unshift(`Ep ${s.episode}: ${line}`);
+  s.rpgLog.unshift(`Ep ${finishedEp}: ${line}`);
 
-  // Check if season has reached final 2 after elimination
   const remaining = getCompetingQueens();
   if (remaining.length <= 2) {
     saveState();
     renderEpisodeStage();
-    showBanner(`Final 2 set! Click Crown Finale to crown the winner.`, true);
+    showBanner(`Top 2 set! Ready to crown the winner.`, true);
     return;
   }
 
@@ -1395,7 +1501,7 @@ function resolveLipSyncElimination(elimId) {
   s.beatIndex = 0;
   saveState();
   renderEpisodeStage();
-  showBanner(`${line} Moving to Episode ${s.episode}.`, true);
+  showBanner(`${line} Episode ${finishedEp} placement chart ready!`, true);
 }
 
 function nextEpisodeBeat() {
@@ -1406,23 +1512,28 @@ function nextEpisodeBeat() {
     return;
   }
 
-  if (s.beatIndex === 1 && !s.pendingChallenge) {
-    runEpisodeChallenge();
+  if (s.beatIndex < 3) {
+    s.beatIndex += 1;
+    if (s.beatIndex === 2 && (!s.pendingChallenge || s.pendingChallenge.episode !== s.episode)) {
+      runEpisodeChallenge();
+    }
+    saveState();
+    renderEpisodeStage();
+    return;
   }
 
-  s.beatIndex = (s.beatIndex + 1) % 4;
-  if (s.beatIndex === 0) {
-    // If leaving results without resolving bottom 2, eliminate lowest PPE in bottom 2
-    if (s.pendingChallenge && active.length > 2) {
-      const btm = s.pendingChallenge.btmTwo;
-      const toElim = btm.sort((a, b) => Number(calcPpe(a)) - Number(calcPpe(b)))[0];
+  if (s.beatIndex === 3) {
+    const btm = s.pendingChallenge?.btmTwo || active.slice(-2).map(q => q.id);
+    const toElim = [...btm].sort((a, b) => Number(calcPpe(a)) - Number(calcPpe(b)))[0] || btm[0];
+    if (toElim && active.length > 2) {
       resolveLipSyncElimination(toElim);
-      return;
+    } else {
+      s.episode += 1;
+      s.beatIndex = 0;
+      saveState();
+      renderEpisodeStage();
     }
-    s.episode += 1;
   }
-  saveState();
-  renderEpisodeStage();
 }
 
 function chooseUntuckedRpg(text) {
@@ -1437,6 +1548,7 @@ function renderEpisodeStage() {
   const s = state.activeSeason;
   const active = getCompetingQueens();
   const beats = ["1. Workroom", "2. Challenge", "3. Untucked", "4. Lip Sync"];
+  const epType = getEpisodeTypeLabel(s, active.length);
 
   [0, 1, 2, 3].forEach(i => {
     const el = document.getElementById("ep-b-" + i);
@@ -1446,27 +1558,53 @@ function renderEpisodeStage() {
 
   const isFinaleReady = active.length <= 2 && s.episode > 1;
   document.getElementById("ep-stage-badge").textContent = isFinaleReady
-    ? `Finale Ready · Top ${active.length}`
-    : `Ep ${s.episode} · ${beats[s.beatIndex]}`;
+    ? `Finale · Top ${active.length}`
+    : `Ep ${s.episode} · ${epType} · ${beats[s.beatIndex]}`;
 
   const leader = [...active].sort((a, b) => Number(calcPpe(b.id)) - Number(calcPpe(a.id)))[0];
+  const twistText = (s.twists && s.twists.length) ? ` · Twist: ${s.twists[0]}` : "";
   document.getElementById("ep-stage-awareness").textContent = leader
-    ? `${s.name} (${s.format}) · ${active.length} queens remaining · ${leader.name} leads with ${calcPpe(leader.id)} PPE.`
-    : `${s.name} (${s.format}) · Episode ${s.episode}.`;
+    ? `${s.name} (${epType})${twistText} · ${active.length} queens left · ${leader.name} leads (${calcPpe(leader.id)} PPE).`
+    : `${s.name} (${epType}) · Episode ${s.episode}.`;
+
+  const wrapCard = document.getElementById("ep-wrapup-card");
+  if (s.lastEpisodeWrapup) {
+    const w = s.lastEpisodeWrapup;
+    wrapCard.classList.remove("hidden");
+    wrapCard.innerHTML = `
+      <div class="row-between">
+        <span class="eyebrow" style="margin:0;">🎬 End of Episode ${w.episode} · Placement Chart</span>
+        <button class="btn sm" onclick="state.activeSeason.lastEpisodeWrapup=null;saveState();renderEpisodeStage();">Dismiss</button>
+      </div>
+      <div style="font-size:0.82rem;margin:8px 0 10px;">
+        🏆 <b>Win:</b> ${escapeHtml(w.winnerName)} (${escapeHtml(w.challengeName)}) ·
+        💖 <b>Shantay:</b> ${escapeHtml(w.shantayName)} ·
+        💔 <b>Sashay:</b> ${escapeHtml(w.elimName)}
+      </div>
+      <div class="ppe-wrap" style="margin-top:0;">${renderPpeTableHtml(w.episode - 1)}</div>
+    `;
+  } else {
+    wrapCard.classList.add("hidden");
+    wrapCard.innerHTML = "";
+  }
 
   document.getElementById("ep-active-count").textContent = `${active.length} Active`;
   document.getElementById("ep-ppe-chart").innerHTML = renderPpeTableHtml();
 
   const body = document.getElementById("ep-stage-body");
+  applyEpisodeCardStyle(body, epType);
   const shuffled = [...active].sort(() => Math.random() - 0.5);
 
   if (isFinaleReady) {
     body.innerHTML = `
-      <div class="eyebrow">👑 Finale Showdown</div>
-      <div style="font-weight:800;font-size:0.95rem;margin:4px 0 6px;">
+      <div class="eyebrow">👑 Grand Finale Showdown</div>
+      <div style="font-weight:900;font-size:1.05rem;margin:6px 0;">
         Finalists: ${active.map(q => escapeHtml(q.name)).join(" vs. ")}
       </div>
-      <p class="muted" style="margin:0 0 10px;">This season has reached its finale showdown. Crown your winner to add them to the Hall of Fame.</p>
+      <div class="avatar-strip" style="margin:10px 0 12px;">
+        ${active.map(q => `<img src="${q.photo || DEFAULT_AVATAR}" class="ava-ring lg gold">`).join("")}
+      </div>
+      <p class="muted" style="margin:0 0 12px;">The season has reached its finale. Crown your winner to cement their legacy in the Hall of Fame.</p>
       <button class="btn gold full" onclick="crownCurrentSeasonWinner()">👑 Crown Season Winner</button>
     `;
     return;
@@ -1475,29 +1613,36 @@ function renderEpisodeStage() {
   if (s.beatIndex === 0) {
     const recent = s.rpgLog.slice(0, 3);
     body.innerHTML = `
-      <div class="eyebrow">Workroom &amp; Storylines</div>
-      <div class="avatar-strip" style="margin:6px 0 10px;">
+      <div class="row-between">
+        <span class="eyebrow" style="margin:0;">${escapeHtml(epType)} Workroom</span>
+        <span class="pill ${epType === "Premiere" ? "pink" : epType === "All Stars" || epType === "All Winners" ? "gold" : "violet"}">${escapeHtml(epType)} Vibe</span>
+      </div>
+      <div class="avatar-strip" style="margin:10px 0 12px;">
         ${active.map(q => `<img src="${q.photo || DEFAULT_AVATAR}" title="${escapeHtml(q.name)}" class="ava-ring">`).join("")}
       </div>
-      ${recent.map(r => `<div style="font-size:0.8rem;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.06);">${escapeHtml(r)}</div>`).join("")}
+      ${recent.map(r => `<div style="font-size:0.84rem;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.07);">${escapeHtml(r)}</div>`).join("")}
     `;
   } else if (s.beatIndex === 1) {
-    const customCh = state.customs.challenges[0];
-    const ch = customCh ? { name: customCh.title, stat: customCh.stat || "comedy" } : CHALLENGE_POOL[(s.episode - 1) % CHALLENGE_POOL.length];
-    const runway = state.customs.runways[(s.episode - 1) % Math.max(1, state.customs.runways.length)] || "Signature Drag";
+    const ch = getEpisodeChallengeSpec();
+    const runway = getEpisodeRunwayName();
+    const doneForEp = s.pendingChallenge && s.pendingChallenge.episode === s.episode;
+    const winName = doneForEp ? (state.queens.find(q => q.id === s.pendingChallenge.winnerId)?.name || "") : "";
     body.innerHTML = `
-      <div class="eyebrow">Main Challenge &amp; Runway</div>
-      <div style="font-weight:800;font-size:0.92rem;margin:4px 0;">🎤 ${escapeHtml(ch.name)} (${STAT_LABELS[ch.stat]})</div>
-      <div class="muted" style="margin-bottom:10px;">👠 Runway: ${escapeHtml(runway)}</div>
-      <button class="btn gold full" onclick="runEpisodeChallenge()">🎲 Judge Challenge &amp; Runway</button>
-      ${s.pendingChallenge ? `<div class="muted" style="margin-top:8px;color:var(--gold);">Winner: ${escapeHtml(state.queens.find(q => q.id === s.pendingChallenge.winnerId)?.name || "")} · Bottom 2 set!</div>` : ""}
+      <div class="row-between">
+        <span class="eyebrow" style="margin:0;">${escapeHtml(epType)} Challenge &amp; Runway</span>
+        <span class="pill gold">2d6 Judging</span>
+      </div>
+      <div style="font-weight:900;font-size:1rem;margin:8px 0 4px;">🎤 ${escapeHtml(ch.name)} (${STAT_LABELS[ch.stat]})</div>
+      <div class="muted" style="margin-bottom:12px;">👠 Runway Theme: <b>${escapeHtml(runway)}</b></div>
+      <button class="btn gold full" onclick="runEpisodeChallenge()">🎲 Roll 2d6 &amp; Judge Challenge</button>
+      ${doneForEp ? `<div style="margin-top:10px;font-size:0.82rem;font-weight:800;color:var(--gold);">🏆 Winner: ${escapeHtml(winName)} · Bottom 2 locked in!</div>` : ""}
     `;
   } else if (s.beatIndex === 2) {
     if (shuffled.length >= 3) {
       const q1 = shuffled[0], q2 = shuffled[1], third = shuffled[2];
       body.innerHTML = `
-        <div class="eyebrow">3-Queen Untucked Couch Moment</div>
-        <div style="display:flex;align-items:center;gap:8px;margin:6px 0;">
+        <div class="eyebrow">${escapeHtml(epType)} Untucked · 3-Queen Couch</div>
+        <div style="display:flex;align-items:center;gap:10px;margin:8px 0 10px;">
           <img src="${q1.photo || DEFAULT_AVATAR}" class="ava-ring">
           <img src="${q2.photo || DEFAULT_AVATAR}" class="ava-ring gold">
           <img src="${third.photo || DEFAULT_AVATAR}" class="ava-ring" style="border-color:var(--teal);">
@@ -1510,8 +1655,8 @@ function renderEpisodeStage() {
     } else {
       const q1 = shuffled[0], q2 = shuffled[1];
       body.innerHTML = `
-        <div class="eyebrow">2-Queen Untucked Moment</div>
-        <div style="display:flex;align-items:center;gap:8px;margin:6px 0;">
+        <div class="eyebrow">${escapeHtml(epType)} Untucked · 2-Queen Moment</div>
+        <div style="display:flex;align-items:center;gap:10px;margin:8px 0 10px;">
           <img src="${q1.photo || DEFAULT_AVATAR}" class="ava-ring">
           <img src="${q2.photo || DEFAULT_AVATAR}" class="ava-ring gold">
           <div class="muted"><b>${escapeHtml(q1.name)}</b> &amp; <b>${escapeHtml(q2.name)}</b> talk one-on-one before lip sync.</div>
@@ -1526,7 +1671,7 @@ function renderEpisodeStage() {
     const btmQueens = btmIds.map(id => state.queens.find(q => q.id === id)).filter(Boolean);
     body.innerHTML = `
       <div class="eyebrow">Lip Sync for Your Life</div>
-      <div class="muted" style="margin-bottom:8px;">🎵 Song: <b>${escapeHtml(song)}</b> · Choose who sashays:</div>
+      <div class="muted" style="margin-bottom:10px;">🎵 Song: <b>${escapeHtml(song)}</b> · Choose who sashays:</div>
       ${btmQueens.map(q => `
         <button class="rpg-choice" onclick="resolveLipSyncElimination('${q.id}')">
           💔 Sashay ${escapeHtml(q.name)} (Eliminate)
@@ -1624,7 +1769,7 @@ function renderWizardStep1() {
       const members = (p.queenIds || []).map(id => byId[id]).filter(Boolean);
       const isPicked = state.wizard.selectedPresetId === p.id;
       return `
-        <div style="background:var(--surface);border:1px solid ${isPicked ? "var(--magenta)" : "var(--border)"};border-radius:12px;padding:10px;margin-bottom:8px;">
+        <div style="background:var(--surface);border:1px solid ${isPicked ? "var(--magenta)" : "var(--border)"};border-radius:14px;padding:12px;margin-bottom:8px;">
           <div class="row-between">
             <div>
               <div style="font-weight:800;">${escapeHtml(p.name)}</div>
@@ -1648,7 +1793,7 @@ function renderWizardStep1() {
         <div class="q-card ${active ? "selected" : ""}" onclick="toggleWizardQueen('${q.id}')" style="cursor:pointer;">
           <img src="${q.photo || DEFAULT_AVATAR}" alt="${escapeHtml(q.name)}" class="ava-ring lg">
           <div class="q-name">${escapeHtml(q.name)}</div>
-          <div class="muted" style="font-size:0.7rem;">${active ? "✓ In Season Cast" : "Tap to Add"}</div>
+          <div class="muted" style="font-size:0.72rem;">${active ? "✓ In Season Cast" : "Tap to Add"}</div>
         </div>
       `;
     }).join("");
@@ -1721,7 +1866,7 @@ function renderWizardTwists() {
     const checked = state.wizard.twists.includes(tw);
     return `
       <div class="toggle-row">
-        <span style="font-size:0.82rem;font-weight:700;">${escapeHtml(tw)}</span>
+        <span style="font-size:0.84rem;font-weight:700;">${escapeHtml(tw)}</span>
         <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleWizardTwist('${escapeHtml(tw)}', this.checked)">
       </div>
     `;
@@ -1769,11 +1914,11 @@ function renderWizardSummary() {
   const byId = Object.fromEntries(state.queens.map(q => [q.id, q]));
   const names = state.wizard.selectedQueenIds.map(id => byId[id]?.name).filter(Boolean);
   document.getElementById("wiz-summary").innerHTML = `
-    <div style="font-size:0.82rem;margin-bottom:4px;"><b>Format:</b> ${escapeHtml(state.wizard.format)}</div>
-    <div style="font-size:0.82rem;margin-bottom:4px;"><b>Judging:</b> ${escapeHtml(state.wizard.judgingMode)}</div>
-    <div style="font-size:0.82rem;margin-bottom:4px;"><b>Cast (${names.length}):</b> ${escapeHtml(names.join(", ") || "None")}</div>
-    <div style="font-size:0.82rem;margin-bottom:4px;"><b>Twists:</b> ${escapeHtml(state.wizard.twists.join(", ") || "None")}</div>
-    <div style="font-size:0.82rem;"><b>Bonds:</b> ${state.wizard.bonds.length} set</div>
+    <div style="font-size:0.84rem;margin-bottom:5px;"><b>Format:</b> ${escapeHtml(state.wizard.format)}</div>
+    <div style="font-size:0.84rem;margin-bottom:5px;"><b>Judging:</b> ${escapeHtml(state.wizard.judgingMode)}</div>
+    <div style="font-size:0.84rem;margin-bottom:5px;"><b>Cast (${names.length}):</b> ${escapeHtml(names.join(", ") || "None")}</div>
+    <div style="font-size:0.84rem;margin-bottom:5px;"><b>Twists:</b> ${escapeHtml(state.wizard.twists.join(", ") || "None")}</div>
+    <div style="font-size:0.84rem;"><b>Bonds:</b> ${state.wizard.bonds.length} set</div>
   `;
 }
 
@@ -1798,8 +1943,10 @@ function launchWizardSeason() {
     eliminatedIds: [],
     track: initSeasonTrack(castIds),
     pendingChallenge: null,
+    lastEpisodeWrapup: null,
+    crownedWinnerId: null,
     bonds: [...state.wizard.bonds],
-    rpgLog: [`Ep 1: ${title} kicks off with ${castIds.length} queens.`]
+    rpgLog: [`Ep 1 Premiere: ${title} kicks off with ${castIds.length} queens.`]
   };
 
   saveState();
@@ -1807,7 +1954,7 @@ function launchWizardSeason() {
   showBanner(`Started "${title}"!`, true);
 }
 
-/* ---------- MY CASTS, PRESET EDIT/DELETE & QUEENS (1-15 STATS) ---------- */
+/* ---------- MY CASTS, PRESET EDIT/DELETE & STYLIZED QUEEN CARDS ---------- */
 function buildSliders(values = {}) {
   const wrap = document.getElementById("sliders-wrap");
   wrap.innerHTML = STATS.map(k => {
@@ -1952,7 +2099,7 @@ function openPresetEditor(presetId) {
     const checked = (preset.queenIds || []).includes(q.id);
     return `
       <div class="toggle-row">
-        <span style="font-size:0.82rem;font-weight:700;">${escapeHtml(q.name)}</span>
+        <span style="font-size:0.84rem;font-weight:700;">${escapeHtml(q.name)}</span>
         <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleQueenInPreset('${preset.id}', '${q.id}', this.checked)">
       </div>
     `;
@@ -1982,6 +2129,8 @@ function loadPresetIntoActiveSeason(presetId) {
   state.activeSeason.queenIds = [...preset.queenIds];
   state.activeSeason.eliminatedIds = [];
   state.activeSeason.track = initSeasonTrack(preset.queenIds);
+  state.activeSeason.lastEpisodeWrapup = null;
+  state.activeSeason.crownedWinnerId = null;
   saveState();
   renderHome();
   renderCastsView();
@@ -2045,6 +2194,7 @@ function renderBondsList() {
 
 function renderAllQueens() {
   const term = (document.getElementById("q-search")?.value || "").trim().toLowerCase();
+  const elimSet = new Set(state.activeSeason.eliminatedIds || []);
   const filtered = state.queens.filter(q =>
     !term ||
     q.name.toLowerCase().includes(term) ||
@@ -2061,11 +2211,16 @@ function renderAllQueens() {
     const s = q.stats || {};
     const topStats = [...STATS].sort((a, b) => (s[b] || 0) - (s[a] || 0)).slice(0, 2)
       .map(k => `${STAT_LABELS[k]} ${s[k] ?? 8}`).join(" · ");
+    const isElim = elimSet.has(q.id);
+    const ppeVal = calcPpe(q.id);
     return `
-      <div class="q-card">
-        <img src="${q.photo || DEFAULT_AVATAR}" alt="${escapeHtml(q.name)}" class="ava-ring lg">
+      <div class="q-card ${isElim ? "elim-card" : ""}">
+        <div class="row-between" style="justify-content:center;margin-bottom:6px;">
+          <span class="pill gold" style="padding:2px 8px;font-size:0.66rem;">PPE ${ppeVal}</span>
+          ${isElim ? `<span class="pill pink" style="padding:2px 8px;font-size:0.66rem;">ELIM</span>` : `<span class="pill teal" style="padding:2px 8px;font-size:0.66rem;">${escapeHtml(q.pronouns || "she/her")}</span>`}
+        </div>
+        <img src="${q.photo || DEFAULT_AVATAR}" alt="${escapeHtml(q.name)}" class="ava-ring lg ${isElim ? "elim" : ""}">
         <div class="q-name">${escapeHtml(q.name)}</div>
-        <div class="muted" style="font-size:0.68rem;">${escapeHtml(q.pronouns || "she/her")}</div>
         <div class="q-quote">${escapeHtml(q.catchphrase || "No catchphrase set.")}</div>
         <div class="stat-line">${topStats}</div>
         <button class="btn sm full" onclick="startEditQueen('${q.id}')">Edit Queen</button>
@@ -2079,12 +2234,12 @@ function renderCastsView() {
   const pBox = document.getElementById("presets-list");
   pBox.innerHTML = state.presets.length ? state.presets.map(p => {
     const members = (p.queenIds || []).map(id => byId[id]).filter(Boolean);
-    const avas = members.slice(0, 5).map(m => `<img src="${m.photo || DEFAULT_AVATAR}" class="ava-ring" style="width:32px;height:32px;">`).join("");
+    const avas = members.slice(0, 5).map(m => `<img src="${m.photo || DEFAULT_AVATAR}" class="ava-ring" style="width:34px;height:34px;">`).join("");
     return `
-      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;">
+      <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:12px;margin-bottom:8px;">
         <div class="row-between">
           <div>
-            <div style="font-weight:800;font-size:0.9rem;">${escapeHtml(p.name)}</div>
+            <div style="font-weight:800;font-size:0.92rem;">${escapeHtml(p.name)}</div>
             <div class="muted">${members.length} Queens</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -2103,26 +2258,45 @@ function renderCastsView() {
   renderAllQueens();
 }
 
-/* ---------- SEASONS, PPE CHART & HALL OF FAME (WINNERS ONLY) ---------- */
+/* ---------- SEASONS, PPE CHART, ALUMNI GROWTH & HALL OF FAME ---------- */
 function crownCurrentSeasonWinner() {
-  const active = getCompetingQueens();
-  const pool = active.length ? active : state.activeSeason.queenIds.map(id => state.queens.find(q => q.id === id)).filter(Boolean);
-  if (!pool.length) return;
   const s = state.activeSeason;
+  if (s.crownedWinnerId) {
+    const existingWinner = state.queens.find(q => q.id === s.crownedWinnerId);
+    showBanner(`${existingWinner?.name || "Winner"} is already crowned for ${s.name}. Start a New Season for another run!`, true);
+    goTab("seasons");
+    return;
+  }
+
+  const active = getCompetingQueens();
+  const pool = active.length ? active : s.queenIds.map(id => state.queens.find(q => q.id === id)).filter(Boolean);
+  if (!pool.length) return;
   const winner = [...pool].sort((a, b) => Number(calcPpe(b.id)) - Number(calcPpe(a.id)))[0] || pool[0];
 
+  pool.forEach(q => {
+    const qObj = state.queens.find(x => x.id === q.id);
+    if (!qObj || !qObj.stats) return;
+    const bestStat = [...STATS].sort((a, b) => (qObj.stats[b] || 0) - (qObj.stats[a] || 0))[0];
+    if (bestStat && qObj.stats[bestStat] < 15) {
+      qObj.stats[bestStat] += 1;
+    }
+  });
+
+  s.crownedWinnerId = winner.id;
   state.history.unshift({
+    seasonId: s.id,
     seasonName: s.name,
     format: s.format,
     winnerName: winner.name,
     winnerPhoto: winner.photo || DEFAULT_AVATAR,
-    ppe: calcPpe(winner.id)
+    ppe: calcPpe(winner.id),
+    recap: [...(s.rpgLog || [])].slice(0, 3)
   });
   saveState();
   renderSeasonsView();
   renderHome();
   goTab("seasons");
-  showBanner(`👑 ${winner.name} crowned winner of ${s.name}!`, true);
+  showBanner(`👑 ${winner.name} crowned winner of ${s.name}! Alumni stats leveled up.`, true);
 }
 
 function renderSeasonsView() {
@@ -2133,27 +2307,35 @@ function renderSeasonsView() {
     hofEl.innerHTML = `<p class="muted" style="margin:6px 0 0;">No winners crowned yet. Only season winners enter the Hall of Fame.</p>`;
   } else {
     hofEl.innerHTML = state.history.map(h => `
-      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
-        <img src="${h.winnerPhoto || DEFAULT_AVATAR}" class="ava-ring gold">
-        <div>
-          <div style="font-weight:800;color:var(--gold);">👑 ${escapeHtml(h.winnerName)}</div>
-          <div class="muted">${escapeHtml(h.seasonName)} · ${escapeHtml(h.format)} · PPE ${escapeHtml(h.ppe || "0.00")}</div>
+      <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="${h.winnerPhoto || DEFAULT_AVATAR}" class="ava-ring gold">
+          <div>
+            <div style="font-weight:800;color:var(--gold);">👑 ${escapeHtml(h.winnerName)}</div>
+            <div class="muted">${escapeHtml(h.seasonName)} · ${escapeHtml(h.format)} · PPE ${escapeHtml(h.ppe || "0.00")}</div>
+          </div>
         </div>
+        ${(h.recap && h.recap.length) ? `<div class="muted" style="margin-top:6px;font-size:0.74rem;">${h.recap.map(r => escapeHtml(r)).join(" · ")}</div>` : ""}
       </div>
     `).join("");
   }
 
   const active = getCompetingQueens();
   const sEl = document.getElementById("seasons-list");
+  const crownedQueen = state.activeSeason.crownedWinnerId
+    ? state.queens.find(q => q.id === state.activeSeason.crownedWinnerId)
+    : null;
+  const recentLogs = (state.activeSeason.rpgLog || []).slice(0, 4);
   sEl.innerHTML = `
-    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;">
-      <div style="font-weight:800;">${escapeHtml(state.activeSeason.name)} (Active)</div>
+    <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:12px;">
+      <div style="font-weight:800;">${escapeHtml(state.activeSeason.name)} ${crownedQueen ? `(Winner: ${escapeHtml(crownedQueen.name)})` : "(Active)"}</div>
       <div class="muted">Episode ${state.activeSeason.episode} · ${escapeHtml(state.activeSeason.format)} · ${active.length}/${state.activeSeason.queenIds.length} Remaining</div>
+      ${recentLogs.map(l => `<div style="font-size:0.76rem;margin-top:6px;color:#efe4ff;">• ${escapeHtml(l)}</div>`).join("")}
     </div>
   `;
 }
 
-/* ---------- MY CUSTOMS (SEPARATE RUNWAYS & CHALLENGES) ---------- */
+/* ---------- MY CUSTOMS ---------- */
 function addCustomSong() {
   const inp = document.getElementById("custom-song-inp");
   const val = inp.value.trim();
