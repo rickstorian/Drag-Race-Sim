@@ -155,6 +155,12 @@
     color: #190e00;
   }
 
+  .btn.danger {
+    background: rgba(251, 113, 133, 0.14);
+    border-color: rgba(251, 113, 133, 0.45);
+    color: #fecdd3;
+  }
+
   .btn.sm {
     padding: 6px 10px;
     font-size: 0.74rem;
@@ -527,10 +533,8 @@
 
         <div class="avatar-strip" id="home-cast-strip"></div>
 
-        <div class="rpg-scene" id="home-episode-stage"></div>
-
         <div style="display:flex;gap:8px;margin-top:10px;">
-          <button class="btn primary full" onclick="advanceActiveEpisode()">▶ Next Episode Beat</button>
+          <button class="btn primary full" onclick="openEpisodeStage()">▶ Enter Episode</button>
           <button class="btn" onclick="openCreateSeasonWizard()">+ New Season</button>
         </div>
       </div>
@@ -549,7 +553,7 @@
           <div class="tile-icon">👗</div>
           <div>
             <p class="tile-title">My Casts</p>
-            <p class="tile-desc">Saved presets, edit preset casts &amp; 1–15 queens.</p>
+            <p class="tile-desc">Saved presets, edit/delete casts &amp; 1–15 queens.</p>
           </div>
           <span class="pill pink" id="home-casts-pill">1 Presets · 4 Queens</span>
         </button>
@@ -560,7 +564,7 @@
             <p class="tile-title">My Customs</p>
             <p class="tile-desc">Songs, separate runways &amp; challenges.</p>
           </div>
-          <span class="pill violet" id="home-customs-pill">4 Custom Items</span>
+          <span class="pill violet" id="home-customs-pill">5 Custom Items</span>
         </button>
 
         <button class="tile" onclick="goTab('seasons')">
@@ -571,6 +575,27 @@
           </div>
           <span class="pill gold" id="home-hof-pill">0 Crowned Winners</span>
         </button>
+      </div>
+    </section>
+
+    <!-- DEDICATED EPISODE STAGE VIEW -->
+    <section id="view-episode" class="hidden">
+      <div class="row-between" style="margin-bottom:8px;">
+        <button class="btn sm" onclick="goTab('home')">← Home</button>
+        <span class="pill gold" id="ep-stage-badge">Ep 1 · Premiere</span>
+      </div>
+
+      <div class="card active-hero">
+        <div class="eyebrow" id="ep-stage-format">Regular Season · Episode 1</div>
+        <div style="font-size:1.05rem;font-weight:800;" id="ep-stage-beat-title">Beat 1: Workroom &amp; First Impressions</div>
+        <p class="muted" style="margin:6px 0 0;" id="ep-stage-awareness"></p>
+      </div>
+
+      <div class="card" id="ep-stage-body"></div>
+
+      <div style="display:flex;gap:8px;">
+        <button class="btn primary full" onclick="nextEpisodeBeat()">Next Beat / Episode →</button>
+        <button class="btn gold" onclick="crownCurrentSeasonWinner()">👑 Crown Finale</button>
       </div>
     </section>
 
@@ -613,10 +638,10 @@
           <p class="muted">Shuffle a random lineup from your full queen roster.</p>
           <div style="display:flex;gap:8px;align-items:center;">
             <select id="wiz-random-size" style="margin:0;max-width:140px;">
-              <option value="4">4 Queens</option>
-              <option value="6" selected>6 Queens</option>
-              <option value="8">8 Queens</option>
-              <option value="10">10 Queens</option>
+              <option value="2">2 Queens</option>
+              <option value="3">3 Queens</option>
+              <option value="4" selected>4 Queens</option>
+              <option value="6">6 Queens</option>
             </select>
             <button class="btn sm gold" onclick="rollWizardRandomCast()">🎲 Roll Cast</button>
           </div>
@@ -631,7 +656,7 @@
         <span class="eyebrow">Step 2 of 4 · Season Rules (US Drag Race)</span>
 
         <label class="lbl" style="margin-top:8px;">Format</label>
-        <select id="wiz-format" onchange="renderWizardTwists()">
+        <select id="wiz-format" onchange="onWizardFormatChange()">
           <option value="Regular">Regular US Season</option>
           <option value="All Stars">All Stars</option>
           <option value="All Winners">All Winners</option>
@@ -793,8 +818,11 @@
         <div id="hof-list" style="margin-top:8px;"></div>
       </div>
       <div class="card">
-        <span class="eyebrow">Seasons</span>
-        <div id="seasons-list" style="margin-top:8px;"></div>
+        <div class="row-between" style="margin-bottom:8px;">
+          <span class="eyebrow" style="margin:0;">Active &amp; Past Seasons</span>
+          <button class="btn sm gold" onclick="crownCurrentSeasonWinner()">Crown Current Winner</button>
+        </div>
+        <div id="seasons-list"></div>
       </div>
     </section>
 
@@ -858,7 +886,7 @@
   </nav>
 
 <script>
-const STORAGE_KEY = "drm_page1_state_v2";
+const STORAGE_KEY = "drm_page1_state_v3";
 const STATS = ["acting", "comedy", "dance", "design", "improv", "lipsync", "runway"];
 const STAT_LABELS = {
   acting: "Acting",
@@ -978,7 +1006,7 @@ function createSeedState() {
         { a: "q_stiles", b: "q_buffy", type: "Besties" }
       ],
       wins: {},
-      memoryNote: "Ep 1 Premiere: Cast enters the workroom with pre-season bonds active."
+      rpgLog: []
     },
     customs: {
       songs: ["Bad Romance — Lady Gaga", "Toxic — Britney Spears"],
@@ -991,6 +1019,7 @@ function createSeedState() {
     wizard: {
       step: 1,
       castMode: "presets",
+      selectedPresetId: "p_s1",
       selectedQueenIds: queens.map(q => q.id),
       format: "Regular",
       judgingMode: "Balanced Soft Odds",
@@ -1079,7 +1108,7 @@ async function compressAvatar(file) {
 
 /* ---------- NAVIGATION ---------- */
 function goTab(tab) {
-  ["home", "wizard", "casts", "seasons", "customs"].forEach(id => {
+  ["home", "episode", "wizard", "casts", "seasons", "customs"].forEach(id => {
     const el = document.getElementById("view-" + id);
     if (el) el.classList.toggle("hidden", id !== tab);
   });
@@ -1088,6 +1117,7 @@ function goTab(tab) {
     if (nav) nav.classList.toggle("active", id === tab);
   });
   if (tab === "home") renderHome();
+  if (tab === "episode") renderEpisodeStage();
   if (tab === "casts") renderCastsView();
   if (tab === "seasons") renderSeasonsView();
   if (tab === "customs") renderCustomsView();
@@ -1100,60 +1130,139 @@ function setCastSub(sub) {
   document.getElementById("seg-queens").classList.toggle("active", sub === "queens");
 }
 
-/* ---------- EPISODE AWARENESS & SOFT-ODDS CHALLENGE (ANY CHALLENGE TYPE) ---------- */
+/* ---------- EPISODE STAGE (2-QUEEN & 3-QUEEN RPG + SOFT-ODDS CHALLENGES) ---------- */
 function getActiveCastQueens() {
   const list = state.activeSeason.queenIds.map(id => state.queens.find(q => q.id === id)).filter(Boolean);
   return list.length >= 2 ? list : state.queens;
 }
 
-function runSoftOddsChallenge(challengeDef) {
-  const pool = getActiveCastQueens();
-  const statKey = challengeDef.stat || "comedy";
-  const isChaos = state.activeSeason.judgingMode === "High Drama / Chaos";
-  const isSkill = state.activeSeason.judgingMode === "Skill Leaning";
-
-  const scored = pool.map(q => {
-    const statVal = Number(q.stats?.[statKey] ?? 8);
-    const roll = Math.floor(Math.random() * 12) + 1; // 1-12 d12
-    const statWeight = statVal >= 12 ? (isSkill ? 4 : 3) : statVal >= 9 ? 2 : statVal >= 6 ? 1 : 0;
-    // Underdog / surprise breakthrough can happen in ANY challenge (acting, comedy, dance, design, improv, lipsync)
-    const underdogSpark = (statVal <= 8 && roll >= (isChaos ? 9 : 10)) ? 4 : 0;
-    const total = roll + statWeight + underdogSpark;
-    return { q, statVal, roll, underdogSpark, total };
-  }).sort((a, b) => b.total - a.total);
-
-  const winner = scored[0];
-  state.activeSeason.wins = state.activeSeason.wins || {};
-  state.activeSeason.wins[winner.q.id] = (state.activeSeason.wins[winner.q.id] || 0) + 1;
-
-  const sparkText = winner.underdogSpark > 0
-    ? `⚡ Surprise underdog breakthrough in ${challengeDef.name} (${STAT_LABELS[statKey]} ${winner.statVal})!`
-    : `Wins ${challengeDef.name} (${STAT_LABELS[statKey]} ${winner.statVal} + d12 roll ${winner.roll}).`;
-
-  state.activeSeason.memoryNote = `Ep ${state.activeSeason.episode}: ${winner.q.name} ${sparkText}`;
+function openEpisodeStage() {
+  goTab("episode");
 }
 
-function advanceActiveEpisode() {
+function nextEpisodeBeat() {
   const s = state.activeSeason;
-  const beats = ["Premiere / Workroom", "Challenge & Runway", "Untucked", "Results"];
+  const beats = ["Workroom & Awareness", "Main Challenge & Runway", "Untucked RPG", "Episode Results"];
   s.beatIndex = (s.beatIndex + 1) % beats.length;
   if (s.beatIndex === 0) {
     s.episode += 1;
-    const customCh = state.customs.challenges[0];
-    const baseCh = customCh
-      ? { name: customCh.title, stat: customCh.stat || "comedy" }
-      : CHALLENGE_POOL[(s.episode - 1) % CHALLENGE_POOL.length];
-    runSoftOddsChallenge(baseCh);
   }
   saveState();
-  renderHome();
-  showBanner(`Ep ${s.episode} · ${beats[s.beatIndex]}`, true);
+  renderEpisodeStage();
+}
+
+function runEpisodeChallenge() {
+  const s = state.activeSeason;
+  const pool = getActiveCastQueens();
+  const customCh = state.customs.challenges[0];
+  const ch = customCh
+    ? { name: customCh.title, stat: customCh.stat || "comedy" }
+    : CHALLENGE_POOL[(s.episode - 1) % CHALLENGE_POOL.length];
+  const statKey = ch.stat;
+  const isChaos = s.judgingMode === "High Drama / Chaos";
+  const isSkill = s.judgingMode === "Skill Leaning";
+
+  const scored = pool.map(q => {
+    const statVal = Number(q.stats?.[statKey] ?? 8);
+    const roll = Math.floor(Math.random() * 12) + 1;
+    const statWeight = statVal >= 12 ? (isSkill ? 4 : 3) : statVal >= 9 ? 2 : statVal >= 6 ? 1 : 0;
+    const underdogSpark = (statVal <= 8 && roll >= (isChaos ? 9 : 10)) ? 4 : 0;
+    return { q, statVal, roll, underdogSpark, total: roll + statWeight + underdogSpark };
+  }).sort((a, b) => b.total - a.total);
+
+  const winner = scored[0];
+  s.wins = s.wins || {};
+  s.wins[winner.q.id] = (s.wins[winner.q.id] || 0) + 1;
+  const line = winner.underdogSpark > 0
+    ? `⚡ Underdog surprise! ${winner.q.name} takes ${ch.name} (${STAT_LABELS[statKey]} ${winner.statVal})!`
+    : `🏆 ${winner.q.name} wins ${ch.name} (${STAT_LABELS[statKey]} ${winner.statVal} + d12: ${winner.roll}).`;
+
+  s.rpgLog = s.rpgLog || [];
+  s.rpgLog.unshift(`Ep ${s.episode}: ${line}`);
+  saveState();
+  renderEpisodeStage();
+  showBanner(line, true);
+}
+
+function chooseUntuckedRpg(text) {
+  const s = state.activeSeason;
+  s.rpgLog = s.rpgLog || [];
+  s.rpgLog.unshift(`Ep ${s.episode} Untucked: ${text}`);
+  saveState();
+  renderEpisodeStage();
+  showBanner(text, true);
+}
+
+function renderEpisodeStage() {
+  const s = state.activeSeason;
+  const beats = ["Workroom & Awareness", "Main Challenge & Runway", "Untucked RPG", "Episode Results"];
+  const beat = beats[s.beatIndex || 0];
+  const cast = getActiveCastQueens();
+
+  document.getElementById("ep-stage-badge").textContent = `Ep ${s.episode} · ${beat}`;
+  document.getElementById("ep-stage-format").textContent = `${s.name} · ${s.format} Format`;
+  document.getElementById("ep-stage-beat-title").textContent = beat;
+
+  const leader = [...cast].sort((a, b) => (s.wins?.[b.id] || 0) - (s.wins?.[a.id] || 0))[0];
+  const leaderWins = s.wins?.[leader?.id] || 0;
+  document.getElementById("ep-stage-awareness").textContent = leaderWins > 0
+    ? `Episode Awareness: ${leader.name} leads with ${leaderWins} win(s) in ${s.name}. Queens track every placement and bond.`
+    : `Episode Awareness: Episode ${s.episode} is underway with ${cast.length} queens and ${(s.bonds || []).length} active bond(s).`;
+
+  const body = document.getElementById("ep-stage-body");
+  const shuffled = [...cast].sort(() => Math.random() - 0.5);
+
+  if (s.beatIndex === 1) {
+    const customCh = state.customs.challenges[0];
+    const ch = customCh ? { name: customCh.title, stat: customCh.stat || "comedy" } : CHALLENGE_POOL[(s.episode - 1) % CHALLENGE_POOL.length];
+    const runway = state.customs.runways[(s.episode - 1) % Math.max(1, state.customs.runways.length)] || "Signature Drag";
+    body.innerHTML = `
+      <div class="eyebrow">Main Challenge &amp; Runway</div>
+      <div style="font-weight:800;font-size:0.92rem;margin:4px 0;">🎤 Challenge: ${escapeHtml(ch.name)} (${STAT_LABELS[ch.stat]})</div>
+      <div class="muted" style="margin-bottom:10px;">👠 Runway Theme: ${escapeHtml(runway)}</div>
+      <button class="btn gold full" onclick="runEpisodeChallenge()">🎲 Roll Challenge Verdict (Soft Odds)</button>
+    `;
+  } else if (s.beatIndex === 2 && shuffled.length >= 3) {
+    const q1 = shuffled[0], q2 = shuffled[1], third = shuffled[2];
+    body.innerHTML = `
+      <div class="eyebrow">3-Queen Untucked Couch Moment</div>
+      <div style="display:flex;align-items:center;gap:8px;margin:6px 0;">
+        <img src="${q1.photo || DEFAULT_AVATAR}" class="ava-ring">
+        <img src="${q2.photo || DEFAULT_AVATAR}" class="ava-ring gold">
+        <img src="${third.photo || DEFAULT_AVATAR}" class="ava-ring" style="border-color:var(--teal);">
+        <div class="muted"><b>${escapeHtml(q1.name)}</b> &amp; <b>${escapeHtml(q2.name)}</b> go at it; <b>${escapeHtml(third.name)}</b> is caught in the middle.</div>
+      </div>
+      <button class="rpg-choice" onclick="chooseUntuckedRpg('${escapeHtml(third.name)} backs ${escapeHtml(q1.name)} on the couch.')">✨ ${escapeHtml(third.name)} sides with ${escapeHtml(q1.name)}</button>
+      <button class="rpg-choice" onclick="chooseUntuckedRpg('${escapeHtml(third.name)} backs ${escapeHtml(q2.name)} and stirs the pot.')">🔥 ${escapeHtml(third.name)} sides with ${escapeHtml(q2.name)}</button>
+      <button class="rpg-choice" onclick="chooseUntuckedRpg('${escapeHtml(third.name)} sips quietly and stays neutral.')">🍹 ${escapeHtml(third.name)} stays neutral</button>
+    `;
+  } else if (s.beatIndex === 2 && shuffled.length >= 2) {
+    const q1 = shuffled[0], q2 = shuffled[1];
+    body.innerHTML = `
+      <div class="eyebrow">2-Queen Untucked Moment</div>
+      <div style="display:flex;align-items:center;gap:8px;margin:6px 0;">
+        <img src="${q1.photo || DEFAULT_AVATAR}" class="ava-ring">
+        <img src="${q2.photo || DEFAULT_AVATAR}" class="ava-ring gold">
+        <div class="muted">Just <b>${escapeHtml(q1.name)}</b> &amp; <b>${escapeHtml(q2.name)}</b> talking backstage.</div>
+      </div>
+      <button class="rpg-choice" onclick="chooseUntuckedRpg('${escapeHtml(q1.name)} & ${escapeHtml(q2.name)} form a tight backstage alliance.')">🤝 Back each other up (Alliance)</button>
+      <button class="rpg-choice" onclick="chooseUntuckedRpg('${escapeHtml(q1.name)} & ${escapeHtml(q2.name)} trade sharp workroom shade.')">🔥 Trade shade (Rivalry spark)</button>
+    `;
+  } else {
+    const recent = (s.rpgLog || []).slice(0, 4);
+    body.innerHTML = `
+      <div class="eyebrow">Season Memory Log</div>
+      ${recent.length
+        ? recent.map(item => `<div style="font-size:0.8rem;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.06);">${escapeHtml(item)}</div>`).join("")
+        : `<p class="muted" style="margin:6px 0 0;">Advance beats to run challenges and Untucked RPG scenes.</p>`}
+    `;
+  }
 }
 
 /* ---------- HOME RENDER ---------- */
 function renderHome() {
   const s = state.activeSeason;
-  const beats = ["Premiere / Workroom", "Challenge & Runway", "Untucked", "Results"];
+  const beats = ["Workroom", "Challenge", "Untucked", "Results"];
   const beatName = beats[s.beatIndex || 0];
   const castQueens = s.queenIds.map(id => state.queens.find(q => q.id === id)).filter(Boolean);
 
@@ -1168,16 +1277,6 @@ function renderHome() {
     `<img src="${q.photo || DEFAULT_AVATAR}" alt="${escapeHtml(q.name)}" title="${escapeHtml(q.name)}" class="ava-ring ${idx % 2 === 1 ? "gold" : ""}">`
   ).join("") + (extra > 0 ? `<span class="pill violet">+${extra} more</span>` : "");
 
-  const winLines = castQueens
-    .filter(q => (s.wins?.[q.id] || 0) > 0)
-    .map(q => `${escapeHtml(q.name)} (${s.wins[q.id]}W)`);
-
-  document.getElementById("home-episode-stage").innerHTML = `
-    <div class="eyebrow">Episode Awareness</div>
-    <div style="font-size:0.82rem;font-weight:700;margin:4px 0;">${escapeHtml(s.memoryNote || "Season underway.")}</div>
-    <div class="muted">${winLines.length ? "Current Wins: " + winLines.join(" · ") : "No challenge wins logged yet."}</div>
-  `;
-
   document.getElementById("home-casts-pill").textContent = `${state.presets.length} Presets · ${state.queens.length} Queens`;
   const customCount = state.customs.songs.length + state.customs.runways.length + state.customs.challenges.length;
   document.getElementById("home-customs-pill").textContent = `${customCount} Custom Items`;
@@ -1190,6 +1289,7 @@ function openCreateSeasonWizard() {
   state.wizard = {
     step: 1,
     castMode: "presets",
+    selectedPresetId: state.presets[0]?.id || null,
     selectedQueenIds: [...state.activeSeason.queenIds],
     format: "Regular",
     judgingMode: "Balanced Soft Odds",
@@ -1241,7 +1341,7 @@ function renderWizardStep1() {
     });
     document.getElementById("wiz-presets-box").innerHTML = matches.length ? matches.map(p => {
       const members = (p.queenIds || []).map(id => byId[id]).filter(Boolean);
-      const isPicked = JSON.stringify(state.wizard.selectedQueenIds) === JSON.stringify(p.queenIds);
+      const isPicked = state.wizard.selectedPresetId === p.id;
       return `
         <div style="background:var(--surface);border:1px solid ${isPicked ? "var(--magenta)" : "var(--border)"};border-radius:12px;padding:10px;margin-bottom:8px;">
           <div class="row-between">
@@ -1284,12 +1384,14 @@ function renderWizardStep1() {
 function pickWizardPreset(presetId) {
   const p = state.presets.find(x => x.id === presetId);
   if (!p) return;
+  state.wizard.selectedPresetId = presetId;
   state.wizard.selectedQueenIds = [...p.queenIds];
   renderWizardStep1();
   showBanner(`Selected preset "${p.name}".`, true);
 }
 
 function toggleWizardQueen(qId) {
+  state.wizard.selectedPresetId = null;
   const arr = state.wizard.selectedQueenIds;
   const idx = arr.indexOf(qId);
   if (idx >= 0) arr.splice(idx, 1);
@@ -1298,6 +1400,7 @@ function toggleWizardQueen(qId) {
 }
 
 function rollWizardRandomCast() {
+  state.wizard.selectedPresetId = null;
   const count = Math.min(state.queens.length, Number(document.getElementById("wiz-random-size").value) || 4);
   const shuffled = [...state.queens].sort(() => Math.random() - 0.5).slice(0, count);
   state.wizard.selectedQueenIds = shuffled.map(q => q.id);
@@ -1312,18 +1415,26 @@ function saveWizardCastAsPreset() {
   }
   const name = prompt("Name this cast preset:", `Custom Cast ${state.presets.length + 1}`);
   if (!name || !name.trim()) return;
-  state.presets.unshift({
+  const newP = {
     id: "p_" + Date.now(),
     name: name.trim(),
     queenIds: [...state.wizard.selectedQueenIds]
-  });
+  };
+  state.presets.unshift(newP);
+  state.wizard.selectedPresetId = newP.id;
   saveState();
   showBanner(`Saved preset "${name.trim()}"!`, true);
 }
 
-function renderWizardTwists() {
+function onWizardFormatChange() {
   const fmt = document.getElementById("wiz-format").value;
   state.wizard.format = fmt;
+  state.wizard.twists = [...(FORMAT_TWISTS[fmt] || FORMAT_TWISTS.Regular).slice(0, 2)];
+  renderWizardTwists();
+}
+
+function renderWizardTwists() {
+  const fmt = state.wizard.format;
   const available = FORMAT_TWISTS[fmt] || FORMAT_TWISTS.Regular;
   document.getElementById("wiz-twists-list").innerHTML = available.map(tw => {
     const checked = state.wizard.twists.includes(tw);
@@ -1405,15 +1516,15 @@ function launchWizardSeason() {
     queenIds: [...castIds],
     bonds: [...state.wizard.bonds],
     wins: {},
-    memoryNote: `Ep 1 Premiere: ${title} kicks off with ${castIds.length} queens.`
+    rpgLog: [`Ep 1: ${title} kicks off with ${castIds.length} queens.`]
   };
 
   saveState();
-  goTab("home");
+  openEpisodeStage();
   showBanner(`Started "${title}"!`, true);
 }
 
-/* ---------- MY CASTS, PRESET EDITING & QUEENS (1-15 STATS) ---------- */
+/* ---------- MY CASTS, PRESET EDIT/DELETE & QUEENS (1-15 STATS) ---------- */
 function buildSliders(values = {}) {
   const wrap = document.getElementById("sliders-wrap");
   wrap.innerHTML = STATS.map(k => {
@@ -1532,6 +1643,18 @@ function saveCurrentRosterAsPreset() {
   renderCastsView();
   renderHome();
   showBanner(`Saved preset "${presetName.trim()}"!`, true);
+}
+
+function deletePreset(presetId) {
+  const preset = state.presets.find(p => p.id === presetId);
+  if (!preset) return;
+  if (!confirm(`Delete cast preset "${preset.name}"?`)) return;
+  state.presets = state.presets.filter(p => p.id !== presetId);
+  if (state.editingPresetId === presetId) closePresetEditor();
+  saveState();
+  renderCastsView();
+  renderHome();
+  showBanner(`Deleted "${preset.name}".`, true);
 }
 
 function openPresetEditor(presetId) {
@@ -1668,7 +1791,7 @@ function renderAllQueens() {
 function renderCastsView() {
   const byId = Object.fromEntries(state.queens.map(q => [q.id, q]));
   const pBox = document.getElementById("presets-list");
-  pBox.innerHTML = state.presets.map(p => {
+  pBox.innerHTML = state.presets.length ? state.presets.map(p => {
     const members = (p.queenIds || []).map(id => byId[id]).filter(Boolean);
     const avas = members.slice(0, 5).map(m => `<img src="${m.photo || DEFAULT_AVATAR}" class="ava-ring" style="width:32px;height:32px;">`).join("");
     return `
@@ -1681,19 +1804,38 @@ function renderCastsView() {
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn sm" onclick="openPresetEditor('${p.id}')">Edit Cast</button>
             <button class="btn sm" onclick="renamePreset('${p.id}')">Rename</button>
+            <button class="btn sm danger" onclick="deletePreset('${p.id}')">Delete Cast</button>
             <button class="btn sm primary" onclick="loadPresetIntoActiveSeason('${p.id}')">Use</button>
           </div>
         </div>
         <div class="avatar-strip" style="margin:8px 0 0;">${avas}</div>
       </div>
     `;
-  }).join("");
+  }).join("") : `<p class="muted">No saved presets yet.</p>`;
 
   renderBondsList();
   renderAllQueens();
 }
 
 /* ---------- SEASONS & HALL OF FAME (WINNERS ONLY) ---------- */
+function crownCurrentSeasonWinner() {
+  const cast = getActiveCastQueens();
+  if (!cast.length) return;
+  const s = state.activeSeason;
+  const winner = [...cast].sort((a, b) => (s.wins?.[b.id] || 0) - (s.wins?.[a.id] || 0))[0] || cast[0];
+
+  state.history.unshift({
+    seasonName: s.name,
+    format: s.format,
+    winnerName: winner.name,
+    winnerPhoto: winner.photo || DEFAULT_AVATAR
+  });
+  saveState();
+  renderSeasonsView();
+  renderHome();
+  showBanner(`👑 ${winner.name} crowned winner of ${s.name}!`, true);
+}
+
 function renderSeasonsView() {
   const hofEl = document.getElementById("hof-list");
   if (!state.history.length) {
