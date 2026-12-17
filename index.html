@@ -75,8 +75,16 @@
   }
 
   .active-hero {
-    border-color: rgba(255, 209, 102, 0.55);
-    background: linear-gradient(160deg, rgba(255, 42, 133, 0.12), rgba(22, 14, 34, 0.96) 55%, rgba(255, 209, 102, 0.08));
+    border-color: rgba(255, 209, 102, 0.6);
+    background: linear-gradient(160deg, rgba(255, 42, 133, 0.14), rgba(22, 14, 34, 0.96) 55%, rgba(255, 209, 102, 0.09));
+  }
+
+  .awareness-box {
+    background: linear-gradient(90deg, rgba(255, 209, 102, 0.14), rgba(168, 85, 247, 0.14));
+    border: 1px solid rgba(255, 209, 102, 0.5);
+    border-radius: 14px;
+    padding: 11px 12px;
+    margin-bottom: 12px;
   }
 
   .eyebrow {
@@ -180,8 +188,8 @@
   }
 
   .ava-ring {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     object-fit: cover;
     border: 2px solid var(--magenta);
@@ -195,6 +203,12 @@
   .ava-ring.lg {
     width: 56px;
     height: 56px;
+  }
+
+  .ava-ring.elim {
+    opacity: 0.42;
+    filter: grayscale(0.75);
+    border-color: var(--muted);
   }
 
   .home-grid {
@@ -439,6 +453,50 @@
     border-color: var(--gold);
   }
 
+  /* PPE CHART TABLE */
+  .ppe-wrap {
+    overflow-x: auto;
+    margin-top: 8px;
+  }
+
+  table.ppe-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.72rem;
+  }
+
+  .ppe-table th,
+  .ppe-table td {
+    padding: 6px 7px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .ppe-table th {
+    color: var(--gold);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-trk {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 0.64rem;
+    font-weight: 800;
+    margin-right: 3px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+
+  .trk-WIN { background: rgba(255, 209, 102, 0.22); border-color: var(--gold); color: var(--gold); }
+  .trk-HIGH { background: rgba(74, 222, 128, 0.16); border-color: var(--green); color: #bbf7d0; }
+  .trk-LOW { background: rgba(168, 85, 247, 0.18); border-color: var(--violet); color: #e9d5ff; }
+  .trk-BTM2 { background: rgba(251, 113, 133, 0.22); border-color: var(--red); color: #fecdd3; }
+  .trk-ELIM { background: rgba(148, 163, 184, 0.16); border-color: #94a3b8; color: #cbd5e1; }
+
   .bottom-nav {
     position: fixed;
     left: 0;
@@ -571,7 +629,7 @@
           <div class="tile-icon">🏆</div>
           <div>
             <p class="tile-title">Seasons &amp; HOF</p>
-            <p class="tile-desc">Past seasons &amp; crowned winners.</p>
+            <p class="tile-desc">PPE chart, past seasons &amp; crowned winners.</p>
           </div>
           <span class="pill gold" id="home-hof-pill">0 Crowned Winners</span>
         </button>
@@ -585,17 +643,31 @@
         <span class="pill gold" id="ep-stage-badge">Ep 1 · Premiere</span>
       </div>
 
-      <div class="card active-hero">
-        <div class="eyebrow" id="ep-stage-format">Regular Season · Episode 1</div>
-        <div style="font-size:1.05rem;font-weight:800;" id="ep-stage-beat-title">Beat 1: Workroom &amp; First Impressions</div>
-        <p class="muted" style="margin:6px 0 0;" id="ep-stage-awareness"></p>
+      <div class="step-track" id="ep-beat-bar">
+        <div class="step-chip active" id="ep-b-0">1. Workroom</div>
+        <div class="step-chip" id="ep-b-1">2. Challenge</div>
+        <div class="step-chip" id="ep-b-2">3. Untucked</div>
+        <div class="step-chip" id="ep-b-3">4. Lip Sync</div>
+      </div>
+
+      <div class="awareness-box">
+        <div class="eyebrow">⚡ Episode Awareness</div>
+        <div style="font-size:0.82rem;font-weight:700;" id="ep-stage-awareness"></div>
       </div>
 
       <div class="card" id="ep-stage-body"></div>
 
+      <div class="card">
+        <div class="row-between">
+          <span class="eyebrow" style="margin:0;">📊 Live PPE &amp; Placement Chart</span>
+          <span class="pill pink" id="ep-active-count">4 Active</span>
+        </div>
+        <div id="ep-ppe-chart" class="ppe-wrap"></div>
+      </div>
+
       <div style="display:flex;gap:8px;">
-        <button class="btn primary full" onclick="nextEpisodeBeat()">Next Beat / Episode →</button>
-        <button class="btn gold" onclick="crownCurrentSeasonWinner()">👑 Crown Finale</button>
+        <button class="btn primary full" id="ep-next-btn" onclick="nextEpisodeBeat()">Next Beat →</button>
+        <button class="btn gold" id="ep-crown-btn" onclick="crownCurrentSeasonWinner()">👑 Crown Finale</button>
       </div>
     </section>
 
@@ -724,7 +796,6 @@
           </div>
           <div id="presets-list"></div>
 
-          <!-- Preset Member Editor -->
           <div id="preset-editor-card" class="rpg-scene hidden" style="margin-top:10px;">
             <div class="row-between" style="margin-bottom:6px;">
               <span class="eyebrow" style="margin:0;" id="preset-editor-title">Editing Preset</span>
@@ -811,15 +882,21 @@
       </div>
     </section>
 
-    <!-- SEASONS & HALL OF FAME VIEW -->
+    <!-- SEASONS, PPE CHART & HALL OF FAME VIEW -->
     <section id="view-seasons" class="hidden">
+      <div class="card">
+        <span class="eyebrow">📊 Active Season PPE &amp; Track Record</span>
+        <div id="seasons-ppe-chart" class="ppe-wrap"></div>
+      </div>
+
       <div class="card">
         <span class="eyebrow">👑 Hall of Fame (Winners Only)</span>
         <div id="hof-list" style="margin-top:8px;"></div>
       </div>
+
       <div class="card">
         <div class="row-between" style="margin-bottom:8px;">
-          <span class="eyebrow" style="margin:0;">Active &amp; Past Seasons</span>
+          <span class="eyebrow" style="margin:0;">Seasons</span>
           <button class="btn sm gold" onclick="crownCurrentSeasonWinner()">Crown Current Winner</button>
         </div>
         <div id="seasons-list"></div>
@@ -886,7 +963,7 @@
   </nav>
 
 <script>
-const STORAGE_KEY = "drm_page1_state_v3";
+const STORAGE_KEY = "drm_page1_state_v4";
 const STATS = ["acting", "comedy", "dance", "design", "improv", "lipsync", "runway"];
 const STAT_LABELS = {
   acting: "Acting",
@@ -896,6 +973,15 @@ const STAT_LABELS = {
   improv: "Improv",
   lipsync: "Lip Sync",
   runway: "Runway"
+};
+
+const PPE_POINTS = {
+  WIN: 5,
+  HIGH: 4,
+  SAFE: 3,
+  LOW: 2,
+  BTM2: 1,
+  ELIM: 0
 };
 
 const FORMAT_TWISTS = {
@@ -947,6 +1033,12 @@ const ARCHETYPES = {
   underdog: { acting: 8, comedy: 9, dance: 7, design: 8, improv: 9, lipsync: 8, runway: 7 }
 };
 
+function initSeasonTrack(queenIds) {
+  const track = {};
+  queenIds.forEach(id => { track[id] = []; });
+  return track;
+}
+
 function createSeedState() {
   const queens = [
     {
@@ -983,13 +1075,15 @@ function createSeedState() {
     }
   ];
 
+  const qIds = queens.map(q => q.id);
+
   return {
     queens,
     presets: [
       {
         id: "p_s1",
         name: "Multiverse Kickoff Cast",
-        queenIds: queens.map(q => q.id)
+        queenIds: [...qIds]
       }
     ],
     activeSeason: {
@@ -1000,13 +1094,15 @@ function createSeedState() {
       format: "Regular",
       judgingMode: "Balanced Soft Odds",
       twists: ["Rate-a-Queen Premiere", "Lip Sync LaLaPaRuZa"],
-      queenIds: queens.map(q => q.id),
+      queenIds: [...qIds],
+      eliminatedIds: [],
+      track: initSeasonTrack(qIds),
+      pendingChallenge: null,
       bonds: [
         { a: "q_chanel", b: "q_santana", type: "Rivals" },
         { a: "q_stiles", b: "q_buffy", type: "Besties" }
       ],
-      wins: {},
-      rpgLog: []
+      rpgLog: ["Ep 1: Cast enters the workroom with pre-season bonds active."]
     },
     customs: {
       songs: ["Bad Romance — Lady Gaga", "Toxic — Britney Spears"],
@@ -1020,7 +1116,7 @@ function createSeedState() {
       step: 1,
       castMode: "presets",
       selectedPresetId: "p_s1",
-      selectedQueenIds: queens.map(q => q.id),
+      selectedQueenIds: [...qIds],
       format: "Regular",
       judgingMode: "Balanced Soft Odds",
       twists: ["Rate-a-Queen Premiere", "Lip Sync LaLaPaRuZa"],
@@ -1041,10 +1137,13 @@ function loadState() {
     if (!raw) return createSeedState();
     const parsed = JSON.parse(raw);
     const seed = createSeedState();
+    const activeSeason = { ...seed.activeSeason, ...(parsed.activeSeason || {}) };
+    activeSeason.eliminatedIds = activeSeason.eliminatedIds || [];
+    activeSeason.track = activeSeason.track || initSeasonTrack(activeSeason.queenIds || []);
     return {
       ...seed,
       ...parsed,
-      activeSeason: { ...seed.activeSeason, ...(parsed.activeSeason || {}) },
+      activeSeason,
       customs: { ...seed.customs, ...(parsed.customs || {}) },
       wizard: { ...seed.wizard, ...(parsed.wizard || {}) }
     };
@@ -1106,6 +1205,66 @@ async function compressAvatar(file) {
   return canvas.toDataURL("image/jpeg", 0.72);
 }
 
+/* ---------- PPE & PLACEMENT HELPERS ---------- */
+function getCompetingQueens() {
+  const s = state.activeSeason;
+  const elimSet = new Set(s.eliminatedIds || []);
+  return s.queenIds
+    .filter(id => !elimSet.has(id))
+    .map(id => state.queens.find(q => q.id === id))
+    .filter(Boolean);
+}
+
+function calcPpe(qId) {
+  const arr = state.activeSeason.track?.[qId] || [];
+  if (!arr.length) return "0.00";
+  const sum = arr.reduce((acc, code) => acc + (PPE_POINTS[code] ?? 3), 0);
+  return (sum / arr.length).toFixed(2);
+}
+
+function renderPpeTableHtml() {
+  const s = state.activeSeason;
+  const elimSet = new Set(s.eliminatedIds || []);
+  const cast = s.queenIds.map(id => state.queens.find(q => q.id === id)).filter(Boolean);
+  if (!cast.length) return `<p class="muted">No queens in season.</p>`;
+
+  const sorted = [...cast].sort((a, b) => Number(calcPpe(b.id)) - Number(calcPpe(a.id)));
+  const maxEps = Math.max(1, ...cast.map(q => (s.track?.[q.id] || []).length));
+
+  const epHeaders = Array.from({ length: maxEps }, (_, idx) => `<th>E${idx + 1}</th>`).join("");
+  const rows = sorted.map(q => {
+    const hist = s.track?.[q.id] || [];
+    const cells = Array.from({ length: maxEps }, (_, i) => {
+      const code = hist[i];
+      if (!code) return `<td><span class="muted">-</span></td>`;
+      return `<td><span class="badge-trk trk-${code}">${code}</span></td>`;
+    }).join("");
+    const isElim = elimSet.has(q.id);
+    return `
+      <tr>
+        <td style="font-weight:800;color:${isElim ? "var(--muted)" : "var(--txt)"}">
+          ${escapeHtml(q.name)} ${isElim ? '<span class="muted">(ELIM)</span>' : ""}
+        </td>
+        <td style="font-weight:800;color:var(--gold);">${calcPpe(q.id)}</td>
+        ${cells}
+      </tr>
+    `;
+  }).join("");
+
+  return `
+    <table class="ppe-table">
+      <thead>
+        <tr>
+          <th>Queen</th>
+          <th>PPE</th>
+          ${epHeaders}
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
 /* ---------- NAVIGATION ---------- */
 function goTab(tab) {
   ["home", "episode", "wizard", "casts", "seasons", "customs"].forEach(id => {
@@ -1130,30 +1289,19 @@ function setCastSub(sub) {
   document.getElementById("seg-queens").classList.toggle("active", sub === "queens");
 }
 
-/* ---------- EPISODE STAGE (2-QUEEN & 3-QUEEN RPG + SOFT-ODDS CHALLENGES) ---------- */
-function getActiveCastQueens() {
-  const list = state.activeSeason.queenIds.map(id => state.queens.find(q => q.id === id)).filter(Boolean);
-  return list.length >= 2 ? list : state.queens;
-}
-
+/* ---------- EPISODE STAGE WITH REAL ELIMINATION & FINALE PACING ---------- */
 function openEpisodeStage() {
   goTab("episode");
 }
 
-function nextEpisodeBeat() {
-  const s = state.activeSeason;
-  const beats = ["Workroom & Awareness", "Main Challenge & Runway", "Untucked RPG", "Episode Results"];
-  s.beatIndex = (s.beatIndex + 1) % beats.length;
-  if (s.beatIndex === 0) {
-    s.episode += 1;
-  }
-  saveState();
-  renderEpisodeStage();
-}
-
 function runEpisodeChallenge() {
   const s = state.activeSeason;
-  const pool = getActiveCastQueens();
+  const active = getCompetingQueens();
+  if (active.length < 2) {
+    showBanner("Finale time! Click Crown Finale to crown the winner.", true);
+    return;
+  }
+
   const customCh = state.customs.challenges[0];
   const ch = customCh
     ? { name: customCh.title, stat: customCh.stat || "comedy" }
@@ -1162,7 +1310,7 @@ function runEpisodeChallenge() {
   const isChaos = s.judgingMode === "High Drama / Chaos";
   const isSkill = s.judgingMode === "Skill Leaning";
 
-  const scored = pool.map(q => {
+  const scored = active.map(q => {
     const statVal = Number(q.stats?.[statKey] ?? 8);
     const roll = Math.floor(Math.random() * 12) + 1;
     const statWeight = statVal >= 12 ? (isSkill ? 4 : 3) : statVal >= 9 ? 2 : statVal >= 6 ? 1 : 0;
@@ -1170,23 +1318,115 @@ function runEpisodeChallenge() {
     return { q, statVal, roll, underdogSpark, total: roll + statWeight + underdogSpark };
   }).sort((a, b) => b.total - a.total);
 
-  const winner = scored[0];
-  s.wins = s.wins || {};
-  s.wins[winner.q.id] = (s.wins[winner.q.id] || 0) + 1;
-  const line = winner.underdogSpark > 0
-    ? `⚡ Underdog surprise! ${winner.q.name} takes ${ch.name} (${STAT_LABELS[statKey]} ${winner.statVal})!`
-    : `🏆 ${winner.q.name} wins ${ch.name} (${STAT_LABELS[statKey]} ${winner.statVal} + d12: ${winner.roll}).`;
+  const placements = {};
+  scored.forEach((entry, idx) => {
+    if (idx === 0) placements[entry.q.id] = "WIN";
+    else if (idx === 1 && scored.length >= 4) placements[entry.q.id] = "HIGH";
+    else if (idx >= scored.length - 2) placements[entry.q.id] = "BTM2";
+    else placements[entry.q.id] = "SAFE";
+  });
 
-  s.rpgLog = s.rpgLog || [];
-  s.rpgLog.unshift(`Ep ${s.episode}: ${line}`);
+  // Record non-bottom placements now; bottom-2 gets resolved in Lip Sync
+  active.forEach(q => {
+    const code = placements[q.id];
+    if (code && code !== "BTM2") {
+      s.track[q.id] = s.track[q.id] || [];
+      s.track[q.id].push(code);
+    }
+  });
+
+  const btmTwo = scored.slice(-2).map(x => x.q.id);
+  const winQueen = scored[0].q;
+  s.pendingChallenge = {
+    challengeName: ch.name,
+    statKey,
+    winnerId: winQueen.id,
+    btmTwo
+  };
+
+  const sparkMsg = scored[0].underdogSpark > 0
+    ? `⚡ Underdog spark! ${winQueen.name} wins ${ch.name}!`
+    : `🏆 ${winQueen.name} wins ${ch.name}!`;
+  s.rpgLog.unshift(`Ep ${s.episode}: ${sparkMsg}`);
   saveState();
   renderEpisodeStage();
-  showBanner(line, true);
+  showBanner(sparkMsg, true);
+}
+
+function resolveLipSyncElimination(elimId) {
+  const s = state.activeSeason;
+  const active = getCompetingQueens();
+  if (active.length <= 2) {
+    showBanner("Top 2 reached! Ready to Crown Finale.", true);
+    crownCurrentSeasonWinner();
+    return;
+  }
+
+  const btm = s.pendingChallenge?.btmTwo || active.slice(-2).map(q => q.id);
+  btm.forEach(qId => {
+    s.track[qId] = s.track[qId] || [];
+    if (qId === elimId) {
+      s.track[qId].push("ELIM");
+    } else {
+      s.track[qId].push("BTM2");
+    }
+  });
+
+  if (!s.eliminatedIds.includes(elimId)) {
+    s.eliminatedIds.push(elimId);
+  }
+  const elimQueen = state.queens.find(q => q.id === elimId);
+  const shantayQueen = state.queens.find(q => q.id === btm.find(id => id !== elimId));
+  s.pendingChallenge = null;
+
+  const line = `Lip Sync: ${shantayQueen?.name || "Queen"} shantays; ${elimQueen?.name || "Queen"} sashays away.`;
+  s.rpgLog.unshift(`Ep ${s.episode}: ${line}`);
+
+  // Check if season has reached final 2 after elimination
+  const remaining = getCompetingQueens();
+  if (remaining.length <= 2) {
+    saveState();
+    renderEpisodeStage();
+    showBanner(`Final 2 set! Click Crown Finale to crown the winner.`, true);
+    return;
+  }
+
+  s.episode += 1;
+  s.beatIndex = 0;
+  saveState();
+  renderEpisodeStage();
+  showBanner(`${line} Moving to Episode ${s.episode}.`, true);
+}
+
+function nextEpisodeBeat() {
+  const s = state.activeSeason;
+  const active = getCompetingQueens();
+  if (active.length <= 2 && s.episode > 1) {
+    crownCurrentSeasonWinner();
+    return;
+  }
+
+  if (s.beatIndex === 1 && !s.pendingChallenge) {
+    runEpisodeChallenge();
+  }
+
+  s.beatIndex = (s.beatIndex + 1) % 4;
+  if (s.beatIndex === 0) {
+    // If leaving results without resolving bottom 2, eliminate lowest PPE in bottom 2
+    if (s.pendingChallenge && active.length > 2) {
+      const btm = s.pendingChallenge.btmTwo;
+      const toElim = btm.sort((a, b) => Number(calcPpe(a)) - Number(calcPpe(b)))[0];
+      resolveLipSyncElimination(toElim);
+      return;
+    }
+    s.episode += 1;
+  }
+  saveState();
+  renderEpisodeStage();
 }
 
 function chooseUntuckedRpg(text) {
   const s = state.activeSeason;
-  s.rpgLog = s.rpgLog || [];
   s.rpgLog.unshift(`Ep ${s.episode} Untucked: ${text}`);
   saveState();
   renderEpisodeStage();
@@ -1195,66 +1435,103 @@ function chooseUntuckedRpg(text) {
 
 function renderEpisodeStage() {
   const s = state.activeSeason;
-  const beats = ["Workroom & Awareness", "Main Challenge & Runway", "Untucked RPG", "Episode Results"];
-  const beat = beats[s.beatIndex || 0];
-  const cast = getActiveCastQueens();
+  const active = getCompetingQueens();
+  const beats = ["1. Workroom", "2. Challenge", "3. Untucked", "4. Lip Sync"];
 
-  document.getElementById("ep-stage-badge").textContent = `Ep ${s.episode} · ${beat}`;
-  document.getElementById("ep-stage-format").textContent = `${s.name} · ${s.format} Format`;
-  document.getElementById("ep-stage-beat-title").textContent = beat;
+  [0, 1, 2, 3].forEach(i => {
+    const el = document.getElementById("ep-b-" + i);
+    el.classList.toggle("active", i === s.beatIndex);
+    el.classList.toggle("done", i < s.beatIndex);
+  });
 
-  const leader = [...cast].sort((a, b) => (s.wins?.[b.id] || 0) - (s.wins?.[a.id] || 0))[0];
-  const leaderWins = s.wins?.[leader?.id] || 0;
-  document.getElementById("ep-stage-awareness").textContent = leaderWins > 0
-    ? `Episode Awareness: ${leader.name} leads with ${leaderWins} win(s) in ${s.name}. Queens track every placement and bond.`
-    : `Episode Awareness: Episode ${s.episode} is underway with ${cast.length} queens and ${(s.bonds || []).length} active bond(s).`;
+  const isFinaleReady = active.length <= 2 && s.episode > 1;
+  document.getElementById("ep-stage-badge").textContent = isFinaleReady
+    ? `Finale Ready · Top ${active.length}`
+    : `Ep ${s.episode} · ${beats[s.beatIndex]}`;
+
+  const leader = [...active].sort((a, b) => Number(calcPpe(b.id)) - Number(calcPpe(a.id)))[0];
+  document.getElementById("ep-stage-awareness").textContent = leader
+    ? `${s.name} (${s.format}) · ${active.length} queens remaining · ${leader.name} leads with ${calcPpe(leader.id)} PPE.`
+    : `${s.name} (${s.format}) · Episode ${s.episode}.`;
+
+  document.getElementById("ep-active-count").textContent = `${active.length} Active`;
+  document.getElementById("ep-ppe-chart").innerHTML = renderPpeTableHtml();
 
   const body = document.getElementById("ep-stage-body");
-  const shuffled = [...cast].sort(() => Math.random() - 0.5);
+  const shuffled = [...active].sort(() => Math.random() - 0.5);
 
-  if (s.beatIndex === 1) {
+  if (isFinaleReady) {
+    body.innerHTML = `
+      <div class="eyebrow">👑 Finale Showdown</div>
+      <div style="font-weight:800;font-size:0.95rem;margin:4px 0 6px;">
+        Finalists: ${active.map(q => escapeHtml(q.name)).join(" vs. ")}
+      </div>
+      <p class="muted" style="margin:0 0 10px;">This season has reached its finale showdown. Crown your winner to add them to the Hall of Fame.</p>
+      <button class="btn gold full" onclick="crownCurrentSeasonWinner()">👑 Crown Season Winner</button>
+    `;
+    return;
+  }
+
+  if (s.beatIndex === 0) {
+    const recent = s.rpgLog.slice(0, 3);
+    body.innerHTML = `
+      <div class="eyebrow">Workroom &amp; Storylines</div>
+      <div class="avatar-strip" style="margin:6px 0 10px;">
+        ${active.map(q => `<img src="${q.photo || DEFAULT_AVATAR}" title="${escapeHtml(q.name)}" class="ava-ring">`).join("")}
+      </div>
+      ${recent.map(r => `<div style="font-size:0.8rem;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.06);">${escapeHtml(r)}</div>`).join("")}
+    `;
+  } else if (s.beatIndex === 1) {
     const customCh = state.customs.challenges[0];
     const ch = customCh ? { name: customCh.title, stat: customCh.stat || "comedy" } : CHALLENGE_POOL[(s.episode - 1) % CHALLENGE_POOL.length];
     const runway = state.customs.runways[(s.episode - 1) % Math.max(1, state.customs.runways.length)] || "Signature Drag";
     body.innerHTML = `
       <div class="eyebrow">Main Challenge &amp; Runway</div>
-      <div style="font-weight:800;font-size:0.92rem;margin:4px 0;">🎤 Challenge: ${escapeHtml(ch.name)} (${STAT_LABELS[ch.stat]})</div>
-      <div class="muted" style="margin-bottom:10px;">👠 Runway Theme: ${escapeHtml(runway)}</div>
-      <button class="btn gold full" onclick="runEpisodeChallenge()">🎲 Roll Challenge Verdict (Soft Odds)</button>
+      <div style="font-weight:800;font-size:0.92rem;margin:4px 0;">🎤 ${escapeHtml(ch.name)} (${STAT_LABELS[ch.stat]})</div>
+      <div class="muted" style="margin-bottom:10px;">👠 Runway: ${escapeHtml(runway)}</div>
+      <button class="btn gold full" onclick="runEpisodeChallenge()">🎲 Judge Challenge &amp; Runway</button>
+      ${s.pendingChallenge ? `<div class="muted" style="margin-top:8px;color:var(--gold);">Winner: ${escapeHtml(state.queens.find(q => q.id === s.pendingChallenge.winnerId)?.name || "")} · Bottom 2 set!</div>` : ""}
     `;
-  } else if (s.beatIndex === 2 && shuffled.length >= 3) {
-    const q1 = shuffled[0], q2 = shuffled[1], third = shuffled[2];
-    body.innerHTML = `
-      <div class="eyebrow">3-Queen Untucked Couch Moment</div>
-      <div style="display:flex;align-items:center;gap:8px;margin:6px 0;">
-        <img src="${q1.photo || DEFAULT_AVATAR}" class="ava-ring">
-        <img src="${q2.photo || DEFAULT_AVATAR}" class="ava-ring gold">
-        <img src="${third.photo || DEFAULT_AVATAR}" class="ava-ring" style="border-color:var(--teal);">
-        <div class="muted"><b>${escapeHtml(q1.name)}</b> &amp; <b>${escapeHtml(q2.name)}</b> go at it; <b>${escapeHtml(third.name)}</b> is caught in the middle.</div>
-      </div>
-      <button class="rpg-choice" onclick="chooseUntuckedRpg('${escapeHtml(third.name)} backs ${escapeHtml(q1.name)} on the couch.')">✨ ${escapeHtml(third.name)} sides with ${escapeHtml(q1.name)}</button>
-      <button class="rpg-choice" onclick="chooseUntuckedRpg('${escapeHtml(third.name)} backs ${escapeHtml(q2.name)} and stirs the pot.')">🔥 ${escapeHtml(third.name)} sides with ${escapeHtml(q2.name)}</button>
-      <button class="rpg-choice" onclick="chooseUntuckedRpg('${escapeHtml(third.name)} sips quietly and stays neutral.')">🍹 ${escapeHtml(third.name)} stays neutral</button>
-    `;
-  } else if (s.beatIndex === 2 && shuffled.length >= 2) {
-    const q1 = shuffled[0], q2 = shuffled[1];
-    body.innerHTML = `
-      <div class="eyebrow">2-Queen Untucked Moment</div>
-      <div style="display:flex;align-items:center;gap:8px;margin:6px 0;">
-        <img src="${q1.photo || DEFAULT_AVATAR}" class="ava-ring">
-        <img src="${q2.photo || DEFAULT_AVATAR}" class="ava-ring gold">
-        <div class="muted">Just <b>${escapeHtml(q1.name)}</b> &amp; <b>${escapeHtml(q2.name)}</b> talking backstage.</div>
-      </div>
-      <button class="rpg-choice" onclick="chooseUntuckedRpg('${escapeHtml(q1.name)} & ${escapeHtml(q2.name)} form a tight backstage alliance.')">🤝 Back each other up (Alliance)</button>
-      <button class="rpg-choice" onclick="chooseUntuckedRpg('${escapeHtml(q1.name)} & ${escapeHtml(q2.name)} trade sharp workroom shade.')">🔥 Trade shade (Rivalry spark)</button>
-    `;
+  } else if (s.beatIndex === 2) {
+    if (shuffled.length >= 3) {
+      const q1 = shuffled[0], q2 = shuffled[1], third = shuffled[2];
+      body.innerHTML = `
+        <div class="eyebrow">3-Queen Untucked Couch Moment</div>
+        <div style="display:flex;align-items:center;gap:8px;margin:6px 0;">
+          <img src="${q1.photo || DEFAULT_AVATAR}" class="ava-ring">
+          <img src="${q2.photo || DEFAULT_AVATAR}" class="ava-ring gold">
+          <img src="${third.photo || DEFAULT_AVATAR}" class="ava-ring" style="border-color:var(--teal);">
+          <div class="muted"><b>${escapeHtml(q1.name)}</b> &amp; <b>${escapeHtml(q2.name)}</b> clash; <b>${escapeHtml(third.name)}</b> is caught in the middle.</div>
+        </div>
+        <button class="rpg-choice" onclick="chooseUntuckedRpg('${escapeHtml(third.name)} backs ${escapeHtml(q1.name)} on the couch.')">✨ ${escapeHtml(third.name)} backs ${escapeHtml(q1.name)}</button>
+        <button class="rpg-choice" onclick="chooseUntuckedRpg('${escapeHtml(third.name)} backs ${escapeHtml(q2.name)} and turns up the heat.')">🔥 ${escapeHtml(third.name)} backs ${escapeHtml(q2.name)}</button>
+        <button class="rpg-choice" onclick="chooseUntuckedRpg('${escapeHtml(third.name)} sips quietly and stays neutral.')">🍹 ${escapeHtml(third.name)} stays neutral</button>
+      `;
+    } else {
+      const q1 = shuffled[0], q2 = shuffled[1];
+      body.innerHTML = `
+        <div class="eyebrow">2-Queen Untucked Moment</div>
+        <div style="display:flex;align-items:center;gap:8px;margin:6px 0;">
+          <img src="${q1.photo || DEFAULT_AVATAR}" class="ava-ring">
+          <img src="${q2.photo || DEFAULT_AVATAR}" class="ava-ring gold">
+          <div class="muted"><b>${escapeHtml(q1.name)}</b> &amp; <b>${escapeHtml(q2.name)}</b> talk one-on-one before lip sync.</div>
+        </div>
+        <button class="rpg-choice" onclick="chooseUntuckedRpg('${escapeHtml(q1.name)} & ${escapeHtml(q2.name)} make a backstage pact.')">🤝 Back each other up</button>
+        <button class="rpg-choice" onclick="chooseUntuckedRpg('${escapeHtml(q1.name)} & ${escapeHtml(q2.name)} exchange sharp shade.')">🔥 Trade shade</button>
+      `;
+    }
   } else {
-    const recent = (s.rpgLog || []).slice(0, 4);
+    const song = state.customs.songs[(s.episode - 1) % Math.max(1, state.customs.songs.length)] || "Lip Sync Track";
+    const btmIds = s.pendingChallenge?.btmTwo || active.slice(-2).map(q => q.id);
+    const btmQueens = btmIds.map(id => state.queens.find(q => q.id === id)).filter(Boolean);
     body.innerHTML = `
-      <div class="eyebrow">Season Memory Log</div>
-      ${recent.length
-        ? recent.map(item => `<div style="font-size:0.8rem;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.06);">${escapeHtml(item)}</div>`).join("")
-        : `<p class="muted" style="margin:6px 0 0;">Advance beats to run challenges and Untucked RPG scenes.</p>`}
+      <div class="eyebrow">Lip Sync for Your Life</div>
+      <div class="muted" style="margin-bottom:8px;">🎵 Song: <b>${escapeHtml(song)}</b> · Choose who sashays:</div>
+      ${btmQueens.map(q => `
+        <button class="rpg-choice" onclick="resolveLipSyncElimination('${q.id}')">
+          💔 Sashay ${escapeHtml(q.name)} (Eliminate)
+        </button>
+      `).join("")}
     `;
   }
 }
@@ -1262,19 +1539,23 @@ function renderEpisodeStage() {
 /* ---------- HOME RENDER ---------- */
 function renderHome() {
   const s = state.activeSeason;
-  const beats = ["Workroom", "Challenge", "Untucked", "Results"];
+  const active = getCompetingQueens();
+  const beats = ["Workroom", "Challenge", "Untucked", "Lip Sync"];
   const beatName = beats[s.beatIndex || 0];
-  const castQueens = s.queenIds.map(id => state.queens.find(q => q.id === id)).filter(Boolean);
 
-  document.getElementById("home-ep-pill").textContent = `Ep ${s.episode} · ${beatName}`;
+  document.getElementById("home-ep-pill").textContent = active.length <= 2 && s.episode > 1
+    ? `Finale Ready · Top ${active.length}`
+    : `Ep ${s.episode} · ${beatName}`;
   document.getElementById("home-season-name").textContent = s.name;
-  document.getElementById("home-season-meta").textContent = `${s.format} · ${s.judgingMode} · ${castQueens.length} Queens`;
+  document.getElementById("home-season-meta").textContent = `${s.format} · ${s.judgingMode} · ${active.length}/${s.queenIds.length} Active`;
 
+  const elimSet = new Set(s.eliminatedIds || []);
+  const castQueens = s.queenIds.map(id => state.queens.find(q => q.id === id)).filter(Boolean);
   const strip = document.getElementById("home-cast-strip");
   const preview = castQueens.slice(0, 5);
   const extra = castQueens.length - preview.length;
   strip.innerHTML = preview.map((q, idx) =>
-    `<img src="${q.photo || DEFAULT_AVATAR}" alt="${escapeHtml(q.name)}" title="${escapeHtml(q.name)}" class="ava-ring ${idx % 2 === 1 ? "gold" : ""}">`
+    `<img src="${q.photo || DEFAULT_AVATAR}" alt="${escapeHtml(q.name)}" title="${escapeHtml(q.name)}" class="ava-ring ${idx % 2 === 1 ? "gold" : ""} ${elimSet.has(q.id) ? "elim" : ""}">`
   ).join("") + (extra > 0 ? `<span class="pill violet">+${extra} more</span>` : "");
 
   document.getElementById("home-casts-pill").textContent = `${state.presets.length} Presets · ${state.queens.length} Queens`;
@@ -1514,8 +1795,10 @@ function launchWizardSeason() {
     judgingMode: document.getElementById("wiz-judging").value,
     twists: [...state.wizard.twists],
     queenIds: [...castIds],
+    eliminatedIds: [],
+    track: initSeasonTrack(castIds),
+    pendingChallenge: null,
     bonds: [...state.wizard.bonds],
-    wins: {},
     rpgLog: [`Ep 1: ${title} kicks off with ${castIds.length} queens.`]
   };
 
@@ -1617,6 +1900,7 @@ async function saveQueen() {
     };
     state.queens.push(newQ);
     state.activeSeason.queenIds.push(newQ.id);
+    state.activeSeason.track[newQ.id] = [];
     showBanner(`Added ${name} to roster!`, true);
   }
 
@@ -1696,6 +1980,8 @@ function loadPresetIntoActiveSeason(presetId) {
   const preset = state.presets.find(p => p.id === presetId);
   if (!preset) return;
   state.activeSeason.queenIds = [...preset.queenIds];
+  state.activeSeason.eliminatedIds = [];
+  state.activeSeason.track = initSeasonTrack(preset.queenIds);
   saveState();
   renderHome();
   renderCastsView();
@@ -1817,26 +2103,31 @@ function renderCastsView() {
   renderAllQueens();
 }
 
-/* ---------- SEASONS & HALL OF FAME (WINNERS ONLY) ---------- */
+/* ---------- SEASONS, PPE CHART & HALL OF FAME (WINNERS ONLY) ---------- */
 function crownCurrentSeasonWinner() {
-  const cast = getActiveCastQueens();
-  if (!cast.length) return;
+  const active = getCompetingQueens();
+  const pool = active.length ? active : state.activeSeason.queenIds.map(id => state.queens.find(q => q.id === id)).filter(Boolean);
+  if (!pool.length) return;
   const s = state.activeSeason;
-  const winner = [...cast].sort((a, b) => (s.wins?.[b.id] || 0) - (s.wins?.[a.id] || 0))[0] || cast[0];
+  const winner = [...pool].sort((a, b) => Number(calcPpe(b.id)) - Number(calcPpe(a.id)))[0] || pool[0];
 
   state.history.unshift({
     seasonName: s.name,
     format: s.format,
     winnerName: winner.name,
-    winnerPhoto: winner.photo || DEFAULT_AVATAR
+    winnerPhoto: winner.photo || DEFAULT_AVATAR,
+    ppe: calcPpe(winner.id)
   });
   saveState();
   renderSeasonsView();
   renderHome();
+  goTab("seasons");
   showBanner(`👑 ${winner.name} crowned winner of ${s.name}!`, true);
 }
 
 function renderSeasonsView() {
+  document.getElementById("seasons-ppe-chart").innerHTML = renderPpeTableHtml();
+
   const hofEl = document.getElementById("hof-list");
   if (!state.history.length) {
     hofEl.innerHTML = `<p class="muted" style="margin:6px 0 0;">No winners crowned yet. Only season winners enter the Hall of Fame.</p>`;
@@ -1846,17 +2137,18 @@ function renderSeasonsView() {
         <img src="${h.winnerPhoto || DEFAULT_AVATAR}" class="ava-ring gold">
         <div>
           <div style="font-weight:800;color:var(--gold);">👑 ${escapeHtml(h.winnerName)}</div>
-          <div class="muted">${escapeHtml(h.seasonName)} · ${escapeHtml(h.format)}</div>
+          <div class="muted">${escapeHtml(h.seasonName)} · ${escapeHtml(h.format)} · PPE ${escapeHtml(h.ppe || "0.00")}</div>
         </div>
       </div>
     `).join("");
   }
 
+  const active = getCompetingQueens();
   const sEl = document.getElementById("seasons-list");
   sEl.innerHTML = `
     <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;">
       <div style="font-weight:800;">${escapeHtml(state.activeSeason.name)} (Active)</div>
-      <div class="muted">Episode ${state.activeSeason.episode} · ${state.activeSeason.format} · ${state.activeSeason.queenIds.length} Queens</div>
+      <div class="muted">Episode ${state.activeSeason.episode} · ${escapeHtml(state.activeSeason.format)} · ${active.length}/${state.activeSeason.queenIds.length} Remaining</div>
     </div>
   `;
 }
