@@ -245,6 +245,10 @@
     margin-bottom: 12px;
   }
 
+  .seg-bar-3 {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
   .seg-btn {
     border: none;
     background: transparent;
@@ -297,6 +301,11 @@
     text-align: center;
   }
 
+  .q-card.selected {
+    border-color: var(--magenta);
+    box-shadow: 0 0 0 1px rgba(255, 42, 133, 0.35);
+  }
+
   .q-name {
     font-weight: 800;
     font-size: 0.88rem;
@@ -346,6 +355,55 @@
   input[type="range"] {
     width: 100%;
     accent-color: var(--magenta);
+  }
+
+  .step-track {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .step-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 6px;
+    text-align: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .step-chip.active {
+    background: var(--magenta-soft);
+    border-color: var(--magenta);
+    color: #fff;
+  }
+
+  .step-chip.done {
+    border-color: rgba(255, 209, 102, 0.45);
+    color: var(--gold);
+  }
+
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .toggle-row:last-child {
+    border-bottom: none;
+  }
+
+  .toggle-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--magenta);
+    cursor: pointer;
   }
 
   .rpg-scene {
@@ -454,7 +512,7 @@
   <div class="app-shell">
     <header class="top-header">
       <h1 class="app-title">👑 DRAG RACE MULTIVERSE</h1>
-      <p class="app-sub">1–15 Stat Scale · Soft-Odds Judging · RPG Bonds</p>
+      <p class="app-sub">1–15 Stat Scale · Soft-Odds Judging · Episode Awareness</p>
     </header>
 
     <!-- HOME VIEW -->
@@ -465,71 +523,164 @@
           <span class="pill gold" id="home-ep-pill">Ep 1 · Premiere</span>
         </div>
         <div style="font-size:1.08rem;font-weight:800;margin-top:2px;" id="home-season-name">Multiverse Season 1</div>
-        <div class="muted" id="home-season-meta">Regular Format · Balanced Soft Odds</div>
+        <div class="muted" id="home-season-meta">Regular · Balanced Soft Odds · 4 Queens</div>
 
         <div class="avatar-strip" id="home-cast-strip"></div>
 
+        <div class="rpg-scene" id="home-episode-stage"></div>
+
         <div style="display:flex;gap:8px;margin-top:10px;">
-          <button class="btn primary full" onclick="openSandboxTest()">▶ Resume / Test Episode</button>
-          <button class="btn" onclick="createQuickSeason()">+ New</button>
+          <button class="btn primary full" onclick="advanceActiveEpisode()">▶ Next Episode Beat</button>
+          <button class="btn" onclick="openCreateSeasonWizard()">+ New Season</button>
         </div>
       </div>
 
       <div class="home-grid">
-        <button class="tile" onclick="createQuickSeason()">
+        <button class="tile" onclick="openCreateSeasonWizard()">
           <div class="tile-icon">🎬</div>
           <div>
             <p class="tile-title">Create a Season</p>
-            <p class="tile-desc">Pick cast, format, twists &amp; pre-season bonds.</p>
+            <p class="tile-desc">4-step setup: Cast, Rules, Bonds &amp; Launch.</p>
           </div>
-          <span class="pill gold">New Run +</span>
+          <span class="pill gold">4 Steps →</span>
         </button>
 
         <button class="tile" onclick="goTab('casts')">
           <div class="tile-icon">👗</div>
           <div>
             <p class="tile-title">My Casts</p>
-            <p class="tile-desc">Saved cast presets, full queen roster &amp; 1–15 stats.</p>
+            <p class="tile-desc">Saved presets, edit preset casts &amp; 1–15 queens.</p>
           </div>
-          <span class="pill pink" id="home-casts-pill">0 Presets</span>
+          <span class="pill pink" id="home-casts-pill">1 Presets · 4 Queens</span>
         </button>
 
         <button class="tile" onclick="goTab('customs')">
           <div class="tile-icon">🎵</div>
           <div>
             <p class="tile-title">My Customs</p>
-            <p class="tile-desc">Custom lip-sync songs, runways &amp; challenges.</p>
+            <p class="tile-desc">Songs, separate runways &amp; challenges.</p>
           </div>
-          <span class="pill violet" id="home-customs-pill">0 Items</span>
+          <span class="pill violet" id="home-customs-pill">4 Custom Items</span>
         </button>
 
         <button class="tile" onclick="goTab('seasons')">
           <div class="tile-icon">🏆</div>
           <div>
             <p class="tile-title">Seasons &amp; HOF</p>
-            <p class="tile-desc">Past seasons, PPE charts &amp; crowned winners.</p>
+            <p class="tile-desc">Past seasons &amp; crowned winners.</p>
           </div>
-          <span class="pill gold" id="home-hof-pill">0 Winners</span>
+          <span class="pill gold" id="home-hof-pill">0 Crowned Winners</span>
         </button>
       </div>
+    </section>
 
-      <!-- Interactive Test Lab for 2-Queen vs 3-Queen RPG & Hot-Glue-Gun Upsets -->
-      <div class="card" id="sandbox-card">
-        <div class="row-between">
-          <span class="eyebrow">🧪 Live Mechanic Test Lab</span>
-          <span class="pill violet">1–15 Scale</span>
+    <!-- 4-STEP CREATE A SEASON WIZARD -->
+    <section id="view-wizard" class="hidden">
+      <div class="row-between" style="margin-bottom:8px;">
+        <span class="eyebrow" style="margin:0;">Create a Season</span>
+        <button class="btn sm" onclick="goTab('home')">Cancel</button>
+      </div>
+
+      <div class="step-track">
+        <div class="step-chip active" id="wiz-chip-1">1. Cast</div>
+        <div class="step-chip" id="wiz-chip-2">2. Rules</div>
+        <div class="step-chip" id="wiz-chip-3">3. Bonds</div>
+        <div class="step-chip" id="wiz-chip-4">4. Launch</div>
+      </div>
+
+      <!-- STEP 1: SELECT CAST -->
+      <div class="card" id="wiz-step-1">
+        <span class="eyebrow">Step 1 of 4 · Select Your Cast</span>
+        <div class="seg-bar seg-bar-3" style="margin-top:8px;">
+          <button class="seg-btn active" id="wtab-presets" onclick="setWizardCastMode('presets')">Presets</button>
+          <button class="seg-btn" id="wtab-custom" onclick="setWizardCastMode('custom')">Custom</button>
+          <button class="seg-btn" id="wtab-random" onclick="setWizardCastMode('random')">Random</button>
         </div>
-        <p class="muted" style="margin:4px 0 8px;">
-          Test how <b>2-queen</b> and <b>3-queen</b> RPG interactions + <b>soft-odds judging</b> (no guaranteed win just from high stats!) feel before we build the full episode engine.
-        </p>
 
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-          <button class="btn sm primary" onclick="rollRpgScenario(2)">2-Queen Moment</button>
-          <button class="btn sm gold" onclick="rollRpgScenario(3)">3-Queen Couch Moment</button>
-          <button class="btn sm" onclick="simDesignChallenge()">Test Design Challenge</button>
+        <input type="text" id="wiz-search" placeholder="Search queens or saved cast presets..." oninput="renderWizardStep1()">
+
+        <div id="wiz-presets-box"></div>
+
+        <div id="wiz-custom-box" class="hidden">
+          <div class="row-between" style="margin-bottom:8px;">
+            <span class="muted" id="wiz-selected-count">0 Queens Selected</span>
+            <button class="btn sm gold" onclick="saveWizardCastAsPreset()">Save as Preset</button>
+          </div>
+          <div id="wiz-queen-picker" class="queen-grid"></div>
         </div>
 
-        <div id="rpg-output" class="rpg-scene"></div>
+        <div id="wiz-random-box" class="hidden">
+          <p class="muted">Shuffle a random lineup from your full queen roster.</p>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="wiz-random-size" style="margin:0;max-width:140px;">
+              <option value="4">4 Queens</option>
+              <option value="6" selected>6 Queens</option>
+              <option value="8">8 Queens</option>
+              <option value="10">10 Queens</option>
+            </select>
+            <button class="btn sm gold" onclick="rollWizardRandomCast()">🎲 Roll Cast</button>
+          </div>
+          <div id="wiz-random-preview" class="avatar-strip"></div>
+        </div>
+
+        <button class="btn primary full" style="margin-top:12px;" onclick="setWizardStep(2)">Next: Season Rules →</button>
+      </div>
+
+      <!-- STEP 2: SEASON RULES -->
+      <div class="card hidden" id="wiz-step-2">
+        <span class="eyebrow">Step 2 of 4 · Season Rules (US Drag Race)</span>
+
+        <label class="lbl" style="margin-top:8px;">Format</label>
+        <select id="wiz-format" onchange="renderWizardTwists()">
+          <option value="Regular">Regular US Season</option>
+          <option value="All Stars">All Stars</option>
+          <option value="All Winners">All Winners</option>
+        </select>
+
+        <label class="lbl">Judging Balance (Soft Odds)</label>
+        <select id="wiz-judging">
+          <option value="Balanced Soft Odds">Balanced Soft Odds (Skill favors, upsets &amp; underdog sparks possible)</option>
+          <option value="High Drama / Chaos">High Drama / Chaos (Wider swings &amp; surprise breakthroughs)</option>
+          <option value="Skill Leaning">Skill Leaning (Higher stats edge more often, still no lock)</option>
+        </select>
+
+        <label class="lbl" style="margin-top:6px;">Format Twists</label>
+        <div id="wiz-twists-list"></div>
+
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn" onclick="setWizardStep(1)">← Back</button>
+          <button class="btn primary full" onclick="setWizardStep(3)">Next: Set Relationships →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: SET RELATIONSHIPS -->
+      <div class="card hidden" id="wiz-step-3">
+        <span class="eyebrow">Step 3 of 4 · Set Relationships</span>
+        <p class="muted" style="margin:4px 0 8px;">Seed pre-season bonds for your selected cast before Episode 1.</p>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <button class="btn sm gold" onclick="autoSeedWizardBonds()">⚡ Auto-Seed Bonds</button>
+          <button class="btn sm" onclick="clearWizardBonds()">Clear All</button>
+        </div>
+        <div id="wiz-bonds-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+
+        <div style="display:flex;gap:8px;margin-top:14px;">
+          <button class="btn" onclick="setWizardStep(2)">← Back</button>
+          <button class="btn primary full" onclick="setWizardStep(4)">Next: Start Season →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: START SEASON -->
+      <div class="card hidden" id="wiz-step-4">
+        <span class="eyebrow">Step 4 of 4 · Start Season</span>
+        <label class="lbl" style="margin-top:8px;">Season Name</label>
+        <input type="text" id="wiz-season-name" placeholder="e.g., Season 2: Chaos &amp; Couture">
+
+        <div id="wiz-summary" class="rpg-scene"></div>
+
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn" onclick="setWizardStep(3)">← Back</button>
+          <button class="btn primary full" onclick="launchWizardSeason()">👑 Start Season</button>
+        </div>
       </div>
     </section>
 
@@ -547,6 +698,15 @@
             <button class="btn sm primary" onclick="saveCurrentRosterAsPreset()">+ Save Current Cast</button>
           </div>
           <div id="presets-list"></div>
+
+          <!-- Preset Member Editor -->
+          <div id="preset-editor-card" class="rpg-scene hidden" style="margin-top:10px;">
+            <div class="row-between" style="margin-bottom:6px;">
+              <span class="eyebrow" style="margin:0;" id="preset-editor-title">Editing Preset</span>
+              <button class="btn sm" onclick="closePresetEditor()">Done</button>
+            </div>
+            <div id="preset-editor-checks"></div>
+          </div>
         </div>
 
         <div class="card">
@@ -633,12 +793,12 @@
         <div id="hof-list" style="margin-top:8px;"></div>
       </div>
       <div class="card">
-        <span class="eyebrow">Completed Seasons</span>
+        <span class="eyebrow">Seasons</span>
         <div id="seasons-list" style="margin-top:8px;"></div>
       </div>
     </section>
 
-    <!-- MY CUSTOMS VIEW -->
+    <!-- MY CUSTOMS VIEW (SEPARATE RUNWAYS & CHALLENGES) -->
     <section id="view-customs" class="hidden">
       <div class="card">
         <span class="eyebrow">🎵 Lip-Sync Songs</span>
@@ -650,16 +810,29 @@
       </div>
 
       <div class="card">
-        <span class="eyebrow">👠 Custom Runways &amp; 🎤 Challenges</span>
+        <span class="eyebrow">👠 Custom Runways</span>
         <div style="display:flex;gap:8px;margin-top:6px;">
-          <input type="text" id="custom-theme-inp" placeholder="e.g., Hot Glue Couture or Acting Challenge" style="margin:0;">
-          <select id="custom-theme-kind" style="margin:0;max-width:130px;">
-            <option value="runway">Runway</option>
-            <option value="challenge">Challenge</option>
-          </select>
-          <button class="btn sm gold" onclick="addCustomTheme()">Add</button>
+          <input type="text" id="custom-runway-inp" placeholder="e.g., Night of 1000 Leather Looks" style="margin:0;">
+          <button class="btn sm gold" onclick="addCustomRunway()">Add</button>
         </div>
-        <div id="custom-themes-list" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;"></div>
+        <div id="custom-runways-list" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow">🎤 Custom Challenges</span>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <input type="text" id="custom-challenge-inp" placeholder="e.g., Rusical: High School Musical" style="margin:0;">
+          <select id="custom-challenge-stat" style="margin:0;max-width:130px;">
+            <option value="acting">Acting</option>
+            <option value="comedy">Comedy</option>
+            <option value="dance">Dance</option>
+            <option value="design">Design</option>
+            <option value="improv">Improv</option>
+            <option value="lipsync">Lip Sync</option>
+          </select>
+          <button class="btn sm primary" onclick="addCustomChallenge()">Add</button>
+        </div>
+        <div id="custom-challenges-list" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;"></div>
       </div>
     </section>
   </div>
@@ -685,7 +858,7 @@
   </nav>
 
 <script>
-const STORAGE_KEY = "drm_page1_state_v1";
+const STORAGE_KEY = "drm_page1_state_v2";
 const STATS = ["acting", "comedy", "dance", "design", "improv", "lipsync", "runway"];
 const STAT_LABELS = {
   acting: "Acting",
@@ -696,6 +869,39 @@ const STAT_LABELS = {
   lipsync: "Lip Sync",
   runway: "Runway"
 };
+
+const FORMAT_TWISTS = {
+  Regular: [
+    "Rate-a-Queen Premiere",
+    "Immunity Potion",
+    "Badonka Dunk Tank",
+    "Golden Chocolate Bar",
+    "Lip Sync LaLaPaRuZa",
+    "Double Shantay / Sashay"
+  ],
+  "All Stars": [
+    "Lip Sync Assassin",
+    "Top 2 Legacy Lipsticks",
+    "Group Voting",
+    "Comeback Twist",
+    "Snatch Game of Love"
+  ],
+  "All Winners": [
+    "Legendary Legend Stars",
+    "Non-Elimination Format",
+    "Golden Plunger Block",
+    "Double Star Twist",
+    "Smackdown for the Crown"
+  ]
+};
+
+const CHALLENGE_POOL = [
+  { name: "Design Extravaganza", stat: "design" },
+  { name: "Snatch Game", stat: "comedy" },
+  { name: "Rusical Choreography", stat: "dance" },
+  { name: "Sitcom Acting", stat: "acting" },
+  { name: "Improv Talk Show", stat: "improv" }
+];
 
 const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180">
@@ -759,27 +965,42 @@ function createSeedState() {
       }
     ],
     activeSeason: {
+      id: "s_1",
       name: "Multiverse Season 1",
       episode: 1,
-      stepLabel: "Premiere · Workroom",
+      beatIndex: 0,
       format: "Regular",
       judgingMode: "Balanced Soft Odds",
+      twists: ["Rate-a-Queen Premiere", "Lip Sync LaLaPaRuZa"],
       queenIds: queens.map(q => q.id),
       bonds: [
         { a: "q_chanel", b: "q_santana", type: "Rivals" },
         { a: "q_stiles", b: "q_buffy", type: "Besties" }
       ],
-      winStreaks: { q_chanel: 2 }
+      wins: {},
+      memoryNote: "Ep 1 Premiere: Cast enters the workroom with pre-season bonds active."
     },
     customs: {
       songs: ["Bad Romance — Lady Gaga", "Toxic — Britney Spears"],
-      themes: [
-        { kind: "runway", title: "Hot Glue Couture" },
-        { kind: "challenge", title: "Midnight Soap Opera" }
-      ]
+      runways: ["Hot Glue Couture", "Midnight Velvet"],
+      challenges: [{ title: "Midnight Soap Opera", stat: "acting" }]
     },
-    history: [], // Winners only in Hall of Fame
-    editingQueenId: null
+    history: [],
+    editingQueenId: null,
+    editingPresetId: null,
+    wizard: {
+      step: 1,
+      castMode: "presets",
+      selectedQueenIds: queens.map(q => q.id),
+      format: "Regular",
+      judgingMode: "Balanced Soft Odds",
+      twists: ["Rate-a-Queen Premiere", "Lip Sync LaLaPaRuZa"],
+      bonds: [
+        { a: "q_chanel", b: "q_santana", type: "Rivals" },
+        { a: "q_stiles", b: "q_buffy", type: "Besties" }
+      ],
+      seasonName: "Multiverse Season 2"
+    }
   };
 }
 
@@ -790,7 +1011,14 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return createSeedState();
     const parsed = JSON.parse(raw);
-    return { ...createSeedState(), ...parsed };
+    const seed = createSeedState();
+    return {
+      ...seed,
+      ...parsed,
+      activeSeason: { ...seed.activeSeason, ...(parsed.activeSeason || {}) },
+      customs: { ...seed.customs, ...(parsed.customs || {}) },
+      wizard: { ...seed.wizard, ...(parsed.wizard || {}) }
+    };
   } catch (err) {
     showBanner("Could not read saved data cleanly; starting fresh.", false);
     return createSeedState();
@@ -801,7 +1029,7 @@ function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (err) {
-    showBanner("Storage limit reached! Try removing an unused photo or exporting your data.", false);
+    showBanner("Storage limit reached! Try removing an unused photo.", false);
   }
 }
 
@@ -810,7 +1038,7 @@ function showBanner(msg, ok = false) {
   el.textContent = msg;
   el.className = ok ? "banner ok" : "banner";
   clearTimeout(showBanner._t);
-  showBanner._t = setTimeout(() => el.classList.add("hidden"), 3400);
+  showBanner._t = setTimeout(() => el.classList.add("hidden"), 3200);
 }
 
 function escapeHtml(str) {
@@ -851,9 +1079,13 @@ async function compressAvatar(file) {
 
 /* ---------- NAVIGATION ---------- */
 function goTab(tab) {
+  ["home", "wizard", "casts", "seasons", "customs"].forEach(id => {
+    const el = document.getElementById("view-" + id);
+    if (el) el.classList.toggle("hidden", id !== tab);
+  });
   ["home", "casts", "seasons", "customs"].forEach(id => {
-    document.getElementById("view-" + id).classList.toggle("hidden", id !== tab);
-    document.getElementById("nav-" + id).classList.toggle("active", id === tab);
+    const nav = document.getElementById("nav-" + id);
+    if (nav) nav.classList.toggle("active", id === tab);
   });
   if (tab === "home") renderHome();
   if (tab === "casts") renderCastsView();
@@ -868,12 +1100,64 @@ function setCastSub(sub) {
   document.getElementById("seg-queens").classList.toggle("active", sub === "queens");
 }
 
+/* ---------- EPISODE AWARENESS & SOFT-ODDS CHALLENGE (ANY CHALLENGE TYPE) ---------- */
+function getActiveCastQueens() {
+  const list = state.activeSeason.queenIds.map(id => state.queens.find(q => q.id === id)).filter(Boolean);
+  return list.length >= 2 ? list : state.queens;
+}
+
+function runSoftOddsChallenge(challengeDef) {
+  const pool = getActiveCastQueens();
+  const statKey = challengeDef.stat || "comedy";
+  const isChaos = state.activeSeason.judgingMode === "High Drama / Chaos";
+  const isSkill = state.activeSeason.judgingMode === "Skill Leaning";
+
+  const scored = pool.map(q => {
+    const statVal = Number(q.stats?.[statKey] ?? 8);
+    const roll = Math.floor(Math.random() * 12) + 1; // 1-12 d12
+    const statWeight = statVal >= 12 ? (isSkill ? 4 : 3) : statVal >= 9 ? 2 : statVal >= 6 ? 1 : 0;
+    // Underdog / surprise breakthrough can happen in ANY challenge (acting, comedy, dance, design, improv, lipsync)
+    const underdogSpark = (statVal <= 8 && roll >= (isChaos ? 9 : 10)) ? 4 : 0;
+    const total = roll + statWeight + underdogSpark;
+    return { q, statVal, roll, underdogSpark, total };
+  }).sort((a, b) => b.total - a.total);
+
+  const winner = scored[0];
+  state.activeSeason.wins = state.activeSeason.wins || {};
+  state.activeSeason.wins[winner.q.id] = (state.activeSeason.wins[winner.q.id] || 0) + 1;
+
+  const sparkText = winner.underdogSpark > 0
+    ? `⚡ Surprise underdog breakthrough in ${challengeDef.name} (${STAT_LABELS[statKey]} ${winner.statVal})!`
+    : `Wins ${challengeDef.name} (${STAT_LABELS[statKey]} ${winner.statVal} + d12 roll ${winner.roll}).`;
+
+  state.activeSeason.memoryNote = `Ep ${state.activeSeason.episode}: ${winner.q.name} ${sparkText}`;
+}
+
+function advanceActiveEpisode() {
+  const s = state.activeSeason;
+  const beats = ["Premiere / Workroom", "Challenge & Runway", "Untucked", "Results"];
+  s.beatIndex = (s.beatIndex + 1) % beats.length;
+  if (s.beatIndex === 0) {
+    s.episode += 1;
+    const customCh = state.customs.challenges[0];
+    const baseCh = customCh
+      ? { name: customCh.title, stat: customCh.stat || "comedy" }
+      : CHALLENGE_POOL[(s.episode - 1) % CHALLENGE_POOL.length];
+    runSoftOddsChallenge(baseCh);
+  }
+  saveState();
+  renderHome();
+  showBanner(`Ep ${s.episode} · ${beats[s.beatIndex]}`, true);
+}
+
 /* ---------- HOME RENDER ---------- */
 function renderHome() {
   const s = state.activeSeason;
+  const beats = ["Premiere / Workroom", "Challenge & Runway", "Untucked", "Results"];
+  const beatName = beats[s.beatIndex || 0];
   const castQueens = s.queenIds.map(id => state.queens.find(q => q.id === id)).filter(Boolean);
 
-  document.getElementById("home-ep-pill").textContent = `Ep ${s.episode} · ${s.stepLabel}`;
+  document.getElementById("home-ep-pill").textContent = `Ep ${s.episode} · ${beatName}`;
   document.getElementById("home-season-name").textContent = s.name;
   document.getElementById("home-season-meta").textContent = `${s.format} · ${s.judgingMode} · ${castQueens.length} Queens`;
 
@@ -884,141 +1168,252 @@ function renderHome() {
     `<img src="${q.photo || DEFAULT_AVATAR}" alt="${escapeHtml(q.name)}" title="${escapeHtml(q.name)}" class="ava-ring ${idx % 2 === 1 ? "gold" : ""}">`
   ).join("") + (extra > 0 ? `<span class="pill violet">+${extra} more</span>` : "");
 
+  const winLines = castQueens
+    .filter(q => (s.wins?.[q.id] || 0) > 0)
+    .map(q => `${escapeHtml(q.name)} (${s.wins[q.id]}W)`);
+
+  document.getElementById("home-episode-stage").innerHTML = `
+    <div class="eyebrow">Episode Awareness</div>
+    <div style="font-size:0.82rem;font-weight:700;margin:4px 0;">${escapeHtml(s.memoryNote || "Season underway.")}</div>
+    <div class="muted">${winLines.length ? "Current Wins: " + winLines.join(" · ") : "No challenge wins logged yet."}</div>
+  `;
+
   document.getElementById("home-casts-pill").textContent = `${state.presets.length} Presets · ${state.queens.length} Queens`;
-  const customCount = state.customs.songs.length + state.customs.themes.length;
+  const customCount = state.customs.songs.length + state.customs.runways.length + state.customs.challenges.length;
   document.getElementById("home-customs-pill").textContent = `${customCount} Custom Items`;
   document.getElementById("home-hof-pill").textContent = `${state.history.length} Crowned Winners`;
 }
 
-function createQuickSeason() {
-  const num = state.history.length + 1;
-  state.activeSeason = {
-    ...state.activeSeason,
-    name: `Multiverse Season ${num}`,
-    episode: 1,
-    stepLabel: "Premiere · Workroom"
+/* ---------- 4-STEP CREATE A SEASON WIZARD ---------- */
+function openCreateSeasonWizard() {
+  const nextNum = state.history.length + 2;
+  state.wizard = {
+    step: 1,
+    castMode: "presets",
+    selectedQueenIds: [...state.activeSeason.queenIds],
+    format: "Regular",
+    judgingMode: "Balanced Soft Odds",
+    twists: [...FORMAT_TWISTS.Regular.slice(0, 2)],
+    bonds: [...(state.activeSeason.bonds || [])],
+    seasonName: `Multiverse Season ${nextNum}`
   };
-  saveState();
-  renderHome();
-  showBanner(`Started "${state.activeSeason.name}"!`, true);
+  goTab("wizard");
+  setWizardStep(1);
 }
 
-function openSandboxTest() {
-  document.getElementById("sandbox-card").scrollIntoView({ behavior: "smooth" });
-  rollRpgScenario(3);
+function setWizardStep(step) {
+  state.wizard.step = step;
+  [1, 2, 3, 4].forEach(n => {
+    document.getElementById("wiz-step-" + n).classList.toggle("hidden", n !== step);
+    const chip = document.getElementById("wiz-chip-" + n);
+    chip.classList.toggle("active", n === step);
+    chip.classList.toggle("done", n < step);
+  });
+  if (step === 1) renderWizardStep1();
+  if (step === 2) {
+    document.getElementById("wiz-format").value = state.wizard.format;
+    document.getElementById("wiz-judging").value = state.wizard.judgingMode;
+    renderWizardTwists();
+  }
+  if (step === 3) renderWizardBonds();
+  if (step === 4) renderWizardSummary();
 }
 
-/* ---------- 2-QUEEN & 3-QUEEN RPG + SOFT-ODDS TEST LAB ---------- */
-function getActiveCastQueens() {
-  const list = state.activeSeason.queenIds.map(id => state.queens.find(q => q.id === id)).filter(Boolean);
-  return list.length >= 2 ? list : state.queens;
+function setWizardCastMode(mode) {
+  state.wizard.castMode = mode;
+  ["presets", "custom", "random"].forEach(m => {
+    document.getElementById("wtab-" + m).classList.toggle("active", m === mode);
+    document.getElementById("wiz-" + m + "-box").classList.toggle("hidden", m !== mode);
+  });
+  renderWizardStep1();
 }
 
-function rollRpgScenario(partySize = 3) {
-  const pool = [...getActiveCastQueens()].sort(() => Math.random() - 0.5);
-  const out = document.getElementById("rpg-output");
+function renderWizardStep1() {
+  const term = (document.getElementById("wiz-search")?.value || "").trim().toLowerCase();
+  const byId = Object.fromEntries(state.queens.map(q => [q.id, q]));
+  const mode = state.wizard.castMode;
 
-  if (partySize === 2 || pool.length < 3) {
-    const a = pool[0], b = pool[1];
-    if (!a || !b) return;
-    out.innerHTML = `
-      <div class="eyebrow">2-Queen Workroom / Mirror Moment</div>
-      <div style="display:flex;align-items:center;gap:10px;margin:6px 0;">
-        <img src="${a.photo || DEFAULT_AVATAR}" class="ava-ring lg">
-        <img src="${b.photo || DEFAULT_AVATAR}" class="ava-ring lg gold">
-        <div>
-          <div style="font-weight:800;font-size:0.88rem;">${escapeHtml(a.name)} &amp; ${escapeHtml(b.name)}</div>
-          <div class="muted">Just the two of them comparing notes before judging.</div>
+  if (mode === "presets") {
+    const matches = state.presets.filter(p => {
+      if (!term) return true;
+      const names = (p.queenIds || []).map(id => byId[id]?.name || "").join(" ").toLowerCase();
+      return p.name.toLowerCase().includes(term) || names.includes(term);
+    });
+    document.getElementById("wiz-presets-box").innerHTML = matches.length ? matches.map(p => {
+      const members = (p.queenIds || []).map(id => byId[id]).filter(Boolean);
+      const isPicked = JSON.stringify(state.wizard.selectedQueenIds) === JSON.stringify(p.queenIds);
+      return `
+        <div style="background:var(--surface);border:1px solid ${isPicked ? "var(--magenta)" : "var(--border)"};border-radius:12px;padding:10px;margin-bottom:8px;">
+          <div class="row-between">
+            <div>
+              <div style="font-weight:800;">${escapeHtml(p.name)}</div>
+              <div class="muted">${members.length} Queens: ${members.map(m => escapeHtml(m.name)).join(", ")}</div>
+            </div>
+            <button class="btn sm ${isPicked ? "gold" : "primary"}" onclick="pickWizardPreset('${p.id}')">${isPicked ? "Selected ✓" : "Select"}</button>
+          </div>
         </div>
+      `;
+    }).join("") : `<p class="muted">No matching cast presets.</p>`;
+  }
+
+  if (mode === "custom") {
+    const filtered = state.queens.filter(q =>
+      !term || q.name.toLowerCase().includes(term) || (q.catchphrase || "").toLowerCase().includes(term)
+    );
+    document.getElementById("wiz-selected-count").textContent = `${state.wizard.selectedQueenIds.length} Queens Selected`;
+    document.getElementById("wiz-queen-picker").innerHTML = filtered.map(q => {
+      const active = state.wizard.selectedQueenIds.includes(q.id);
+      return `
+        <div class="q-card ${active ? "selected" : ""}" onclick="toggleWizardQueen('${q.id}')" style="cursor:pointer;">
+          <img src="${q.photo || DEFAULT_AVATAR}" alt="${escapeHtml(q.name)}" class="ava-ring lg">
+          <div class="q-name">${escapeHtml(q.name)}</div>
+          <div class="muted" style="font-size:0.7rem;">${active ? "✓ In Season Cast" : "Tap to Add"}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  if (mode === "random") {
+    const picked = state.wizard.selectedQueenIds.map(id => byId[id]).filter(Boolean);
+    document.getElementById("wiz-random-preview").innerHTML = picked.map(q =>
+      `<img src="${q.photo || DEFAULT_AVATAR}" title="${escapeHtml(q.name)}" class="ava-ring">`
+    ).join("");
+  }
+}
+
+function pickWizardPreset(presetId) {
+  const p = state.presets.find(x => x.id === presetId);
+  if (!p) return;
+  state.wizard.selectedQueenIds = [...p.queenIds];
+  renderWizardStep1();
+  showBanner(`Selected preset "${p.name}".`, true);
+}
+
+function toggleWizardQueen(qId) {
+  const arr = state.wizard.selectedQueenIds;
+  const idx = arr.indexOf(qId);
+  if (idx >= 0) arr.splice(idx, 1);
+  else arr.push(qId);
+  renderWizardStep1();
+}
+
+function rollWizardRandomCast() {
+  const count = Math.min(state.queens.length, Number(document.getElementById("wiz-random-size").value) || 4);
+  const shuffled = [...state.queens].sort(() => Math.random() - 0.5).slice(0, count);
+  state.wizard.selectedQueenIds = shuffled.map(q => q.id);
+  renderWizardStep1();
+  showBanner(`Rolled ${count} queens!`, true);
+}
+
+function saveWizardCastAsPreset() {
+  if (state.wizard.selectedQueenIds.length < 2) {
+    showBanner("Select at least 2 queens first.", false);
+    return;
+  }
+  const name = prompt("Name this cast preset:", `Custom Cast ${state.presets.length + 1}`);
+  if (!name || !name.trim()) return;
+  state.presets.unshift({
+    id: "p_" + Date.now(),
+    name: name.trim(),
+    queenIds: [...state.wizard.selectedQueenIds]
+  });
+  saveState();
+  showBanner(`Saved preset "${name.trim()}"!`, true);
+}
+
+function renderWizardTwists() {
+  const fmt = document.getElementById("wiz-format").value;
+  state.wizard.format = fmt;
+  const available = FORMAT_TWISTS[fmt] || FORMAT_TWISTS.Regular;
+  document.getElementById("wiz-twists-list").innerHTML = available.map(tw => {
+    const checked = state.wizard.twists.includes(tw);
+    return `
+      <div class="toggle-row">
+        <span style="font-size:0.82rem;font-weight:700;">${escapeHtml(tw)}</span>
+        <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleWizardTwist('${escapeHtml(tw)}', this.checked)">
       </div>
-      <button class="rpg-choice" onclick="resolveTestChoice('🤝 ${escapeHtml(a.name)} & ${escapeHtml(b.name)} lock in a backstage pact — Besties bond sparked.')">
-        🤝 Back each other up (Spark Besties bond)
-      </button>
-      <button class="rpg-choice" onclick="resolveTestChoice('🔥 ${escapeHtml(a.name)} calls out ${escapeHtml(b.name)}’s confidence — Rivals tension rises.')">
-        🔥 Throw playful shade (Spark Rivals tension)
-      </button>
-      <button class="rpg-choice" onclick="resolveTestChoice('💬 ${escapeHtml(a.name)} & ${escapeHtml(b.name)} swap honest advice — calm prep ahead.')">
-        💬 Keep it real &amp; compare ideas (Neutral)
-      </button>
     `;
+  }).join("");
+}
+
+function toggleWizardTwist(tw, isOn) {
+  const arr = state.wizard.twists;
+  if (isOn && !arr.includes(tw)) arr.push(tw);
+  if (!isOn) state.wizard.twists = arr.filter(x => x !== tw);
+}
+
+function autoSeedWizardBonds() {
+  const ids = state.wizard.selectedQueenIds;
+  if (ids.length < 2) return;
+  const types = ["Rivals", "Besties", "Showmance", "Friends"];
+  const seeded = [];
+  for (let i = 0; i < ids.length - 1; i += 2) {
+    seeded.push({ a: ids[i], b: ids[i + 1], type: types[(i / 2) % types.length] });
+  }
+  state.wizard.bonds = seeded;
+  renderWizardBonds();
+}
+
+function clearWizardBonds() {
+  state.wizard.bonds = [];
+  renderWizardBonds();
+}
+
+function renderWizardBonds() {
+  const byId = Object.fromEntries(state.queens.map(q => [q.id, q]));
+  const box = document.getElementById("wiz-bonds-list");
+  if (!state.wizard.bonds.length) {
+    box.innerHTML = `<span class="muted">No pre-season bonds set yet.</span>`;
+    return;
+  }
+  box.innerHTML = state.wizard.bonds.map((bd, i) =>
+    `<span class="pill violet">${escapeHtml(byId[bd.a]?.name || "A")} &amp; ${escapeHtml(byId[bd.b]?.name || "B")}: <b>${escapeHtml(bd.type)}</b> <span style="cursor:pointer;" onclick="state.wizard.bonds.splice(${i},1);renderWizardBonds();">×</span></span>`
+  ).join("");
+}
+
+function renderWizardSummary() {
+  state.wizard.judgingMode = document.getElementById("wiz-judging").value;
+  document.getElementById("wiz-season-name").value = state.wizard.seasonName;
+  const byId = Object.fromEntries(state.queens.map(q => [q.id, q]));
+  const names = state.wizard.selectedQueenIds.map(id => byId[id]?.name).filter(Boolean);
+  document.getElementById("wiz-summary").innerHTML = `
+    <div style="font-size:0.82rem;margin-bottom:4px;"><b>Format:</b> ${escapeHtml(state.wizard.format)}</div>
+    <div style="font-size:0.82rem;margin-bottom:4px;"><b>Judging:</b> ${escapeHtml(state.wizard.judgingMode)}</div>
+    <div style="font-size:0.82rem;margin-bottom:4px;"><b>Cast (${names.length}):</b> ${escapeHtml(names.join(", ") || "None")}</div>
+    <div style="font-size:0.82rem;margin-bottom:4px;"><b>Twists:</b> ${escapeHtml(state.wizard.twists.join(", ") || "None")}</div>
+    <div style="font-size:0.82rem;"><b>Bonds:</b> ${state.wizard.bonds.length} set</div>
+  `;
+}
+
+function launchWizardSeason() {
+  const title = document.getElementById("wiz-season-name").value.trim() || `Multiverse Season ${state.history.length + 2}`;
+  const castIds = state.wizard.selectedQueenIds;
+  if (castIds.length < 2) {
+    showBanner("Select at least 2 queens in Step 1 before starting.", false);
+    setWizardStep(1);
     return;
   }
 
-  // 3-queen moment: two queens clash/debate, player steers the 3rd queen (never "(You)")
-  const q1 = pool[0], q2 = pool[1], third = pool[2];
-  out.innerHTML = `
-    <div class="eyebrow">3-Queen Untucked Couch Moment</div>
-    <div style="display:flex;align-items:center;gap:8px;margin:6px 0;">
-      <img src="${q1.photo || DEFAULT_AVATAR}" class="ava-ring">
-      <img src="${q2.photo || DEFAULT_AVATAR}" class="ava-ring gold">
-      <img src="${third.photo || DEFAULT_AVATAR}" class="ava-ring" style="border-color:var(--teal);">
-      <div class="muted" style="line-height:1.25;">
-        <b>${escapeHtml(q1.name)}</b> &amp; <b>${escapeHtml(q2.name)}</b> clash while <b>${escapeHtml(third.name)}</b> sits in the middle.
-      </div>
-    </div>
-    <div style="font-size:0.8rem;margin-bottom:4px;">
-      Choose how <b>${escapeHtml(third.name)}</b> reacts:
-    </div>
-    <button class="rpg-choice" onclick="resolveTestChoice('👑 ${escapeHtml(third.name)} sides with ${escapeHtml(q1.name)} on the couch, backing ${escapeHtml(q1.name)}’s momentum.')">
-      ✨ ${escapeHtml(third.name)} backs ${escapeHtml(q1.name)}
-    </button>
-    <button class="rpg-choice" onclick="resolveTestChoice('🔥 ${escapeHtml(third.name)} sides with ${escapeHtml(q2.name)}, turning up the heat on ${escapeHtml(q1.name)}.')">
-      🔥 ${escapeHtml(third.name)} backs ${escapeHtml(q2.name)}
-    </button>
-    <button class="rpg-choice" onclick="resolveTestChoice('🍹 ${escapeHtml(third.name)} sips quietly and stays out of the crossfire.')">
-      🍹 ${escapeHtml(third.name)} stays neutral
-    </button>
-  `;
+  state.activeSeason = {
+    id: "s_" + Date.now(),
+    name: title,
+    episode: 1,
+    beatIndex: 0,
+    format: state.wizard.format,
+    judgingMode: document.getElementById("wiz-judging").value,
+    twists: [...state.wizard.twists],
+    queenIds: [...castIds],
+    bonds: [...state.wizard.bonds],
+    wins: {},
+    memoryNote: `Ep 1 Premiere: ${title} kicks off with ${castIds.length} queens.`
+  };
+
+  saveState();
+  goTab("home");
+  showBanner(`Started "${title}"!`, true);
 }
 
-function resolveTestChoice(summaryText) {
-  document.getElementById("rpg-output").innerHTML = `
-    <div class="eyebrow">RPG Outcome Logged</div>
-    <div style="font-size:0.84rem;font-weight:700;margin:6px 0 10px;">${summaryText}</div>
-    <button class="btn sm primary" onclick="rollRpgScenario(3)">Try Another 3-Queen Moment</button>
-    <button class="btn sm" onclick="rollRpgScenario(2)">Try 2-Queen Moment</button>
-  `;
-}
-
-function simDesignChallenge() {
-  const pool = getActiveCastQueens();
-  // Soft-odds scoring: 1-15 design stat sets probability weights, NOT a hard lock
-  const results = pool.map(q => {
-    const design = Number(q.stats?.design ?? 8);
-    const streak = state.activeSeason.winStreaks?.[q.id] || 0;
-    const baseRoll = Math.floor(Math.random() * 12) + 1; // 1-12 d12
-    const statWeight = design >= 12 ? 3 : design >= 9 ? 2 : design >= 6 ? 1 : 0;
-    // Hot-glue-gun surprise spark: lower design queens have a small chance of a wild breakthrough
-    const hotGlueSpark = (design <= 8 && baseRoll >= 10) ? 4 : 0;
-    // Raised bar for 2+ week streak: requires strong roll to take another top spot
-    const raisedBarPenalty = streak >= 2 && baseRoll < 8 ? -2 : 0;
-    const score = baseRoll + statWeight + hotGlueSpark + raisedBarPenalty;
-
-    let tag = "Solid";
-    if (hotGlueSpark > 0) tag = "🧵 Hot-Glue Breakthrough!";
-    else if (score >= 13) tag = "🔥 Standout";
-    else if (score <= 5) tag = "😅 Shaky";
-
-    return { q, design, baseRoll, score, tag, hotGlueSpark };
-  }).sort((a, b) => b.score - a.score);
-
-  const top = results[0];
-  document.getElementById("rpg-output").innerHTML = `
-    <div class="eyebrow">Design Challenge · Soft-Odds Verdict</div>
-    <div style="font-size:0.88rem;font-weight:800;color:var(--gold);margin:4px 0;">
-      🏆 Top Call: ${escapeHtml(top.q.name)} (${top.tag})
-    </div>
-    ${results.map(r => `
-      <div style="display:flex;justify-content:space-between;font-size:0.76rem;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
-        <span><b>${escapeHtml(r.q.name)}</b> <span class="muted">(Des ${r.design} · d12: ${r.baseRoll})</span></span>
-        <span style="font-weight:700;color:${r.hotGlueSpark ? "var(--gold)" : "var(--txt)"}">${r.tag} · ${r.score}</span>
-      </div>
-    `).join("")}
-    <button class="btn sm gold" style="margin-top:8px;" onclick="simDesignChallenge()">Roll Design Challenge Again</button>
-  `;
-}
-
-/* ---------- MY CASTS & QUEENS (1-15 STATS + PHOTO COMPRESSION) ---------- */
+/* ---------- MY CASTS, PRESET EDITING & QUEENS (1-15 STATS) ---------- */
 function buildSliders(values = {}) {
   const wrap = document.getElementById("sliders-wrap");
   wrap.innerHTML = STATS.map(k => {
@@ -1139,6 +1534,41 @@ function saveCurrentRosterAsPreset() {
   showBanner(`Saved preset "${presetName.trim()}"!`, true);
 }
 
+function openPresetEditor(presetId) {
+  state.editingPresetId = presetId;
+  const preset = state.presets.find(p => p.id === presetId);
+  if (!preset) return;
+
+  document.getElementById("preset-editor-card").classList.remove("hidden");
+  document.getElementById("preset-editor-title").textContent = `Edit Cast: ${preset.name}`;
+  document.getElementById("preset-editor-checks").innerHTML = state.queens.map(q => {
+    const checked = (preset.queenIds || []).includes(q.id);
+    return `
+      <div class="toggle-row">
+        <span style="font-size:0.82rem;font-weight:700;">${escapeHtml(q.name)}</span>
+        <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleQueenInPreset('${preset.id}', '${q.id}', this.checked)">
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleQueenInPreset(presetId, qId, isChecked) {
+  const preset = state.presets.find(p => p.id === presetId);
+  if (!preset) return;
+  const set = new Set(preset.queenIds || []);
+  if (isChecked) set.add(qId);
+  else set.delete(qId);
+  preset.queenIds = Array.from(set);
+  saveState();
+  renderCastsView();
+  openPresetEditor(presetId);
+}
+
+function closePresetEditor() {
+  state.editingPresetId = null;
+  document.getElementById("preset-editor-card").classList.add("hidden");
+}
+
 function loadPresetIntoActiveSeason(presetId) {
   const preset = state.presets.find(p => p.id === presetId);
   if (!preset) return;
@@ -1240,7 +1670,7 @@ function renderCastsView() {
   const pBox = document.getElementById("presets-list");
   pBox.innerHTML = state.presets.map(p => {
     const members = (p.queenIds || []).map(id => byId[id]).filter(Boolean);
-    const avas = members.slice(0, 4).map(m => `<img src="${m.photo || DEFAULT_AVATAR}" class="ava-ring" style="width:32px;height:32px;">`).join("");
+    const avas = members.slice(0, 5).map(m => `<img src="${m.photo || DEFAULT_AVATAR}" class="ava-ring" style="width:32px;height:32px;">`).join("");
     return `
       <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;">
         <div class="row-between">
@@ -1248,7 +1678,8 @@ function renderCastsView() {
             <div style="font-weight:800;font-size:0.9rem;">${escapeHtml(p.name)}</div>
             <div class="muted">${members.length} Queens</div>
           </div>
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn sm" onclick="openPresetEditor('${p.id}')">Edit Cast</button>
             <button class="btn sm" onclick="renamePreset('${p.id}')">Rename</button>
             <button class="btn sm primary" onclick="loadPresetIntoActiveSeason('${p.id}')">Use</button>
           </div>
@@ -1282,13 +1713,13 @@ function renderSeasonsView() {
   const sEl = document.getElementById("seasons-list");
   sEl.innerHTML = `
     <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;">
-      <div style="font-weight:800;">${escapeHtml(state.activeSeason.name)} (In Progress)</div>
-      <div class="muted">Episode ${state.activeSeason.episode} · ${state.activeSeason.queenIds.length} Queens</div>
+      <div style="font-weight:800;">${escapeHtml(state.activeSeason.name)} (Active)</div>
+      <div class="muted">Episode ${state.activeSeason.episode} · ${state.activeSeason.format} · ${state.activeSeason.queenIds.length} Queens</div>
     </div>
   `;
 }
 
-/* ---------- MY CUSTOMS ---------- */
+/* ---------- MY CUSTOMS (SEPARATE RUNWAYS & CHALLENGES) ---------- */
 function addCustomSong() {
   const inp = document.getElementById("custom-song-inp");
   const val = inp.value.trim();
@@ -1303,15 +1734,29 @@ function addCustomSong() {
   renderHome();
 }
 
-function addCustomTheme() {
-  const inp = document.getElementById("custom-theme-inp");
-  const kind = document.getElementById("custom-theme-kind").value;
+function addCustomRunway() {
+  const inp = document.getElementById("custom-runway-inp");
   const title = inp.value.trim();
   if (!title) {
-    showBanner("Enter a runway or challenge name first.", false);
+    showBanner("Enter a runway theme first.", false);
     return;
   }
-  state.customs.themes.unshift({ kind, title });
+  state.customs.runways.unshift(title);
+  inp.value = "";
+  saveState();
+  renderCustomsView();
+  renderHome();
+}
+
+function addCustomChallenge() {
+  const inp = document.getElementById("custom-challenge-inp");
+  const stat = document.getElementById("custom-challenge-stat").value;
+  const title = inp.value.trim();
+  if (!title) {
+    showBanner("Enter a challenge name first.", false);
+    return;
+  }
+  state.customs.challenges.unshift({ title, stat });
   inp.value = "";
   saveState();
   renderCustomsView();
@@ -1323,15 +1768,18 @@ function renderCustomsView() {
     `<span class="pill pink">${escapeHtml(s)} <span style="cursor:pointer;" onclick="state.customs.songs.splice(${i},1);saveState();renderCustomsView();renderHome();">×</span></span>`
   ).join("");
 
-  document.getElementById("custom-themes-list").innerHTML = state.customs.themes.map((t, i) =>
-    `<span class="pill ${t.kind === "runway" ? "gold" : "violet"}">${t.kind === "runway" ? "👠" : "🎤"} ${escapeHtml(t.title)} <span style="cursor:pointer;" onclick="state.customs.themes.splice(${i},1);saveState();renderCustomsView();renderHome();">×</span></span>`
+  document.getElementById("custom-runways-list").innerHTML = state.customs.runways.map((r, i) =>
+    `<span class="pill gold">👠 ${escapeHtml(r)} <span style="cursor:pointer;" onclick="state.customs.runways.splice(${i},1);saveState();renderCustomsView();renderHome();">×</span></span>`
+  ).join("");
+
+  document.getElementById("custom-challenges-list").innerHTML = state.customs.challenges.map((c, i) =>
+    `<span class="pill violet">🎤 ${escapeHtml(c.title)} (${escapeHtml(STAT_LABELS[c.stat] || c.stat)}) <span style="cursor:pointer;" onclick="state.customs.challenges.splice(${i},1);saveState();renderCustomsView();renderHome();">×</span></span>`
   ).join("");
 }
 
 /* ---------- INIT ---------- */
 buildSliders();
 renderHome();
-rollRpgScenario(3);
 </script>
 </body>
 </html>
