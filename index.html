@@ -5,108 +5,112 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Drag Race Simulator</title>
 <style>
-  :root{--bg:#0f0b14;--side:#150f1d;--card:#1b1426;--alt:#251b33;--acc:#ff2a85;--acc2:#ff5ca1;--gold:#ffd166;--txt:#f8f5fc;--mut:#a696b8;--bdr:#36264a;--grn:#22c55e;--yel:#eab308;--red:#ef4444;--win:#3b82f6;--hi:#7dd3fc;--lo:#f472b6;--elim:#991b1b;--pur:#a855f7}
+  :root{--bg:#0f0b14;--side:#150f1d;--card:#1b1426;--alt:#251b33;--acc:#ff2a85;--acc2:#ff5ca1;--gold:#ffd166;--txt:#f8f5fc;--mut:#a696b8;--bdr:#36264a;--grn:#22c55e;--yel:#eab308;--red:#ef4444;--win:#3b82f6;--pwin:#2563eb;--hi:#7dd3fc;--lo:#f472b6;--elim:#991b1b;--pur:#a855f7}
   *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-  body{background:var(--bg);color:var(--txt);margin:0;display:flex;min-height:100vh;line-height:1.4}
-  .sidebar{width:200px;background:var(--side);border-right:1px solid var(--bdr);padding:15px 9px;display:flex;flex-direction:column;gap:5px;flex-shrink:0}
-  .brand{font-size:1.1rem;font-weight:900;background:linear-gradient(90deg,var(--acc),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;padding:4px 9px 11px;border-bottom:1px solid var(--bdr);margin-bottom:5px}
-  .nav-btn{background:none;color:var(--mut);border:1px solid transparent;text-align:left;padding:9px 11px;border-radius:10px;font-weight:700;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:8px}
+  body{background:var(--bg);color:var(--txt);margin:0;display:flex;min-height:100vh;line-height:1.38}
+  .sidebar{width:170px;background:var(--side);border-right:1px solid var(--bdr);padding:14px 8px;display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+  .brand{font-size:1.03rem;font-weight:900;background:linear-gradient(90deg,var(--acc),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;padding:4px 8px 10px;border-bottom:1px solid var(--bdr);margin-bottom:4px}
+  .nav-btn{background:none;color:var(--mut);border:1px solid transparent;text-align:left;padding:8px 10px;border-radius:10px;font-weight:700;font-size:.82rem;cursor:pointer;display:flex;align-items:center;gap:7px}
   .nav-btn:hover{background:var(--alt);color:var(--txt)}.nav-btn.active{background:var(--alt);color:var(--gold);border-color:var(--bdr)}
-  .main{flex:1;padding:14px;max-width:1060px;margin:0 auto;width:100%}
-  @media(max-width:740px){body{flex-direction:column}.sidebar{width:100%;flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--bdr);padding:8px;align-items:center}.brand{border:none;margin:0;padding:0 8px 0 0;white-space:nowrap}.nav-btn{padding:7px 10px;font-size:.79rem;white-space:nowrap}}
-  h2,h3{margin-top:0;color:var(--gold)}.muted{color:var(--mut);font-size:.82rem}
+  .main{flex:1;padding:12px;max-width:1220px;margin:0 auto;width:100%;min-width:0}
+  @media(max-width:740px){body{flex-direction:column}.sidebar{width:100%;flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--bdr);padding:8px;align-items:center}.brand{border:none;margin:0;padding:0 8px 0 0;white-space:nowrap}.nav-btn{padding:7px 9px;font-size:.77rem;white-space:nowrap}}
+  h2,h3{margin-top:0;color:var(--gold)}.muted{color:var(--mut);font-size:.81rem}
   button{cursor:pointer;font-family:inherit;transition:.15s}
-  button.primary{background:var(--acc);color:#fff;border:none;padding:9px 15px;border-radius:8px;font-weight:700;font-size:.84rem;text-transform:uppercase;letter-spacing:.4px}
+  button.primary{background:var(--acc);color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.4px}
   button.primary:hover{background:var(--acc2)}
-  button.secondary{background:var(--alt);border:1px solid var(--bdr);color:var(--txt);padding:7px 12px;border-radius:8px;font-weight:600;font-size:.8rem}
+  button.secondary{background:var(--alt);border:1px solid var(--bdr);color:var(--txt);padding:7px 11px;border-radius:8px;font-weight:600;font-size:.78rem}
   button.secondary:hover{background:#322447}
-  button.small{padding:5px 9px;font-size:.73rem}
+  button.small{padding:5px 9px;font-size:.72rem}
   button.sel-on{background:var(--gold);color:#1a0f00;border-color:var(--gold);font-weight:800}
-  button.reveal-btn{background:linear-gradient(90deg,var(--acc),var(--pur));color:#fff;border:none;border-radius:10px;font-weight:800;font-size:.98rem;padding:12px 22px;box-shadow:0 0 20px rgba(255,42,133,.4);margin:12px auto;display:block;text-transform:uppercase}
+  button.reveal-btn{background:linear-gradient(90deg,var(--acc),var(--pur));color:#fff;border:none;border-radius:10px;font-weight:800;font-size:.95rem;padding:12px 22px;box-shadow:0 0 20px rgba(255,42,133,.4);margin:12px auto;display:block;text-transform:uppercase}
   button:disabled{opacity:.4;cursor:not-allowed}
-  .card{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:14px;margin-bottom:13px}
-  input[type=text],input[type=file],select{width:100%;background:var(--bg);border:1px solid var(--bdr);color:var(--txt);padding:8px 10px;border-radius:8px;margin-bottom:8px;font-size:.86rem}
-  label{display:block;font-size:.7rem;color:var(--mut);margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
-  .row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:125px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-  .two-col{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
-  .toggle-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin:8px 0}
-  .toggle-row{display:flex;align-items:flex-start;gap:8px;background:var(--alt);padding:9px 10px;border-radius:10px;border:1px solid var(--bdr);cursor:pointer;font-size:.78rem;text-transform:none;letter-spacing:0;color:var(--txt)}
+  .card{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:13px;margin-bottom:12px}
+  input[type=text],input[type=file],select{width:100%;background:var(--bg);border:1px solid var(--bdr);color:var(--txt);padding:8px 10px;border-radius:8px;margin-bottom:8px;font-size:.84rem}
+  label{display:block;font-size:.69rem;color:var(--mut);margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:10px}
+  .two-col{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:10px}
+  .toggle-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:8px;margin:8px 0}
+  .toggle-row{display:flex;align-items:flex-start;gap:8px;background:var(--alt);padding:9px 10px;border-radius:10px;border:1px solid var(--bdr);cursor:pointer;font-size:.77rem;text-transform:none;letter-spacing:0;color:var(--txt)}
   .toggle-row input{width:auto;margin:2px 0 0;accent-color:var(--acc);transform:scale(1.1)}
   .season-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:11px}
-  .s-pill{background:var(--alt);border:1px solid var(--bdr);color:var(--mut);padding:6px 11px;border-radius:99px;font-size:.78rem;font-weight:700}
+  .s-pill{background:var(--alt);border:1px solid var(--bdr);color:var(--mut);padding:6px 11px;border-radius:99px;font-size:.77rem;font-weight:700}
   .s-pill.active{background:linear-gradient(90deg,rgba(255,42,133,.25),rgba(255,209,102,.18));border-color:var(--gold);color:var(--gold)}
   .subtabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--bdr);padding-bottom:9px;margin-bottom:13px}
-  .subtab{background:transparent;border:1px solid var(--bdr);color:var(--mut);padding:7px 12px;border-radius:8px;font-weight:700;font-size:.78rem}
+  .subtab{background:transparent;border:1px solid var(--bdr);color:var(--mut);padding:7px 11px;border-radius:8px;font-weight:700;font-size:.77rem}
   .subtab.active{background:var(--acc);border-color:var(--acc);color:#fff}
-  .hero{text-align:center;padding:32px 18px;max-width:600px;margin:10px auto}
-  .kpi-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:15px 0}
-  .kpi{background:var(--alt);border:1px solid var(--bdr);border-radius:10px;padding:8px 14px;min-width:84px}
-  .kpi b{display:block;font-size:1.05rem;color:var(--gold)}.kpi span{font-size:.65rem;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+  .hero{text-align:center;padding:30px 18px;max-width:600px;margin:10px auto}
+  .kpi-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+  .kpi{background:var(--alt);border:1px solid var(--bdr);border-radius:10px;padding:8px 14px;min-width:82px}
+  .kpi b{display:block;font-size:1.05rem;color:var(--gold)}.kpi span{font-size:.64rem;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
   .queen-card{background:var(--alt);border:1px solid var(--bdr);border-radius:12px;padding:10px;text-align:center}
   .queen-card.editing{border-color:var(--gold);box-shadow:0 0 10px rgba(255,209,102,.25)}
-  .stat-pill{display:inline-block;background:var(--bg);border:1px solid var(--bdr);border-radius:99px;padding:2px 7px;font-size:.64rem;color:var(--hi);margin:0 2px 4px;font-weight:700}
+  .stat-pill{display:inline-block;background:var(--bg);border:1px solid var(--bdr);border-radius:99px;padding:2px 7px;font-size:.63rem;color:var(--hi);margin:0 2px 4px;font-weight:700}
   .twist-strip{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;align-items:center}
-  .twist-pill{background:rgba(168,85,247,.16);border:1px solid rgba(168,85,247,.42);color:#e9d5ff;padding:3px 9px;border-radius:99px;font-size:.69rem;font-weight:700}
+  .twist-pill{background:rgba(168,85,247,.16);border:1px solid rgba(168,85,247,.42);color:#e9d5ff;padding:3px 9px;border-radius:99px;font-size:.68rem;font-weight:700}
   .twist-pill.gold{background:rgba(255,209,102,.15);border-color:rgba(255,209,102,.48);color:var(--gold)}
   .twist-pill.btn{cursor:pointer;background:rgba(255,42,133,.16);border-color:rgba(255,42,133,.5);color:#ffd0e5}
-  .rel-chip{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--bdr);padding:4px 9px;border-radius:99px;font-size:.74rem;margin:3px}
+  .rel-chip{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--bdr);padding:4px 9px;border-radius:99px;font-size:.73rem;margin:3px}
   .rel-chip .del-x{cursor:pointer;color:var(--acc);font-weight:900;margin-left:2px}
   .rel-Besties{border-color:#22c55e;color:#bbf7d0}.rel-Friends{border-color:#38bdf8;color:#bae6fd}.rel-DragFamily{border-color:#ffd166;color:#fef08a}
   .rel-Rivals{border-color:#ef4444;color:#fecaca}.rel-Exes{border-color:#a855f7;color:#e9d5ff}.rel-Showmance{border-color:#ff2a85;color:#fbcfe8}
   .drawer{background:#140d1d;border:1px solid var(--bdr);border-radius:12px;padding:10px 12px;margin-bottom:11px}
   .rumail{background:linear-gradient(135deg,#2a1238,#1a0d26);border:1px solid var(--gold);border-left:5px solid var(--gold);border-radius:12px;padding:10px 13px;margin-bottom:10px}
-  .rumail-tag{font-size:.64rem;font-weight:900;letter-spacing:1px;color:var(--gold);text-transform:uppercase;margin-bottom:2px}
-  .rumail p{margin:0;font-style:italic;color:#fff3d1;font-size:.88rem}
-  .ru-callout{background:linear-gradient(90deg,rgba(255,42,133,.14),rgba(255,209,102,.12),rgba(255,42,133,.14));border-top:1px solid rgba(255,209,102,.42);border-bottom:1px solid rgba(255,209,102,.42);text-align:center;padding:8px 12px;margin-bottom:10px;font-family:Georgia,serif;font-style:italic;color:var(--gold);font-size:.92rem;font-weight:700;border-radius:6px}
+  .rumail-tag{font-size:.63rem;font-weight:900;letter-spacing:1px;color:var(--gold);text-transform:uppercase;margin-bottom:2px}
+  .rumail p{margin:0;font-style:italic;color:#fff3d1;font-size:.87rem}
+  .ru-callout{background:linear-gradient(90deg,rgba(255,42,133,.14),rgba(255,209,102,.12),rgba(255,42,133,.14));border-top:1px solid rgba(255,209,102,.42);border-bottom:1px solid rgba(255,209,102,.42);text-align:center;padding:8px 12px;margin-bottom:10px;font-family:Georgia,serif;font-style:italic;color:var(--gold);font-size:.9rem;font-weight:700;border-radius:6px}
   .conf{background:#140d1d;border:1px solid var(--bdr);border-left:4px solid var(--acc);border-radius:10px;padding:8px 11px;margin-bottom:8px;display:flex;gap:9px;align-items:flex-start}
-  .conf-tag{background:var(--acc);color:#fff;font-size:.57rem;font-weight:900;padding:2px 6px;border-radius:4px;text-transform:uppercase;margin-right:5px}
+  .conf-tag{background:var(--acc);color:#fff;font-size:.56rem;font-weight:900;padding:2px 6px;border-radius:4px;text-transform:uppercase;margin-right:5px}
   .judge-card{background:var(--bg);border:1px solid var(--bdr);border-radius:11px;padding:9px 10px;display:flex;gap:9px;align-items:flex-start;margin-bottom:8px}
-  .jb{width:30px;height:30px;border-radius:50%;flex:0 0 30px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.68rem;color:#fff}
+  .jb{width:30px;height:30px;border-radius:50%;flex:0 0 30px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.67rem;color:#fff}
   .jb-RP{background:linear-gradient(135deg,#d97706,#ffd166);color:#1c1000}.jb-MV{background:linear-gradient(135deg,#be185d,#ff2a85)}.jb-CK{background:linear-gradient(135deg,#0284c7,#38bdf8)}.jb-RM{background:linear-gradient(135deg,#7c3aed,#c084fc)}.jb-TM{background:linear-gradient(135deg,#059669,#34d399);color:#052e16}
   .marquee{background:linear-gradient(135deg,#2d0d33,#170a22);border:2px solid var(--acc);border-radius:14px;padding:12px;text-align:center;margin-bottom:10px}
   .ls-card{background:var(--alt);border:1px solid var(--bdr);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+  .dice-line{font-size:.71rem;color:var(--hi);font-weight:700;margin-top:3px;background:rgba(15,11,20,.65);border:1px solid var(--bdr);border-radius:7px;padding:3px 6px;display:inline-block}
   .beat{font-size:.78rem;color:#e6dcf2;margin-top:3px;padding-left:8px;border-left:2px solid var(--bdr)}
   .hof-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
   .hof-card{min-width:146px;background:linear-gradient(145deg,#271a38,#191124);border:1px solid var(--gold);border-radius:12px;padding:10px 9px;text-align:center;flex-shrink:0}
   .ent-card{background:var(--alt);border:1px solid var(--bdr);border-radius:11px;padding:8px 10px;display:flex;gap:9px;align-items:flex-start}
-  .perf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:9px;margin-top:8px}
+  .perf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:9px;margin-top:8px}
+  .pair-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:8px}
+  .pair-box{background:rgba(15,11,20,.55);border:1px solid var(--bdr);border-radius:12px;padding:9px}
+  .pair-hdr{display:flex;justify-content:space-between;align-items:center;font-size:.73rem;font-weight:800;color:var(--gold);margin-bottom:6px;padding-bottom:4px;border-bottom:1px dashed var(--bdr)}
   .perf-card{background:var(--bg);border:1px solid var(--bdr);border-radius:11px;padding:9px 8px;text-align:center}
-  .match-tag{display:inline-block;font-size:.61rem;padding:2px 6px;border-radius:99px;margin-top:3px;font-weight:700;background:var(--alt);border:1px solid var(--bdr)}
-  .m-high{color:#fde68a;border-color:rgba(255,209,102,.45)}.m-mid{color:var(--hi)}.m-low{color:#fca5a5;border-color:rgba(239,68,68,.45)}
-  .rw-pill{display:inline-block;font-size:.61rem;padding:1px 6px;border-radius:5px;margin-top:3px;font-weight:800;border:1px solid var(--bdr)}
+  .rw-pill{display:inline-block;font-size:.62rem;padding:2px 6px;border-radius:5px;margin-top:4px;font-weight:800;border:1px solid var(--bdr)}
   .rw-SHOOT{background:rgba(255,209,102,.18);color:var(--gold);border-color:var(--gold)}.rw-TOOT{background:rgba(34,197,94,.16);color:#86efac}.rw-SAFE{background:var(--alt);color:var(--mut)}.rw-BOOT{background:rgba(239,68,68,.2);color:#fca5a5}
-  .edge-up{color:#86efac;font-size:.65rem;font-weight:700;margin-top:3px}.edge-dn{color:#fca5a5;font-size:.65rem;font-weight:700;margin-top:3px}.edge-shield{color:#bae6fd;font-size:.65rem;font-weight:700;margin-top:3px}
-  .avatar{width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid var(--acc);background:#2c203b;margin:0 auto 5px;display:block}
-  .avatar-sm{width:24px;height:24px;border-radius:50%;object-fit:cover;border:1px solid var(--bdr);vertical-align:middle;margin-right:4px}
+  .tot-chip{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:99px;font-size:.7rem;font-weight:900;background:linear-gradient(90deg,rgba(255,42,133,.22),rgba(255,209,102,.2));border:1px solid var(--gold);color:var(--gold)}
+  .avatar{width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid var(--acc);background:#2c203b;margin:0 auto 5px;display:block}
+  .avatar-sm{width:19px;height:19px;border-radius:50%;object-fit:cover;border:1px solid var(--bdr);vertical-align:middle;margin-right:3px;flex-shrink:0}
   .ring-great{border-color:var(--grn);box-shadow:0 0 9px rgba(34,197,94,.3)}.ring-good{border-color:var(--yel)}.ring-bad{border-color:var(--red);box-shadow:0 0 9px rgba(239,68,68,.3)}
   .ring-win{border-color:var(--win);box-shadow:0 0 11px rgba(59,130,246,.45)}.ring-btm{border-color:var(--red);box-shadow:0 0 11px rgba(239,68,68,.45)}.ring-gold{border-color:var(--gold);box-shadow:0 0 12px rgba(255,209,102,.5)}
   .slider-row{display:grid;grid-template-columns:86px 1fr 32px;gap:8px;align-items:center;margin-bottom:7px}
   .stat-val{background:var(--bg);border:1px solid var(--bdr);border-radius:7px;text-align:center;padding:2px 0;font-weight:800;font-size:.8rem;color:var(--gold)}
   input[type=range]{-webkit-appearance:none;height:6px;background:var(--bdr);border-radius:99px;margin:0;border:none}
   input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#fff;border:2px solid var(--acc);cursor:pointer}
-  .badge{display:inline-block;padding:3px 8px;border-radius:99px;font-size:.64rem;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+  .badge{display:inline-block;padding:3px 8px;border-radius:99px;font-size:.63rem;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
   .b-great{background:var(--grn);color:#052e16}.b-good{background:var(--yel);color:#422006}.b-bad{background:var(--red);color:#fff}.b-twist{background:var(--pur);color:#fff}.b-gold{background:var(--gold);color:#000}
-  .tier-box{background:var(--alt);border:1px solid var(--bdr);border-radius:11px;padding:11px;margin-bottom:10px}
-  .portrait-row{display:flex;flex-wrap:wrap;gap:11px;justify-content:center;margin-top:8px}
-  .portrait-item{width:96px;text-align:center;font-size:.76rem;font-weight:700}
-  .log{padding:9px 11px;background:var(--alt);border-left:3px solid var(--acc);border-radius:8px;margin-bottom:8px;font-size:.85rem}
+  .tier-box{background:var(--alt);border:1px solid var(--bdr);border-radius:11px;padding:10px;margin-bottom:10px}
+  .portrait-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+  .portrait-item{width:92px;text-align:center;font-size:.74rem;font-weight:700}
+  .log{padding:9px 11px;background:var(--alt);border-left:3px solid var(--acc);border-radius:8px;margin-bottom:8px;font-size:.84rem}
   .log.dram{border-left-color:var(--gold);background:#261838}.log.tw{border-left-color:var(--pur);background:#28153d;border:1px solid rgba(168,85,247,.42)}
-  .mirror{background:#140e1c;border:2px dashed var(--acc);border-radius:11px;padding:10px;text-align:center;margin-bottom:10px;font-family:Georgia,serif;font-style:italic;color:#ff9ec7;font-size:.92rem}
-  .verdict{text-align:center;padding:16px;border-radius:12px;background:linear-gradient(145deg,#251536,#190e24);border:2px solid var(--gold);margin-top:10px}
-  .why-box{background:rgba(15,11,20,.72);border:1px solid var(--bdr);border-radius:8px;padding:7px 11px;font-size:.78rem;color:#e5dcf2;margin-top:10px;display:inline-block}
-  .prod-bar{background:#140d1d;border:1px dashed var(--gold);border-radius:10px;padding:9px 11px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
-  .vote-chip{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--bdr);padding:3px 9px;border-radius:99px;font-size:.74rem;margin:2px}
-  .vote-cnt{background:var(--red);color:#fff;border-radius:99px;padding:1px 6px;font-weight:800;font-size:.68rem}
-  .vote-q{background:var(--bg);border-left:3px solid var(--gold);padding:7px 9px;border-radius:8px;font-size:.77rem}
-  .nav-bar{display:flex;justify-content:space-between;margin-top:13px;gap:10px;align-items:center}
-  table{width:100%;border-collapse:collapse;font-size:.72rem}th,td{border:1px solid var(--bdr);padding:4px 5px;text-align:center;white-space:nowrap}th{background:var(--alt);color:var(--gold)}
-  .st-WIN{background:var(--win);color:#fff;font-weight:800}.st-TOP2{background:#60a5fa;color:#082f49;font-weight:800}.st-HIGH{background:var(--hi);color:#082f49;font-weight:700}.st-LOW{background:var(--lo);color:#500724;font-weight:700}
+  .mirror{background:#140e1c;border:2px dashed var(--acc);border-radius:11px;padding:10px;text-align:center;margin-bottom:10px;font-family:Georgia,serif;font-style:italic;color:#ff9ec7;font-size:.9rem}
+  .verdict{text-align:center;padding:15px;border-radius:12px;background:linear-gradient(145deg,#251536,#190e24);border:2px solid var(--gold);margin-top:10px}
+  .why-box{background:rgba(15,11,20,.78);border:1px solid var(--bdr);border-radius:8px;padding:7px 11px;font-size:.77rem;color:#e5dcf2;margin-top:10px;display:inline-block}
+  .prod-bar{background:#140d1d;border:1px dashed var(--gold);border-radius:10px;padding:8px 10px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+  .vote-chip{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--bdr);padding:3px 9px;border-radius:99px;font-size:.73rem;margin:2px}
+  .vote-cnt{background:var(--red);color:#fff;border-radius:99px;padding:1px 6px;font-weight:800;font-size:.67rem}
+  .vote-q{background:var(--bg);border-left:3px solid var(--gold);padding:7px 9px;border-radius:8px;font-size:.76rem}
+  .nav-bar{display:flex;justify-content:space-between;margin-top:12px;gap:10px;align-items:center}
+  .tbl-wrap{overflow-x:auto;border-radius:8px}
+  table{width:100%;border-collapse:collapse;font-size:.67rem}th,td{border:1px solid var(--bdr);padding:3px 4px;text-align:center;white-space:nowrap}th{background:var(--alt);color:var(--gold);font-size:.64rem}
+  td.name-col{text-align:left;font-weight:700;max-width:142px;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+  .st-WIN{background:var(--win);color:#fff;font-weight:800}.st-PWIN{background:var(--pwin);color:#dbeafe;font-weight:800;box-shadow:inset 0 0 0 1px #93c5fd}.st-TOP2{background:#60a5fa;color:#082f49;font-weight:800}.st-HIGH{background:var(--hi);color:#082f49;font-weight:700}.st-LOW{background:var(--lo);color:#500724;font-weight:700}
   .st-BTM2,.st-BTM{background:var(--red);color:#fff;font-weight:800}.st-GOLD{background:#5c3317;color:var(--gold);border:1px solid var(--gold);font-weight:800}.st-ELIM{background:var(--elim);color:#fff;font-weight:800}.st-QUIT{background:#475569;color:#fff;font-weight:800}.st-RET{background:#14b8a6;color:#042f2e;font-weight:800}.st-WINNER{background:var(--gold);color:#000;font-weight:900}.st-RUNNERUP{background:#c084fc;color:#000;font-weight:800}.st-THIRD{background:#6b21a8;color:#fff;font-weight:700}
-  .legend{font-size:.67rem;color:var(--mut);margin-top:6px;text-align:center}
+  .legend{font-size:.65rem;color:var(--mut);margin-top:6px;text-align:center}
   .hidden{display:none!important}
   .tag-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-  .song-tag{background:var(--alt);border:1px solid var(--bdr);border-radius:99px;padding:4px 9px;font-size:.74rem;display:inline-flex;align-items:center;gap:6px}
+  .song-tag{background:var(--alt);border:1px solid var(--bdr);border-radius:99px;padding:4px 9px;font-size:.73rem;display:inline-flex;align-items:center;gap:6px}
   .song-tag span{cursor:pointer;color:var(--acc);font-weight:800}
 </style>
 </head>
@@ -123,8 +127,8 @@
   <!-- PLAY -->
   <div id="tab-play">
     <div id="no-active-season" class="card hero">
-      <div class="badge b-gold" style="margin-bottom:10px;">Ready for the Workroom</div>
-      <h2 id="start-season-title" style="font-size:1.6rem;margin-bottom:6px;">Season 1</h2>
+      <div class="badge b-gold" style="margin-bottom:10px;">Two-Dice Judging System</div>
+      <h2 id="start-season-title" style="font-size:1.55rem;margin-bottom:6px;">Season 1</h2>
       <div style="max-width:300px;margin:0 auto 12px;">
         <select id="start-season-sel" onchange="selectSeason(this.value)"></select>
       </div>
@@ -132,8 +136,7 @@
         <div class="kpi"><b id="kpi-cast">0</b><span>Queens</span></div>
         <div class="kpi"><b id="kpi-bonds">0</b><span>Bonds</span></div>
         <div class="kpi"><b id="kpi-fmt">REG</b><span>Format</span></div>
-        <div class="kpi"><b id="kpi-style">TV</b><span>Style</span></div>
-        <div class="kpi"><b id="kpi-strike">3X</b><span>BTM Cap</span></div>
+        <div class="kpi"><b id="kpi-luck">DICE</b><span>Judging</span></div>
       </div>
       <div id="active-twists-preview" class="twist-strip" style="justify-content:center;margin-bottom:16px;"></div>
       <div class="row" style="justify-content:center;max-width:480px;margin:0 auto;">
@@ -145,7 +148,7 @@
 
     <div id="active-episode-card" class="card hidden">
       <div class="row" style="justify-content:space-between;align-items:center;">
-        <h2 id="ep-title" style="margin:0;">Episode 1</h2>
+        <h2 id="ep-title" style="margin:0;font-size:1.18rem;">Episode 1</h2>
         <span class="badge" style="background:var(--alt);color:var(--gold);border:1px solid var(--bdr);flex:0 0 auto;" id="ep-badge">1 / 8</span>
       </div>
       <p id="ep-sub" class="muted" style="margin:3px 0 7px;"></p>
@@ -173,7 +176,7 @@
       <div class="subtabs">
         <button class="subtab active" id="st-cast" onclick="switchSubTab('cast')">👗 Cast (<span id="tab-cast-cnt">0</span>)</button>
         <button class="subtab" id="st-rels" onclick="switchSubTab('rels')">💞 Relationships (<span id="tab-rel-cnt">0</span>)</button>
-        <button class="subtab" id="st-twists" onclick="switchSubTab('twists')">⚙️ Format & Rules</button>
+        <button class="subtab" id="st-twists" onclick="switchSubTab('twists')">⚙️ Judging & Twists</button>
         <button class="subtab" id="st-themes" onclick="switchSubTab('themes')">🎭 Themes</button>
       </div>
 
@@ -232,7 +235,7 @@
         <div id="prerel-list" style="margin-top:8px;"></div>
       </div>
 
-      <!-- FORMAT & RULES -->
+      <!-- JUDGING & TWISTS -->
       <div id="sub-twists" class="hidden">
         <div class="row">
           <div><label>Season Format</label><select id="season-format" onchange="syncSettingsFromUI()">
@@ -240,27 +243,23 @@
             <option value="allstars" id="opt-allstars">🔒 All Stars</option>
             <option value="allwinners" id="opt-allwinners">🔒 All Winners</option>
           </select></div>
-          <div><label>Episode Style</label><select id="opt-style-mode" onchange="syncSettingsFromUI()">
-            <option value="tv">✨ TV Reality (Balanced Upsets)</option>
-            <option value="talent">📈 Talent First (Skills Lead)</option>
-            <option value="wild">🎲 Wild Card (Anyone Can Win/Bomb)</option>
-          </select></div>
-          <div><label>Bottom-2 Strike Limit</label><select id="opt-strike-mode" onchange="syncSettingsFromUI()">
-            <option value="classic">📺 Classic TV (3 Strikes Max)</option>
-            <option value="strict">⚡ Strict (2 Strikes Max)</option>
-            <option value="unlimited">🔥 No Limit (Lip Sync Only)</option>
+          <div><label>Dice Judging Balance</label><select id="opt-luck-mode" onchange="syncSettingsFromUI()">
+            <option value="balanced">🎲 Balanced Luck (d10 + 0/+1/+2 edge)</option>
+            <option value="chaos">🌪 Pure Chance (flat d10 rolls)</option>
+            <option value="skill">📈 Skill Edge (d10 + 0/+1/+3 edge)</option>
           </select></div>
         </div>
+        <p class="muted" style="margin:2px 0 10px;">Each episode rolls <strong>Challenge (d10) + Runway (d10)</strong>. No strike caps, no bottom shields. <strong>Crown Rule:</strong> At least 1 solo or partnered win (WIN/WIN*) is required to win the season.</p>
         <div class="toggle-grid">
-          <label class="toggle-row"><input type="checkbox" id="opt-breather" onchange="syncSettingsFromUI()"><span><strong>No 3-in-a-Row Bottoms:</strong> Gives a breather after 2 straight BTM2s (unless she truly bombs + boots).</span></label>
-          <label class="toggle-row"><input type="checkbox" id="opt-cooldown" onchange="syncSettingsFromUI()"><span><strong>Winner Cooldown:</strong> Keeps one queen from sweeping 3+ straight wins over another SLAY.</span></label>
+          <label class="toggle-row"><input type="checkbox" id="opt-ls-cushion" onchange="syncSettingsFromUI()"><span><strong>Win Cushion in Lip Sync:</strong> +1 per extra win (max +3) so a 3-win queen usually survives, yet can still suffer a shock out (~20%).</span></label>
+          <label class="toggle-row"><input type="checkbox" id="opt-pairs" onchange="syncSettingsFromUI()"><span><strong>Pairs / Duo Challenges:</strong> 1–2 team weeks per season with shared scores & partnered wins (<code>WIN*</code>).</span></label>
           <label class="toggle-row"><input type="checkbox" id="opt-premiere-nonelim" onchange="syncSettingsFromUI()"><span><strong>Premiere Non-Elim:</strong> Ep 1 Top 2 lip-sync for the win.</span></label>
-          <label class="toggle-row"><input type="checkbox" id="opt-double-outcomes" onchange="syncSettingsFromUI()"><span><strong>Double Shantay / Sashay:</strong> Max 1 of each per season.</span></label>
+          <label class="toggle-row"><input type="checkbox" id="opt-double-outcomes" onchange="syncSettingsFromUI()"><span><strong>Rare Doubles:</strong> Double Shantay on dual SLAY / Sashay on dual FLOP.</span></label>
+          <label class="toggle-row"><input type="checkbox" id="opt-runway-weight" onchange="syncSettingsFromUI()"><span><strong>Runway 50/50:</strong> Full Runway d10 score counts equally with Challenge.</span></label>
           <label class="toggle-row"><input type="checkbox" id="opt-chocolate" onchange="syncSettingsFromUI()"><span><strong>Golden Chocolate Bar:</strong> One secret save in play.</span></label>
           <label class="toggle-row"><input type="checkbox" id="opt-return" onchange="syncSettingsFromUI()"><span><strong>Return Challenge:</strong> Mid-season re-entry battle.</span></label>
-          <label class="toggle-row"><input type="checkbox" id="opt-badsnatch" onchange="syncSettingsFromUI()"><span><strong>Bad Snatch Game:</strong> Triggers only if cast truly bombs.</span></label>
+          <label class="toggle-row"><input type="checkbox" id="opt-badsnatch" onchange="syncSettingsFromUI()"><span><strong>Bad Snatch Game:</strong> Triggers only if cast bombs rolls.</span></label>
           <label class="toggle-row"><input type="checkbox" id="opt-lipstick" onchange="syncSettingsFromUI()"><span><strong>Legacy Lipstick Cut:</strong> Top 2 pulls lipsticks to boot.</span></label>
-          <label class="toggle-row"><input type="checkbox" id="opt-runway-weight" onchange="syncSettingsFromUI()"><span><strong>Runway 50/50:</strong> SHOOT/BOOT swings placement 2 tiers.</span></label>
           <label class="toggle-row"><input type="checkbox" id="opt-lalaparuza" onchange="syncSettingsFromUI()"><span><strong>LaLaPaRuZa:</strong> Eliminated queens battle for $50K.</span></label>
         </div>
         <p id="alumni-status" class="muted" style="margin:6px 0 0;"></p>
@@ -268,7 +267,7 @@
 
       <!-- THEMES -->
       <div id="sub-themes" class="hidden">
-        <p class="muted" style="margin-top:0;">Custom categories apply to this season's shuffled queue (defaults fill any extra episodes).</p>
+        <p class="muted" style="margin-top:0;">Custom categories mix straight into this season's shuffled queue (including Ep 1).</p>
         <div class="two-col">
           <div>
             <label>Add Custom Runway</label>
@@ -321,8 +320,8 @@
         <div style="flex:0 0 auto;align-self:flex-end;"><button class="secondary small" id="btn-del-hist" style="margin-bottom:8px;" onclick="deleteArchive()">Delete</button></div>
       </div>
       <div id="hist-meta" class="muted" style="margin-bottom:8px;"></div>
-      <div style="overflow-x:auto;"><table id="hist-table"></table></div>
-      <div class="legend">PPE: WIN 5 · TOP2 4.5 · HIGH 4 · SAFE 3 · LOW 2 · BTM 1.5 · BTM2/🍫 1 · ELIM 0 (W/B = Wins / Bottoms)</div>
+      <div class="tbl-wrap"><table id="hist-table"></table></div>
+      <div class="legend">PPE: WIN/WIN* 5 · TOP2 4.5 · HIGH 4 · SAFE 3 · LOW 2 · BTM 1.5 · BTM2/🍫 1 · ELIM 0 (WIN* = Partnered Win · W/B = Wins / Bottoms)</div>
     </div>
   </div>
 
@@ -348,28 +347,8 @@ const LABELS={acting:'Acting',comedy:'Comedy',dance:'Dance',design:'Design',impr
 const ARCH={comedy:{acting:7,comedy:9,dance:5,design:4,improv:9,lipsync:6,runway:6},look:{acting:4,comedy:4,dance:6,design:10,improv:4,lipsync:6,runway:10},assassin:{acting:6,comedy:5,dance:9,design:6,improv:5,lipsync:10,runway:7},allrounder:{acting:8,comedy:8,dance:8,design:7,improv:8,lipsync:8,runway:8},wildcard:{acting:5,comedy:7,dance:7,design:6,improv:8,lipsync:7,runway:5}};
 const REL={Besties:{i:'💚',c:'rel-Besties'},Friends:{i:'💙',c:'rel-Friends'},'Drag Family':{i:'👑',c:'rel-DragFamily'},Rivals:{i:'🔥',c:'rel-Rivals'},Exes:{i:'💜',c:'rel-Exes'},Showmance:{i:'💗',c:'rel-Showmance'}};
 
-// Plain-English Card-Draw Tables (No decimal math!)
-const STYLE_META={tv:{lbl:'TV Reality',sh:'TV'},talent:{lbl:'Talent First',sh:'TALENT'},wild:{lbl:'Wild Card',sh:'WILD'}};
-const STRIKE_META={classic:{lbl:'3 Strikes',sh:'3X'},strict:{lbl:'2 Strikes',sh:'2X'},unlimited:{lbl:'No Limit',sh:'INF'}};
-const CH_TIERS=['BOMB','SHAKY','SOLID','STRONG','SLAY']; // rank 1..5
-const RW_TIERS=['BOOT','SAFE','TOOT','SHOOT']; // rank 1..4
-const CH_ODDS={
-  tv:    {HIGH:[3,7,20,34,36], MID:[10,20,30,25,15], LOW:[26,30,26,13,5]},
-  talent:{HIGH:[1,4,12,38,45], MID:[6,18,38,26,12],  LOW:[32,38,22,6,2]},
-  wild:  {HIGH:[8,16,24,26,26],MID:[16,20,22,22,20], LOW:[22,26,22,18,12]}
-};
-const RW_ODDS={
-  tv:    {HIGH:[6,16,40,38], MID:[18,36,34,12], LOW:[42,38,16,4]},
-  talent:{HIGH:[2,10,38,50], MID:[15,35,38,12], LOW:[55,33,10,2]},
-  wild:  {HIGH:[12,24,34,30],MID:[24,30,28,18], LOW:[32,32,24,12]}
-};
-const LS_ODDS={
-  tv:    {HIGH:[12,36,52], MID:[25,50,25], LOW:[54,36,10]}, // [FLOP, GOOD, SLAY]
-  talent:{HIGH:[5,30,65],  MID:[25,55,20], LOW:[65,30,5]},
-  wild:  {HIGH:[22,38,40], MID:[28,42,30], LOW:[40,38,22]}
-};
-const LS_NAMES=['FLOP','GOOD','SLAY'];
-const DEF_OPTS=()=>({breather:true,cooldown:true,premiereNonElim:true,allowDoubles:true,useChocolate:true,useReturn:false,allowBadSnatch:true,legacyLipstick:false,runwayHeavy:false,useLaLaPaRuZa:false});
+const LUCK_META={balanced:{lbl:'Balanced Luck',sh:'DICE'},chaos:{lbl:'Pure Chance',sh:'PURE'},skill:{lbl:'Skill Edge',sh:'EDGE'}};
+const DEF_OPTS=()=>({lsCushion:true,usePairs:true,premiereNonElim:true,allowDoubles:true,runwayHeavy:false,useChocolate:true,useReturn:false,allowBadSnatch:true,legacyLipstick:false,useLaLaPaRuZa:false});
 
 const SAMPLE_CAST=[
   {n:'Stiles Stilinski',p:'he/him',s:{acting:7,comedy:9,dance:5,design:4,improv:9,lipsync:6,runway:5}},
@@ -430,10 +409,11 @@ const J_BTM=[
   {j:'RM',t:q=>`"I waited for ${q.name}'s spark to arrive, and it never did."`},
   {j:'TM',t:q=>`"Step it up, ${q.name}! This stage doesn't wait."`}
 ];
-const LS1={SLAY:['Locks eyes with Ru on bar one—total command.','Hits every lyric with fierce tempo.','Commands center stage effortlessly.'],GOOD:['Steady groove and clean pacing.','Focused presence through the chorus.','Connects well with the panel.'],FLOP:['Slightly off-beat and flustered.','Looks down searching for lyrics.','Frantic energy over the verse.']};
-const LS2={SLAY:['Jaw-dropping reveal on the drop—panel erupts!','Razor-sharp split with a deadly wink.','Full theatrical goosebumps!'],GOOD:['Clean dip and strong closing pose.','Commits cleanly to the final note.','Polished finish for applause.'],FLOP:['Loses a heel and scrambles.','Reveal flops into... nothing.','Energy drops flat on the climax.']};
+const LS1={SLAY:['Locks eyes with Ru on bar one—total command.','Hits every lyric with fierce tempo.','Commands center stage effortlessly.'],GREAT:['High energy and magnetic stage presence.','Hits the beat hard and sells every lyric.'],GOOD:['Steady groove and clean pacing.','Focused presence through the chorus.'],FLOP:['Slightly off-beat and flustered.','Looks down searching for lyrics.']};
+const LS2={SLAY:['Jaw-dropping reveal on the drop—panel erupts!','Razor-sharp split with a deadly wink.','Full theatrical goosebumps!'],GREAT:['Big finish that gets loud cheers from the panel.','Clean stunt right on the final beat!'],GOOD:['Clean dip and strong closing pose.','Commits cleanly to the final note.'],FLOP:['Loses a heel and scrambles.','Reveal flops into... nothing.']};
 const MIRROR=[q=>`"Keep slaying, dolls! Love, ${q.name} 💋"`,q=>`"Don't play safe—be loud! XOXO ${q.name} ✨"`,q=>`"Watch your backs & check your hems! — ${q.name}"`];
 
+const d10=()=>Math.floor(Math.random()*10)+1;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuf=a=>[...a].sort(()=>Math.random()-.5);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -442,17 +422,27 @@ const rKey=(a,b)=>[a,b].sort().join('||');
 const uid=()=>'s_'+Date.now()+'_'+Math.floor(Math.random()*999);
 const cid=()=>Math.floor(Date.now()+Math.random()*1e5);
 const ordStr=i=>i===0?'1st':i===1?'2nd':i===2?'3rd':(i+1)+'th';
-const botStr=n=>n===0?'1st':n===1?'2nd':n===2?'3rd':(n+1)+'th';
-const bandOf=stat=>stat>=8?'HIGH':stat>=5?'MID':'LOW';
-const bandLbl=b=>b==='HIGH'?'⭐ Wheelhouse':b==='MID'?'Comfortable':'⚠ Out of Element';
-const lsBandLbl=b=>b==='HIGH'?'Assassin':b==='MID'?'Solid':'Struggler';
-function drawOdds(weights){
-  let r=Math.random()*100,sum=0;
-  for(let i=0;i<weights.length;i++){sum+=weights[i];if(r<sum)return i;}
-  return weights.length-1;
-}
+const isWin=s=>s==='WIN'||s==='PWIN';
+const countWins=q=>(q.track||[]).filter(isWin).length;
+const calcPPE=t=>{const m={WIN:5,PWIN:5,TOP2:4.5,HIGH:4,SAFE:3,LOW:2,BTM:1.5,BTM2:1,GOLD:1,ELIM:0,QUIT:0};let s=0,c=0;(t||[]).forEach(x=>{if(x&&m[x]!==undefined){s+=m[x];c++;}});return c?s/c:0;};
+const fmtCell=s=>s==='WINNER'?'👑WIN':s==='RUNNERUP'?'R/U':s==='THIRD'?'3RD':s==='PWIN'?'WIN*':s==='GOLD'?'🍫':s;
 
-let seasons=[],activeSeasonId=null,curSub='cast',editId=null,showDetails=false,showLiveRels=false;
+function skillEdge(stat,mode){
+  if(mode==='chaos')return 0;
+  if(mode==='skill')return stat>=8?3:stat>=5?1:0;
+  return stat>=8?2:stat>=5?1:0;
+}
+function chTierOf(tot){return tot>=10?'SLAY':tot>=8?'STRONG':tot>=5?'SOLID':tot>=3?'SHAKY':'BOMB';}
+function rwInfoOf(tot){
+  if(tot>=10)return{tier:'SHOOT',mod:2};
+  if(tot>=8)return{tier:'TOOT',mod:1};
+  if(tot>=4)return{tier:'SAFE',mod:0};
+  return{tier:'BOOT',mod:-1};
+}
+function lsBadgeOf(tot){return tot>=10?'SLAY':tot>=7?'GREAT':tot>=4?'GOOD':'FLOP';}
+function lsBadgeCls(b){return b==='SLAY'?'b-great':b==='GREAT'?'b-great':b==='GOOD'?'b-good':'b-bad';}
+
+let seasons=[],activeSeasonId=null,curSub='cast',editId=null,showLiveRels=false;
 let songs=JSON.parse(localStorage.getItem('dr6_songs')||'null')||[...DEF_SONGS];
 let rels={},run={active:false};
 
@@ -462,9 +452,8 @@ const curS=()=>seasons.find(s=>s.id===activeSeasonId)||seasons[0];
 const saveSeasons=()=>{localStorage.setItem('dr7_seasons',JSON.stringify(seasons));localStorage.setItem('dr7_active',activeSeasonId||'');};
 
 function migrateSeason(s){
-  const sm=STYLE_META[s.styleMode]?s.styleMode:(s.weightMode==='chaos'?'wild':s.weightMode==='skill'?'talent':'tv');
-  const stm=STRIKE_META[s.strikeMode]?s.strikeMode:(s.opts?.bottomFatigue===false?'unlimited':'classic');
-  return{...s,styleMode:sm,strikeMode:stm,opts:{...DEF_OPTS(),...s.opts}};
+  const lm=LUCK_META[s.luckMode]?s.luckMode:(s.styleMode==='wild'||s.weightMode==='chaos'?'chaos':s.styleMode==='talent'||s.weightMode==='skill'?'skill':'balanced');
+  return{...s,luckMode:lm,opts:{...DEF_OPTS(),...s.opts}};
 }
 function initWorkspaces(){
   const saved=JSON.parse(localStorage.getItem('dr7_seasons')||'null');
@@ -474,7 +463,7 @@ function initWorkspaces(){
   } else {
     const oldSet=JSON.parse(localStorage.getItem('dr6_settings')||'{}');
     seasons=[migrateSeason({
-      id:uid(),name:'Season 1',format:oldSet.format||'regular',weightMode:oldSet.weightMode||'balanced',
+      id:uid(),name:'Season 1',format:oldSet.format||'regular',luckMode:'balanced',
       opts:{...DEF_OPTS(),...oldSet},
       cast:SAMPLE_CAST.map(x=>({id:cid(),name:x.n,pronouns:x.p,photo:AVA,stats:{...x.s}})),
       preRels:JSON.parse(localStorage.getItem('dr6_prerels')||'{}'),
@@ -504,16 +493,11 @@ function inferSkills(t){
 }
 function normCh(c){return typeof c==='string'?{title:c,skills:inferSkills(c)}:{title:c.title,skills:c.skills?.length?c.skills:inferSkills(c.title)};}
 function skLbl(arr){return arr.map(k=>LABELS[k]||k).join(' & ');}
-function calcPPE(track){
-  const m={WIN:5,TOP2:4.5,HIGH:4,SAFE:3,LOW:2,BTM:1.5,BTM2:1,GOLD:1,ELIM:0,QUIT:0};
-  let t=0,c=0;(track||[]).forEach(s=>{if(s&&m[s]!==undefined){t+=m[s];c++;}});return c?t/c:0;
-}
-function countWins(q){return q.track.filter(t=>t==='WIN').length;}
 
 /* ---------- WORKSPACE UI ---------- */
 function selectSeason(id){if(!seasons.some(s=>s.id===id))return;activeSeasonId=id;editId=null;saveSeasons();renderStart();renderCastTab();}
 function createNewSeason(goCast=true){
-  const ns={id:uid(),name:`Season ${seasons.length+1}`,format:'regular',styleMode:'tv',strikeMode:'classic',opts:DEF_OPTS(),cast:[],preRels:{},customRunways:[],customChallenges:[]};
+  const ns={id:uid(),name:`Season ${seasons.length+1}`,format:'regular',luckMode:'balanced',opts:DEF_OPTS(),cast:[],preRels:{},customRunways:[],customChallenges:[]};
   seasons.push(ns);activeSeasonId=ns.id;editId=null;saveSeasons();
   if(goCast){curSub='cast';switchTab('cast');}else renderStart();
 }
@@ -550,20 +534,18 @@ function renderStart(){
   document.getElementById('kpi-cast').textContent=s.cast.length;
   document.getElementById('kpi-bonds').textContent=validPreRels(s).length;
   document.getElementById('kpi-fmt').textContent=s.format==='allstars'?'AS':s.format==='allwinners'?'AW':'REG';
-  document.getElementById('kpi-style').textContent=STYLE_META[s.styleMode]?.sh||'TV';
-  document.getElementById('kpi-strike').textContent=STRIKE_META[s.strikeMode]?.sh||'3X';
-  const o=s.opts,p=[];
-  if(o.breather)p.push('<span class="twist-pill">Breather Rule</span>');
-  if(o.cooldown)p.push('<span class="twist-pill">Win Cooldown</span>');
+  document.getElementById('kpi-luck').textContent=LUCK_META[s.luckMode]?.sh||'DICE';
+  const o=s.opts,p=['<span class="twist-pill gold">👑 Win Required</span>'];
+  if(o.lsCushion)p.push('<span class="twist-pill">Win Cushion</span>');
+  if(o.usePairs)p.push('<span class="twist-pill">🤝 Duo Weeks</span>');
   if(o.premiereNonElim)p.push('<span class="twist-pill">Top 2 Premiere</span>');
-  if(o.allowDoubles)p.push('<span class="twist-pill">Doubles (Max 1)</span>');
+  if(o.allowDoubles)p.push('<span class="twist-pill">Doubles</span>');
   if(o.useChocolate)p.push('<span class="twist-pill gold">🍫 Chocolate</span>');
+  if(o.runwayHeavy)p.push('<span class="twist-pill">⚖️ Runway 50/50</span>');
   if(o.useReturn)p.push('<span class="twist-pill">🔁 Return</span>');
   if(o.legacyLipstick)p.push('<span class="twist-pill">💄 Lipstick</span>');
-  if(o.runwayHeavy)p.push('<span class="twist-pill">⚖️ Runway 50/50</span>');
   if(o.useLaLaPaRuZa)p.push('<span class="twist-pill">🔥 LaLaPaRuZa</span>');
-  if(s.customRunways.length||s.customChallenges.length)p.push(`<span class="twist-pill gold">${s.customRunways.length+s.customChallenges.length} Custom Themes</span>`);
-  document.getElementById('active-twists-preview').innerHTML=p.join('')||'<span class="muted">Classic Rules</span>';
+  document.getElementById('active-twists-preview').innerHTML=p.join('');
 }
 function renderCastTab(){
   const s=curS();renderSeasonBar();
@@ -572,13 +554,13 @@ function renderCastTab(){
   document.getElementById('cast-header-lbl').textContent=`${s.name} Cast (${s.cast.length})`;
   document.getElementById('cast-grid').innerHTML=s.cast.length?s.cast.map((q,i)=>{
     const top2=[...KEYS].sort((a,b)=>(q.stats[b]||0)-(q.stats[a]||0)).slice(0,2).map(k=>`<span class="stat-pill">${LABELS[k]}</span>`).join('');
-    return `<div class="queen-card ${editId===q.id?'editing':''}"><img src="${q.photo||AVA}" class="avatar"><b>${esc(q.name)}</b><div class="muted" style="font-size:.71rem;margin-bottom:4px;">${q.pronouns}</div>${top2}${q.growthNote?`<div><span class="badge b-twist">${esc(q.growthNote)}</span></div>`:''}<div class="row" style="gap:5px;margin-top:6px;"><button class="secondary small" onclick="editQ(${q.id})">Edit</button><button class="secondary small" onclick="delQ(${i})">Del</button></div></div>`;
+    return `<div class="queen-card ${editId===q.id?'editing':''}"><img src="${q.photo||AVA}" class="avatar"><b>${esc(q.name)}</b><div class="muted" style="font-size:.7rem;margin-bottom:4px;">${q.pronouns}</div>${top2}${q.growthNote?`<div><span class="badge b-twist">${esc(q.growthNote)}</span></div>`:''}<div class="row" style="gap:5px;margin-top:6px;"><button class="secondary small" onclick="editQ(${q.id})">Edit</button><button class="secondary small" onclick="delQ(${i})">Del</button></div></div>`;
   }).join(''):'<p class="muted" style="grid-column:1/-1;text-align:center;padding:18px 0;">Empty cast! Add contestants above or tap <strong>Load Sample Cast</strong> / <strong>Import Alumni</strong>.</p>';
   switchSubTab(curSub);
 }
 
 /* ---------- CAST CRUD ---------- */
-function buildSliders(){document.getElementById('sliders-box').innerHTML=KEYS.map(k=>`<div class="slider-row"><span class="muted" style="font-weight:700;text-transform:uppercase;font-size:.7rem;">${LABELS[k]}</span><input type="range" min="1" max="10" value="7" id="st-${k}" oninput="document.getElementById('v-${k}').textContent=this.value"><div class="stat-val" id="v-${k}">7</div></div>`).join('');}
+function buildSliders(){document.getElementById('sliders-box').innerHTML=KEYS.map(k=>`<div class="slider-row"><span class="muted" style="font-weight:700;text-transform:uppercase;font-size:.69rem;">${LABELS[k]}</span><input type="range" min="1" max="10" value="7" id="st-${k}" oninput="document.getElementById('v-${k}').textContent=this.value"><div class="stat-val" id="v-${k}">7</div></div>`).join('');}
 function applyArchetype(){const a=ARCH[document.getElementById('q-archetype').value];if(!a)return;KEYS.forEach(k=>{document.getElementById('st-'+k).value=a[k];document.getElementById('v-'+k).textContent=a[k];});}
 function randomizeSliders(){document.getElementById('q-archetype').value='custom';KEYS.forEach(k=>{const v=Math.floor(Math.random()*7)+4;document.getElementById('st-'+k).value=v;document.getElementById('v-'+k).textContent=v;});}
 function editQ(id){
@@ -650,36 +632,34 @@ function renderSettingsUI(){
   document.getElementById('opt-allwinners').disabled=wins<4;
   document.getElementById('opt-allwinners').textContent=wins>=4?`All Winners (${wins} Winners)`:`🔒 All Winners (${wins}/4 Winners)`;
   document.getElementById('season-format').value=s.format;
-  document.getElementById('opt-style-mode').value=s.styleMode;
-  document.getElementById('opt-strike-mode').value=s.strikeMode;
+  document.getElementById('opt-luck-mode').value=s.luckMode;
   const o=s.opts;
-  document.getElementById('opt-breather').checked=o.breather!==false;
-  document.getElementById('opt-cooldown').checked=o.cooldown!==false;
+  document.getElementById('opt-ls-cushion').checked=o.lsCushion!==false;
+  document.getElementById('opt-pairs').checked=o.usePairs!==false;
   document.getElementById('opt-premiere-nonelim').checked=!!o.premiereNonElim;
   document.getElementById('opt-double-outcomes').checked=!!o.allowDoubles;
+  document.getElementById('opt-runway-weight').checked=!!o.runwayHeavy;
   document.getElementById('opt-chocolate').checked=!!o.useChocolate;
   document.getElementById('opt-return').checked=!!o.useReturn;
   document.getElementById('opt-badsnatch').checked=!!o.allowBadSnatch;
   document.getElementById('opt-lipstick').checked=!!o.legacyLipstick;
-  document.getElementById('opt-runway-weight').checked=!!o.runwayHeavy;
   document.getElementById('opt-lalaparuza').checked=!!o.useLaLaPaRuZa;
   document.getElementById('alumni-status').textContent=alu.length?`Alumni Hall: ${alu.length} competitors (${wins} winner(s)) ready for All Stars growth.`:'Complete 1 season to unlock All Stars & cross-season stat growth.';
 }
 function syncSettingsFromUI(){
   const s=curS();
   s.format=document.getElementById('season-format').value;
-  s.styleMode=document.getElementById('opt-style-mode').value;
-  s.strikeMode=document.getElementById('opt-strike-mode').value;
+  s.luckMode=document.getElementById('opt-luck-mode').value;
   s.opts={
-    breather:document.getElementById('opt-breather').checked,
-    cooldown:document.getElementById('opt-cooldown').checked,
+    lsCushion:document.getElementById('opt-ls-cushion').checked,
+    usePairs:document.getElementById('opt-pairs').checked,
     premiereNonElim:document.getElementById('opt-premiere-nonelim').checked,
     allowDoubles:document.getElementById('opt-double-outcomes').checked,
+    runwayHeavy:document.getElementById('opt-runway-weight').checked,
     useChocolate:document.getElementById('opt-chocolate').checked,
     useReturn:document.getElementById('opt-return').checked,
     allowBadSnatch:document.getElementById('opt-badsnatch').checked,
     legacyLipstick:document.getElementById('opt-lipstick').checked,
-    runwayHeavy:document.getElementById('opt-runway-weight').checked,
     useLaLaPaRuZa:document.getElementById('opt-lalaparuza').checked
   };
   saveSeasons();renderStart();
@@ -687,7 +667,7 @@ function syncSettingsFromUI(){
 function renderThemesUI(){
   const s=curS();
   document.getElementById('rw-tags').innerHTML=s.customRunways.length?s.customRunways.map((r,i)=>`<div class="song-tag">${esc(r)}<span onclick="curS().customRunways.splice(${i},1);saveSeasons();renderThemesUI();">×</span></div>`).join(''):'<span class="muted">Classic runways.</span>';
-  document.getElementById('ch-tags').innerHTML=s.customChallenges.length?s.customChallenges.map((c,i)=>{const o=normCh(c);return `<div class="song-tag">${esc(o.title)} <em style="color:var(--mut);font-size:.65rem;">(${skLbl(o.skills)})</em><span onclick="curS().customChallenges.splice(${i},1);saveSeasons();renderThemesUI();">×</span></div>`;}).join(''):'<span class="muted">Classic challenges.</span>';
+  document.getElementById('ch-tags').innerHTML=s.customChallenges.length?s.customChallenges.map((c,i)=>{const o=normCh(c);return `<div class="song-tag">${esc(o.title)} <em style="color:var(--mut);font-size:.64rem;">(${skLbl(o.skills)})</em><span onclick="curS().customChallenges.splice(${i},1);saveSeasons();renderThemesUI();">×</span></div>`;}).join(''):'<span class="muted">Classic challenges.</span>';
 }
 function addRunway(){const inp=document.getElementById('rw-inp');if(!inp.value.trim())return;curS().customRunways.push(inp.value.trim());inp.value='';saveSeasons();renderThemesUI();}
 function addChallenge(){const inp=document.getElementById('ch-inp'),t=inp.value.trim();if(!t)return;const sel=document.getElementById('ch-skill').value;curS().customChallenges.push({title:t,skills:sel==='auto'?inferSkills(t):sel.split(',')});inp.value='';saveSeasons();renderThemesUI();}
@@ -698,233 +678,252 @@ function renderSongs(){document.getElementById('song-tags').innerHTML=songs.map(
 function addSong(){const i=document.getElementById('song-inp');if(!i.value.trim())return;songs.unshift(i.value.trim());localStorage.setItem('dr6_songs',JSON.stringify(songs));i.value='';renderSongs();}
 function resetSongs(){songs=[...DEF_SONGS];localStorage.setItem('dr6_songs',JSON.stringify(songs));renderSongs();}
 
-/* ---------- TIER-BASED SHOWRUNNER ENGINE ---------- */
+/* ---------- TWO-DICE JUDGING ENGINE ---------- */
 function startSeason(){
   const src=curS();
   if(src.cast.length<4){alert('Add at least 4 contestants to this season first!');curSub='cast';switchTab('cast');return;}
   if(src.format==='allstars'&&getAlu().length<4)return alert('Finish 1 season to unlock All Stars!');
   if(src.format==='allwinners'&&getAlu().filter(a=>a.won).length<4)return alert('Crown 4 winners first!');
 
-  const roster=src.cast.map(q=>({...q,stats:{...q.stats},track:[],btms:0,btmStreak:0,winStreak:0,lsWins:0}));
+  const roster=src.cast.map(q=>({...q,stats:{...q.stats},track:[],btms:0,lsWins:0}));
   rels={};validPreRels(src).forEach(([k,v])=>rels[k]=v);
-  showLiveRels=false;showDetails=false;
+  showLiveRels=false;
 
   const customCh=shuf(src.customChallenges).map(c=>{const o=normCh(c);return{title:o.title,skills:o.skills,isSnatch:/snatch/i.test(o.title),rumail:`Producer's twist: ${o.title}. Bring the nerve!`};});
   run={
-    active:true,srcId:src.id,name:src.name,format:src.format,styleMode:src.styleMode,strikeMode:src.strikeMode,
+    active:true,srcId:src.id,name:src.name,format:src.format,luckMode:src.luckMode,
     opts:{...DEF_OPTS(),...src.opts},roster,elim:[],
-    goldId:src.opts.useChocolate?pick(roster).id:null,goldUsed:false,retDone:false,dblStayUsed:false,dblOutUsed:false,
-    chQ:[DEF_CH[0],...customCh,...shuf(DEF_CH.slice(1))],rwQ:[...shuf(src.customRunways),...shuf(DEF_CH.map(c=>c.runway))],
+    goldId:src.opts.useChocolate?pick(roster).id:null,goldUsed:false,retDone:false,
+    dblStayUsed:false,dblOutUsed:false,pairsCount:0,
+    chQ:shuf([...customCh,...DEF_CH]),rwQ:[...shuf(src.customRunways),...shuf(DEF_CH.map(c=>c.runway))],
     playlist:shuf(songs),ep:1,step:0,eps:[],askedVotes:0,lastOut:null,lastMsg:null,returned:null,lalaW:null
   };
   genEp(1);switchTab('play');renderStep();
 }
 const getActive=()=>run.roster.filter(q=>!run.elim.includes(q.id));
 
-// Pure, deterministic Verdict Matrix (respects Producer's Pick override too!)
-function resolveVerdict(ep){
+function getLsBreakdown(ep){
   const ls=ep.lsPerfs;
-  if(ep.twBase==='QUIT')return{tw:'QUIT',lsW:null,elim:[ep.quitQ],why:`${ep.quitQ.name} chose to leave the competition.`,upset:''};
-  if(ep.isPremTop2)return{tw:null,lsW:ls[0].q,elim:[],why:`${ls[0].q.name} won the premiere lip sync (${ls[0].badge} vs ${ls[1].badge}).`,upset:''};
+  if(ls.length!==2||ep.isPremTop2||ep.isLegacy||ep.isBadSnatch||!run.opts.lsCushion)
+    return ls.map(p=>({...p,cushion:0,finalScore:p.lsRaw,wins:countWins(p.q)}));
+  const w0=countWins(ls[0].q),w1=countWins(ls[1].q);
+  const c0=w0>w1?Math.min(3,w0-w1):0;
+  const c1=w1>w0?Math.min(3,w1-w0):0;
+  return[
+    {...ls[0],cushion:c0,finalScore:ls[0].lsRaw+c0,wins:w0},
+    {...ls[1],cushion:c1,finalScore:ls[1].lsRaw+c1,wins:w1}
+  ];
+}
 
-  // Manual Producer Override (Step 6)
-  if(ep.override==='dbl_stay'&&ls.length===2)return{tw:'DBL_STAY',lsW:ls[0].q,elim:[],why:'Producer override: Shantay, you BOTH stay!',upset:'🎬 Producer Save!'};
+function resolveVerdict(ep){
+  const bd=getLsBreakdown(ep);
+  if(ep.twBase==='QUIT')return{tw:'QUIT',lsW:null,elim:[ep.quitQ],why:`${ep.quitQ.name} chose to leave the competition.`,upset:''};
+
+  if(ep.isPremTop2){
+    const s=[...bd].sort((a,b)=>b.lsRaw-a.lsRaw||b.tie-a.tie);
+    return{tw:null,lsW:s[0].q,elim:[],why:`${s[0].q.name} won the premiere lip sync (${s[0].lsRaw} vs ${s[1].lsRaw}).`,upset:''};
+  }
+
+  // Producer's Pick Override
+  if(ep.override==='dbl_stay'&&bd.length===2)
+    return{tw:'DBL_STAY',lsW:bd[0].q,elim:[],why:'Producer override: Shantay, you BOTH stay!',upset:'🎬 Producer Save!'};
   if(ep.override&&ep.override.startsWith('save_')){
     const sid=Number(ep.override.slice(5));
-    const winP=ls.find(p=>p.q.id===sid)||ls[0];
-    const loseP=ls.find(p=>p.q.id!==winP.q.id)||ls[ls.length-1];
-    return{tw:null,lsW:winP.q,elim:ep.isBadSnatch?[ls[ls.length-1].q]:[loseP.q],why:`Producer override: kept ${winP.q.name} (${winP.badge}) over ${loseP.q.name} (${loseP.badge}).`,upset:''};
+    const winP=bd.find(p=>p.q.id===sid)||bd[0];
+    const loseP=bd.find(p=>p.q.id!==winP.q.id)||bd[bd.length-1];
+    return{tw:null,lsW:winP.q,elim:ep.isBadSnatch?[bd[bd.length-1].q]:[loseP.q],why:`Producer override: kept ${winP.q.name} (${winP.finalScore}) over ${loseP.q.name} (${loseP.finalScore}).`,upset:''};
   }
 
   if(ep.isLegacy){
-    const w=ls[0].q;
+    const s=[...bd].sort((a,b)=>b.lsRaw-a.lsRaw||b.tie-a.tie);
+    const w=s[0].q;
     const ranked=ep.btm2.map(b=>{
       const r=getRel(w.name,b.name);
-      const strikeW=run.strikeMode==='unlimited'?0:b.btms;
       const base=(r==='Rivals'||r==='Exes')?3:(['Besties','Drag Family','Showmance'].includes(r)?-3:0);
-      return{b,r,d:base+strikeW+ep.tieRoll*0.5};
+      return{b,r,d:base+b.btms+Math.random()*1.5};
     }).sort((a,b)=>b.d-a.d);
     const cut=ranked[0].b;
     const legNote=(ranked[0].r==='Rivals'||ranked[0].r==='Exes')?`Cold-blooded! ${w.name} pulls ${cut.name}'s lipstick (${ranked[0].r}).`:'';
     if(run.opts.useChocolate&&!run.goldUsed&&cut.id===run.goldId)
       return{tw:'GOLD',goldQ:cut,lsW:w,elim:[],legNote,why:`${cut.name} was picked by ${w.name}, but unwrapped the Golden Chocolate Bar!`,upset:''};
-    return{tw:null,lsW:w,elim:[cut],legNote,why:`${w.name} won the Legacy lip sync (${ls[0].badge}) and chose ${cut.name}'s lipstick.`,upset:''};
+    return{tw:null,lsW:w,elim:[cut],legNote,why:`${w.name} won the Legacy lip sync (${s[0].lsRaw} vs ${s[1].lsRaw}) and pulled ${cut.name}'s lipstick.`,upset:''};
   }
 
   if(ep.isBadSnatch){
-    const out=ls[ls.length-1].q;
-    return{tw:null,lsW:ls[0].q,elim:[out],why:`Weakest Snatch Game + lip-sync combo sends ${out.name} home.`,upset:''};
+    const byLs=[...bd].sort((a,b)=>b.lsRaw-a.lsRaw||b.tie-a.tie);
+    const outRank=[...bd].sort((a,b)=>(a.lsRaw+a.chBonusRank)-(b.lsRaw+b.chBonusRank)||a.tie-b.tie);
+    return{tw:null,lsW:byLs[0].q,elim:[outRank[0].q],why:`Weakest Snatch Game + lip-sync score (${outRank[0].lsRaw}) sent ${outRank[0].q.name} home.`,upset:''};
   }
 
-  if(run.format==='allwinners')return{tw:null,lsW:ls[0].q,elim:[],why:`Non-elimination format: ${ls[0].q.name} wins the lip sync!`,upset:''};
-
-  // Hard-capped Double Shantay / Double Sashay (max 1 of each per season!)
-  const a=ls[0],b=ls[1];
-  if(run.opts.allowDoubles&&ls.length===2){
-    const canDblStay=!run.dblStayUsed&&a.badge==='SLAY'&&b.badge==='SLAY'&&(run.strikeMode==='unlimited'||(a.q.btms<3&&b.q.btms<3));
-    const canDblOut=!run.dblOutUsed&&a.badge==='FLOP'&&b.badge==='FLOP'&&ep.active.length>4;
-    if(canDblStay&&ep.dblRoll<.45)return{tw:'DBL_STAY',lsW:a.q,elim:[],why:'Both queens SLAYED—Ru refused to send either home! (Season Double Shantay used.)',upset:''};
-    if(canDblOut&&ep.dblRoll<.35)return{tw:'DBL_OUT',lsW:null,elim:[a.q,b.q],why:'Both queens FLOPPED—neither showed enough fight to stay. (Season Double Sashay used.)',upset:''};
+  if(run.format==='allwinners'){
+    const s=[...bd].sort((a,b)=>b.lsRaw-a.lsRaw||b.tie-a.tie);
+    return{tw:null,lsW:s[0].q,elim:[],why:`Non-elimination format: ${s[0].q.name} wins the lip sync (${s[0].lsRaw} vs ${s[1].lsRaw})!`,upset:''};
   }
 
-  // Strike-Limit Verdict Matrix
-  let winner=a.q,loser=b.q,why='';
-  const wA=countWins(a.q),wB=countWins(b.q),btA=a.q.btms,btB=b.q.btms;
-  const sm=run.strikeMode;
+  const a=bd[0],b=bd[1];
+  // Rare earned Double Shantay / Double Sashay
+  if(run.opts.allowDoubles&&bd.length===2){
+    if(!run.dblStayUsed&&a.lsRaw>=10&&b.lsRaw>=10&&ep.dblRoll<.30)
+      return{tw:'DBL_STAY',lsW:a.q,elim:[],why:`Both rolled SLAY (${a.lsRaw} vs ${b.lsRaw})—Ru couldn't send either home!`,upset:''};
+    if(!run.dblOutUsed&&a.lsRaw<=3&&b.lsRaw<=3&&ep.active.length>4&&ep.dblRoll<.25)
+      return{tw:'DBL_OUT',lsW:null,elim:[a.q,b.q],why:`Both rolled FLOP (${a.lsRaw} vs ${b.lsRaw})—neither brought enough fire.`,upset:''};
+  }
 
-  if(sm==='unlimited'){
-    if(a.lsRank>b.lsRank){winner=a.q;loser=b.q;why=`${a.q.name} (${a.badge}) out-performed ${b.q.name} (${b.badge}).`;}
-    else{winner=ep.tieRoll<.5?a.q:b.q;loser=winner.id===a.q.id?b.q:a.q;why=`Tied lip sync (${a.badge} vs ${b.badge})—judges narrowly chose ${winner.name}.`;}
+  let winner=a,loser=b,why='';
+  if(a.finalScore>b.finalScore){
+    winner=a;loser=b;
+    const cNote=a.cushion?` (incl. +${a.cushion} win cushion)`:'';
+    why=`${a.q.name} edged out ${b.q.name}: ${a.finalScore}${cNote} vs ${b.finalScore}.`;
+  } else if(b.finalScore>a.finalScore){
+    winner=b;loser=a;
+    const cNote=b.cushion?` (incl. +${b.cushion} win cushion)`:'';
+    why=`${b.q.name} edged out ${a.q.name}: ${b.finalScore}${cNote} vs ${a.finalScore}.`;
   } else {
-    const hardWall=(sm==='strict'?2:3);
-    // Hard 4th-bottom wall (Classic) / 3rd-bottom wall (Strict): 0 wins = ALWAYS out vs fresher opponent!
-    if(btA>=hardWall&&btB<hardWall){
-      const miracle=(wA>=1&&a.badge==='SLAY'&&b.badge==='FLOP');
-      if(miracle){winner=a.q;loser=b.q;why=`Miracle save! ${a.q.name} (${wA}W) SLAYED vs ${b.q.name}'s FLOP to survive ${botStr(btA)} bottom.`;}
-      else{winner=b.q;loser=a.q;why=`${hardWall}-strike limit: ${a.q.name} hit ${botStr(btA)} bottom${wA===0?' with 0 wins':''}—judges kept ${b.q.name} (${botStr(btB)} bottom${wB?`, ${wB}W`:''}).`;}
-    } else if(btB>=hardWall&&btA<hardWall){
-      winner=a.q;loser=b.q;why=`${hardWall}-strike limit: ${b.q.name} hit ${botStr(btB)} bottom—judges kept ${a.q.name} (${botStr(btA)} bottom${wA?`, ${wA}W`:''}).`;
-    } else if((sm==='classic'&&btA>=2&&btB===0)||(sm==='strict'&&btA>=1&&btB===0)){
-      // Uphill climb: MUST strictly out-tier fresh opponent! Any tie goes to fresher queen.
-      if(a.lsRank>b.lsRank){winner=a.q;loser=b.q;why=`${a.q.name} clearly won the song (${a.badge} vs ${b.badge}) to survive ${botStr(btA)} bottom!`;}
-      else{winner=b.q;loser=a.q;why=`Deadlock (${a.badge} vs ${b.badge})—judges protected ${b.q.name} (${botStr(btB)} bottom) over ${a.q.name} (${botStr(btA)} bottom).`;}
-    } else if(a.lsRank>b.lsRank){
-      winner=a.q;loser=b.q;why=`${a.q.name} clearly won the lip sync (${a.badge} vs ${b.badge}).`;
-    } else {
-      // Equal tier tiebreak: Fewer bottoms -> More wins -> Better PPE -> Coin flip
-      if(btA!==btB){winner=btA<btB?a.q:b.q;why=`Tie (${a.badge} vs ${b.badge})—judges kept ${winner.name} with fewer bottoms (${botStr(Math.min(btA,btB))} vs ${botStr(Math.max(btA,btB))}).`;}
-      else if(wA!==wB){winner=wA>wB?a.q:b.q;why=`Tie (${a.badge} vs ${b.badge})—track record broke it for ${winner.name} (${Math.max(wA,wB)}W vs ${Math.min(wA,wB)}W).`;}
-      else{const pA=calcPPE(a.q.track),pB=calcPPE(b.q.track);if(Math.abs(pA-pB)>=.4){winner=pA>pB?a.q:b.q;why=`Tie (${a.badge} vs ${b.badge})—higher season average (${Math.max(pA,pB).toFixed(2)} PPE) saved ${winner.name}.`;}else{winner=ep.tieRoll<.5?a.q:b.q;why=`Deadlock (${a.badge} vs ${b.badge})—coin-flip stage call went to ${winner.name}!`;}}
-      loser=winner.id===a.q.id?b.q:a.q;
-    }
+    // Pure tiebreaker: song roll -> fewer bottoms -> coin flip
+    if(a.lsRaw!==b.lsRaw){winner=a.lsRaw>b.lsRaw?a:b;why=`Tie at ${a.finalScore}—stronger raw song roll (${Math.max(a.lsRaw,b.lsRaw)} vs ${Math.min(a.lsRaw,b.lsRaw)}) saved ${winner.q.name}!`;}
+    else if(a.q.btms!==b.q.btms){winner=a.q.btms<b.q.btms?a:b;why=`Deadlock at ${a.finalScore}—fewer bottoms kept ${winner.q.name}!`;}
+    else{winner=ep.tieRoll<.5?a:b;why=`Total deadlock (${a.finalScore} vs ${b.finalScore})—coin-flip stage call saved ${winner.q.name}!`;}
+    loser=winner.q.id===a.q.id?b:a;
   }
 
-  if(run.opts.useChocolate&&!run.goldUsed&&loser.id===run.goldId)
-    return{tw:'GOLD',goldQ:loser,lsW:winner,elim:[],why:`${loser.name} lost the lip sync, but unwrapped the Golden Chocolate Bar!`,upset:''};
+  if(run.opts.useChocolate&&!run.goldUsed&&loser.q.id===run.goldId)
+    return{tw:'GOLD',goldQ:loser.q,lsW:winner.q,elim:[],why:`${loser.q.name} lost (${loser.finalScore} vs ${winner.finalScore}), but unwrapped the Golden Chocolate Bar!`,upset:''};
 
-  const outWins=countWins(loser);
   let upset='';
-  if(outWins>=2&&winner.btms>=1)upset=`🔥 SHOCK UPSET! After surviving ${winner.btms} bottom(s), ${winner.name} sends frontrunner ${loser.name} (${outWins} wins) home!`;
-  else if(winner.btms>=2)upset=`🔥 LIP SYNC ASSASSIN! ${winner.name} wins ${botStr(winner.btms)} bottom lip sync against ${loser.name}!`;
-  return{tw:null,lsW:winner,elim:[loser],why,upset};
+  if(loser.wins>=2)upset=`😱 SHOCK ELIMINATION! ${winner.q.name} (${winner.wins}W) just knocked out ${loser.wins}-win frontrunner ${loser.q.name}!`;
+  else if(winner.q.btms>=2)upset=`🔥 ASSASSIN MOMENT! ${winner.q.name} survives ${ordStr(winner.q.btms)} bottom lip sync!`;
+  return{tw:null,lsW:winner.q,elim:[loser.q],why,upset};
 }
 
 function genEp(epNum){
-  const active=getActive(),o=run.opts,sm=run.styleMode;
+  const active=getActive(),o=run.opts,lm=run.luckMode;
 
   if(o.useReturn&&!run.retDone&&run.elim.length>=3&&active.length>=3&&active.length<=Math.ceil(run.roster.length/2)){
     const el=run.elim.map(id=>run.roster.find(q=>q.id===id)).filter(Boolean);
-    const sc=el.map(q=>({q,ls:drawOdds(LS_ODDS[sm][bandOf(q.stats.lipsync)]),rw:drawOdds(RW_ODDS[sm][bandOf(q.stats.runway)]),t:Math.random()})).sort((a,b)=>(b.ls+b.rw)-(a.ls+a.rw)||b.t-a.t);
+    const sc=el.map(q=>({q,tot:d10()+skillEdge(q.stats.lipsync||5,lm)+d10()+skillEdge(q.stats.runway||5,lm),t:Math.random()})).sort((a,b)=>b.tot-a.tot||b.t-a.t);
     run.eps[epNum-1]={epNum,type:'RETURN',active,el,fins:sc.slice(0,Math.min(2,sc.length)).map(x=>x.q),ret:sc[0].q,song:run.playlist[(epNum-1)%run.playlist.length],revealed:false,committed:false};return;
   }
   const prev=epNum>1?run.eps[epNum-2]:null;
   if(active.length<=3&&o.useLaLaPaRuZa&&run.elim.length>=4&&(!prev||prev.type!=='LALA')){
     const el=shuf(run.elim.map(id=>run.roster.find(q=>q.id===id)).filter(Boolean)).slice(0,6);
-    const tk=shuf(songs),sim=(a,b,tr)=>{const ra=drawOdds(LS_ODDS[sm][bandOf(a.stats.lipsync)]),rb=drawOdds(LS_ODDS[sm][bandOf(b.stats.lipsync)]);return{a,b,tr,w:ra>rb?a:(rb>ra?b:(Math.random()<.5?a:b))};};
+    const tk=shuf(songs),sim=(a,b,tr)=>{const ra=d10()+skillEdge(a.stats.lipsync||5,lm),rb=d10()+skillEdge(b.stats.lipsync||5,lm);return{a,b,tr,ra,rb,w:ra>rb?a:(rb>ra?b:(Math.random()<.5?a:b))};};
     const r1=[];for(let i=0;i<el.length-1;i+=2)r1.push(sim(el[i],el[i+1],tk[i%tk.length]));
     const w1=r1.map(m=>m.w);if(el.length%2===1)w1.push(el[el.length-1]);
-    const fm=w1.length>=2?sim(w1[0],w1[w1.length-1],tk[tk.length-1]):{a:w1[0],b:w1[0],tr:tk[0],w:w1[0]};
+    const fm=w1.length>=2?sim(w1[0],w1[w1.length-1],tk[tk.length-1]):{a:w1[0],b:w1[0],tr:tk[0],ra:0,rb:0,w:w1[0]};
     run.eps[epNum-1]={epNum,type:'LALA',el,r1,fm,champ:fm.w,revealed:false,committed:false};return;
   }
   if(active.length<=3){
     const song=run.playlist[(epNum-1)%run.playlist.length];
-    // Ticket-Lottery Finale: Earned + Real Surprise Potential!
     const bd=active.map(q=>{
-      const wins=countWins(q),lsIdx=drawOdds(LS_ODDS[sm][bandOf(q.stats.lipsync)]);
-      const tickets=1+Math.min(4,wins)+(q.btms===0?1:0)+(lsIdx===2?1:0);
-      return{q,wins,ppe:calcPPE(q.track),lsIdx,lsBadge:LS_NAMES[lsIdx],tickets};
+      const wins=countWins(q),lsDie=d10(),lsBonus=skillEdge(q.stats.lipsync||5,lm),lsRaw=lsDie+lsBonus;
+      const tickets=wins>=1?(1+wins+(lsRaw>=9?1:0)):0;
+      return{q,wins,ppe:calcPPE(q.track),lsDie,lsBonus,lsRaw,lsBadge:lsBadgeOf(lsRaw),eligible:wins>=1,tickets};
     });
-    const pickTicket=pool=>{let tot=pool.reduce((s,x)=>s+x.tickets,0),r=Math.random()*tot;for(const x of pool){r-=x.tickets;if(r<=0)return x;}return pool[pool.length-1];};
-    let rem=[...bd],t1=pickTicket(rem);rem=rem.filter(x=>x!==t1);
-    let t2=rem.length?pickTicket(rem):null;rem=rem.filter(x=>x!==t2);
-    const third=rem[0]?.q||null;
-    const top2=t2?[t1.q,t2.q]:[t1.q];
+    const elig=bd.filter(x=>x.eligible);
+    const noWin=bd.filter(x=>!x.eligible).sort((a,b)=>b.ppe-a.ppe);
+    const pickT=pool=>{let tot=pool.reduce((s,x)=>s+x.tickets,0),r=Math.random()*tot;for(const x of pool){r-=x.tickets;if(r<=0)return x;}return pool[pool.length-1];};
 
-    let winner=t1.q,ru=t2?.q||t1.q,finWhy='';
-    if(t2){
-      const f1=t1,f2=t2;
-      const dom1=f1.wins>=3&&f1.q.btms===0&&f2.wins===0&&f2.q.btms>=2;
-      const dom2=f2.wins>=3&&f2.q.btms===0&&f1.wins===0&&f1.q.btms>=2;
-      if(dom1&&!(f2.lsIdx===2&&f1.lsIdx===0)){winner=f1.q;ru=f2.q;finWhy=`Dominant track record (${f1.wins}W, 0 BTM) held up on finale night.`;}
-      else if(dom2&&!(f1.lsIdx===2&&f2.lsIdx===0)){winner=f2.q;ru=f1.q;finWhy=`Dominant track record (${f2.wins}W, 0 BTM) held up on finale night.`;}
-      else if(f1.lsIdx>f2.lsIdx){winner=f1.q;ru=f2.q;finWhy=`${f1.q.name} won the final lip sync (${f1.lsBadge} vs ${f2.lsBadge})!`;}
-      else if(f2.lsIdx>f1.lsIdx){winner=f2.q;ru=f1.q;finWhy=`${f2.q.name} stole the crown in the final lip sync (${f2.lsBadge} vs ${f1.lsBadge})!`;}
-      else if(f1.wins!==f2.wins){winner=f1.wins>f2.wins?f1.q:f2.q;ru=winner.id===f1.q.id?f2.q:f1.q;finWhy=`Tied lip sync (${f1.lsBadge} vs ${f2.lsBadge})—most wins crowned ${winner.name}!`;}
-      else if(f1.q.btms!==f2.q.btms){winner=f1.q.btms<f2.q.btms?f1.q:f2.q;ru=winner.id===f1.q.id?f2.q:f1.q;finWhy=`Tied lip sync & wins—fewer bottoms crowned ${winner.name}!`;}
-      else{winner=Math.random()<.5?f1.q:f2.q;ru=winner.id===f1.q.id?f2.q:f1.q;finWhy=`Deadlock finale (${f1.lsBadge} vs ${f2.lsBadge})—narrow crowning vote for ${winner.name}!`;}
+    let f1,f2,thirdObj=null,winner,ru,finWhy='';
+    if(elig.length>=2){
+      let rem=[...elig];
+      f1=pickT(rem);rem=rem.filter(x=>x!==f1);
+      f2=pickT(rem);rem=rem.filter(x=>x!==f2);
+      thirdObj=noWin[0]||rem[0]||null;
+      const c1=o.lsCushion&&f1.wins>f2.wins?Math.min(2,f1.wins-f2.wins):0;
+      const c2=o.lsCushion&&f2.wins>f1.wins?Math.min(2,f2.wins-f1.wins):0;
+      const s1=f1.lsRaw+c1,s2=f2.lsRaw+c2;
+      if(s1>s2){winner=f1.q;ru=f2.q;finWhy=`${f1.q.name} won the final lip sync (${s1}${c1?` incl. +${c1}`:''} vs ${s2}${c2?` incl. +${c2}`:''})!`;}
+      else if(s2>s1){winner=f2.q;ru=f1.q;finWhy=`${f2.q.name} stole the crown in the final lip sync (${s2}${c2?` incl. +${c2}`:''} vs ${s1}${c1?` incl. +${c1}`:''})!`;}
+      else if(f1.wins!==f2.wins){winner=f1.wins>f2.wins?f1.q:f2.q;ru=winner.id===f1.q.id?f2.q:f1.q;finWhy=`Tied finale (${s1} vs ${s2})—most wins crowned ${winner.name}!`;}
+      else{winner=Math.random()<.5?f1.q:f2.q;ru=winner.id===f1.q.id?f2.q:f1.q;finWhy=`Deadlock finale (${s1} vs ${s2})—narrow crowning call for ${winner.name}!`;}
+    } else if(elig.length===1){
+      f1=elig[0];f2=noWin[0]||null;thirdObj=noWin[1]||null;
+      winner=f1.q;ru=f2?.q||f1.q;
+      finWhy=`Crown Rule: A solo or partnered win is required to wear the crown—${f1.q.name} (${f1.wins}W) is the sole winner eligible!`;
+    } else {
+      // Ultra-rare: all winners eliminated before finale! Winner of final lip sync takes her first win + crown.
+      const sr=[...bd].sort((a,b)=>b.ppe-a.ppe);
+      f1=sr[0];f2=sr[1]||null;thirdObj=sr[2]||null;
+      if(f2){
+        winner=f1.lsRaw>=f2.lsRaw?f1.q:f2.q;ru=winner.id===f1.q.id?f2.q:f1.q;
+        finWhy=`Wild season! Zero finalists held a prior win—${winner.name} wins the final lip sync (${Math.max(f1.lsRaw,f2.lsRaw)} vs ${Math.min(f1.lsRaw,f2.lsRaw)}) for her first victory & the crown!`;
+      } else {winner=f1.q;ru=f1.q;finWhy=`${winner.name} claims the crown!`;}
     }
+    const top2=f2?[f1.q,f2.q]:[f1.q];
     const el=run.elim.map(id=>run.roster.find(q=>q.id===id)).filter(Boolean);
-    run.eps[epNum-1]={epNum,type:'FINALE',song,bd,top2,third,winner,ru,finWhy,missC:el.length?pick(el):(third||ru),revealDone:false,committed:false};return;
+    run.eps[epNum-1]={epNum,type:'FINALE',song,bd,top2,third:thirdObj?.q||null,winner,ru,finWhy,missC:el.length?pick(el):(thirdObj?.q||ru),revealDone:false,committed:false};return;
   }
 
   const isPrem=epNum===1,isPremTop2=isPrem&&o.premiereNonElim;
   const ch={...run.chQ[(epNum-1)%run.chQ.length],runway:run.rwQ[(epNum-1)%run.rwQ.length]};
   const mini=MINIS[(epNum-1)%MINIS.length],miniW=pick(active),song=run.playlist[(epNum-1)%run.playlist.length];
 
-  // Clean Card-Draw Week: Challenge Tier (1..5) + Runway Modifier
+  // Pure Two-Dice Roll per Queen (Challenge d10 + Runway d10!)
   let scored=active.map(q=>{
     const chStat=Math.round(ch.skills.reduce((a,k)=>a+(q.stats[k]||6),0)/ch.skills.length);
-    const band=bandOf(chStat),rwBand=bandOf(q.stats.runway||6);
-    const chIdx=drawOdds(CH_ODDS[sm][band]); // 0..4
-    const rwIdx=drawOdds(RW_ODDS[sm][rwBand]); // 0..3
-    const chRank=chIdx+1,rwRank=rwIdx+1; // 1..5, 1..4
-    const rwShift=o.runwayHeavy?(rwIdx===3?2:rwIdx===2?1:rwIdx===0?-2:0):(rwIdx===3?1:rwIdx===0?-1:0);
-    const effRank=chRank+rwShift;
-    const edge=rwShift>0?'up':rwShift<0?'dn':'';
+    const chDie=d10(),chBonus=skillEdge(chStat,lm),chTotal=chDie+chBonus;
+    const rwDie=d10(),rwBonus=skillEdge(q.stats.runway||5,lm),rwTotal=rwDie+rwBonus;
+    const rwInfo=rwInfoOf(rwTotal);
+    const total=o.runwayHeavy?(chTotal+rwTotal):(chTotal+rwInfo.mod);
+    const tier=chTierOf(chTotal);
     return{
-      q,chStat,band,rwBand,chIdx,rwIdx,chRank,rwRank,rwShift,effRank,edge,
-      tier:CH_TIERS[chIdx],rwTier:RW_TIERS[rwIdx],note:pick(NOTES[CH_TIERS[chIdx]]),
-      tie:Math.random(),shielded:false,cooled:false
+      q,chStat,chDie,chBonus,chTotal,rwDie,rwBonus,rwTotal,rwTier:rwInfo.tier,rwMod:rwInfo.mod,
+      total,tier,note:pick(NOTES[tier]),tie:Math.random(),partnerName:null,pairSum:null
     };
-  }).sort((a,b)=>b.effRank-a.effRank||b.rwRank-a.rwRank||b.chRank-a.chRank||b.tie-a.tie);
+  });
 
-  // Cooldown Guardrail: Prevent boring 3-wins-in-a-row sweeps when another queen also slayed
-  if(o.cooldown&&!isPremTop2&&active.length>=6&&scored[0].q.winStreak>=2&&scored[1].chRank>=4&&scored[1].effRank>=scored[0].effRank-1){
-    scored[0].cooled=true;
-    const tmp=scored[0];scored[0]=scored[1];scored[1]=tmp;
-  }
-
-  // Bad Snatch Game: ONLY if the cast genuinely bombed!
-  const goodStrong=scored.filter(x=>x.chRank>=4).length;
-  const badCnt=scored.filter(x=>x.chRank<=2).length;
-  const isBadSnatch=o.allowBadSnatch&&!isPremTop2&&ch.isSnatch&&active.length>=5&&goodStrong<=1&&badCnt>=Math.ceil(active.length/2);
+  // Decide Episode Format
+  const avgCh=scored.reduce((s,x)=>s+x.chTotal,0)/scored.length;
+  const badCnt=scored.filter(x=>x.chTotal<=4).length;
+  const isBadSnatch=o.allowBadSnatch&&!isPremTop2&&ch.isSnatch&&active.length>=5&&avgCh<=5.2&&badCnt>=Math.ceil(active.length/2);
   const isLegacy=o.legacyLipstick&&!isBadSnatch&&!isPremTop2;
-  const isDblWin=!isPremTop2&&!isBadSnatch&&!isLegacy&&active.length>=6&&scored[0].effRank===scored[1].effRank&&scored[0].chRank>=4&&Math.random()<.15;
-  const isQuit=!isPremTop2&&run.format==='allstars'&&active.length>=5&&Math.random()<.05;
+  const isPairs=o.usePairs&&!isPremTop2&&!isLegacy&&!isBadSnatch&&!ch.isSnatch&&active.length>=6&&active.length%2===0&&run.pairsCount<2&&epNum>=2&&Math.random()<.45;
 
-  // Breather Guardrail: Prevent 3 consecutive BTM2s unless she drew a true trainwreck (BOMB + BOOT/SAFE)
-  if(o.breather&&!isPremTop2&&!isBadSnatch&&active.length>=5){
-    for(let slot=scored.length-1;slot>=scored.length-2;slot--){
-      const cand=scored[slot];
-      const trainwreck=cand.chRank===1&&cand.rwRank<=2;
-      if(cand.q.btmStreak>=2&&!trainwreck){
-        let swapIdx=-1;
-        for(let j=scored.length-3;j>=Math.max(2,scored.length-5);j--){
-          if(scored[j].q.btmStreak<2&&scored[j].chRank<=3){swapIdx=j;break;}
-        }
-        if(swapIdx!==-1){
-          cand.shielded=true;
-          const spare=scored[swapIdx];
-          scored[swapIdx]=cand;scored[slot]=spare;
-        }
-      }
+  let pairs=[],topG=[],btmG=[],safe=[],winners=[],top2=[],btm2=[];
+  let isDblWin=false;
+
+  if(isPairs){
+    run.pairsCount++;
+    const pool=shuf(scored);
+    for(let i=0;i<pool.length;i+=2){
+      const a=pool[i],b=pool[i+1];
+      const pSum=a.total+b.total;
+      a.partnerName=b.q.name;b.partnerName=a.q.name;
+      a.pairSum=pSum;b.pairSum=pSum;
+      pairs.push({members:[a,b],sum:pSum,tie:Math.random()});
+    }
+    pairs.sort((x,y)=>y.sum-x.sum||y.tie-x.tie);
+    scored=pairs.flatMap(p=>p.members);
+    winners=pairs[0].members.map(x=>x.q);
+    btm2=pairs[pairs.length-1].members.map(x=>x.q);
+    if(pairs.length>=4){
+      topG=[...pairs[0].members,...pairs[1].members].map(x=>x.q);
+      btmG=[...btm2];
+      safe=pairs.slice(2,pairs.length-1).flatMap(p=>p.members.map(x=>x.q));
+    } else {
+      topG=[...winners];
+      btmG=[...btm2];
+      safe=pairs.slice(1,pairs.length-1).flatMap(p=>p.members.map(x=>x.q));
+    }
+  } else {
+    scored.sort((a,b)=>b.total-a.total||b.chTotal-a.chTotal||b.tie-a.tie);
+    isDblWin=!isPremTop2&&!isBadSnatch&&!isLegacy&&active.length>=6&&scored[0].total===scored[1].total&&scored[0].chTotal>=9&&Math.random()<.2;
+    if(isPremTop2||isLegacy){
+      top2=[scored[0].q,scored[1].q];
+      if(active.length===4){topG=top2;btmG=[scored[2].q,scored[3].q];}
+      else{const tn=Math.min(3,Math.max(2,active.length-3));topG=scored.slice(0,tn).map(x=>x.q);btmG=scored.slice(Math.max(tn,active.length-3)).map(x=>x.q);safe=scored.filter(x=>!topG.includes(x.q)&&!btmG.includes(x.q)).map(x=>x.q);}
+      btm2=[scored[active.length-2].q,scored[active.length-1].q];
+    } else if(isBadSnatch){
+      winners=[scored[0].q];topG=winners;btmG=scored.slice(1).map(x=>x.q);btm2=btmG;
+    } else {
+      winners=scored.slice(0,isDblWin?2:1).map(x=>x.q);
+      if(active.length===4){topG=[scored[0].q,scored[1].q];btmG=[scored[2].q,scored[3].q];btm2=btmG;}
+      else if(active.length===5){topG=[scored[0].q,scored[1].q];btmG=[scored[3].q,scored[4].q];safe=[scored[2].q];btm2=btmG;}
+      else{topG=scored.slice(0,3).map(x=>x.q);btmG=scored.slice(active.length-3).map(x=>x.q);safe=scored.slice(3,active.length-3).map(x=>x.q);btm2=[scored[active.length-2].q,scored[active.length-1].q];}
     }
   }
 
-  let topG=[],btmG=[],safe=[],winners=[],top2=[],btm2=[];
-  if(isPremTop2||isLegacy){
-    top2=[scored[0].q,scored[1].q];
-    if(active.length===4){topG=top2;btmG=[scored[2].q,scored[3].q];}
-    else{const tn=Math.min(3,Math.max(2,active.length-3));topG=scored.slice(0,tn).map(x=>x.q);btmG=scored.slice(Math.max(tn,active.length-3)).map(x=>x.q);safe=scored.filter(x=>!topG.includes(x.q)&&!btmG.includes(x.q)).map(x=>x.q);}
-    btm2=[scored[active.length-2].q,scored[active.length-1].q];
-  } else if(isBadSnatch){
-    winners=[scored[0].q];topG=winners;btmG=scored.slice(1).map(x=>x.q);btm2=btmG;
-  } else {
-    winners=scored.slice(0,isDblWin?2:1).map(x=>x.q);
-    if(active.length===4){topG=[scored[0].q,scored[1].q];btmG=[scored[2].q,scored[3].q];btm2=btmG;}
-    else if(active.length===5){topG=[scored[0].q,scored[1].q];btmG=[scored[3].q,scored[4].q];safe=[scored[2].q];btm2=btmG;}
-    else{topG=scored.slice(0,3).map(x=>x.q);btmG=scored.slice(active.length-3).map(x=>x.q);safe=scored.slice(3,active.length-3).map(x=>x.q);btm2=[scored[active.length-2].q,scored[active.length-1].q];}
-  }
+  const isQuit=!isPairs&&!isPremTop2&&run.format==='allstars'&&active.length>=5&&Math.random()<.05;
 
   const startBonds=isPrem?Object.entries(rels).filter(([k,v])=>{const[a,b]=k.split('||');return REL[v]&&active.some(q=>q.name===a)&&active.some(q=>q.name===b);}):[];
   const premConfs=isPrem&&startBonds.length?shuf(startBonds).slice(0,2).map(([k,v])=>{const[a,b]=k.split('||');const sp=run.roster.find(q=>q.name===a);return sp?{q:sp,tag:`${REL[v].i} ${v}`,text:pick(PRE_LINES[v]||PRE_LINES.Friends)(a,b)}:null;}).filter(Boolean):[];
@@ -951,12 +950,10 @@ function genEp(epNum){
   const lsPool=(isPremTop2||isLegacy)?top2:btm2;
   const scMap=Object.fromEntries(scored.map(x=>[x.q.id,x]));
   const lsPerfs=lsPool.map(q=>{
-    const lsB=bandOf(q.stats.lipsync);
-    const lsIdx=drawOdds(LS_ODDS[sm][lsB]); // 0=FLOP, 1=GOOD, 2=SLAY
-    const badge=LS_NAMES[lsIdx];
-    const chBonus=isBadSnatch?(scMap[q.id]?.effRank||2)*0.4:0;
-    return{q,lsB,lsRank:lsIdx+1+chBonus,badge,b1:pick(LS1[badge]),b2:pick(LS2[badge]),tie:Math.random()};
-  }).sort((a,b)=>b.lsRank-a.lsRank||b.tie-a.tie);
+    const lsDie=d10(),lsBonus=skillEdge(q.stats.lipsync||5,lm),lsRaw=lsDie+lsBonus;
+    const badge=lsBadgeOf(lsRaw);
+    return{q,lsDie,lsBonus,lsRaw,badge,b1:pick(LS1[badge]),b2:pick(LS2[badge]),chBonusRank:(scMap[q.id]?.total||0)*0.25,tie:Math.random()};
+  });
 
   let unScene='',relShift='';
   if(topG.length&&btmG.length&&!askVote){
@@ -976,7 +973,7 @@ function genEp(epNum){
   const retNow=run.returned;run.returned=null;
 
   run.eps[epNum-1]={
-    epNum,type:'REG',isPrem,isPremTop2,isLegacy,isBadSnatch,isDblWin,
+    epNum,type:'REG',isPrem,isPremTop2,isLegacy,isBadSnatch,isDblWin,isPairs,pairs,
     prevOut:run.lastOut,prevMsg:run.lastMsg,retNow,
     ch,mini,miniW,song,active,scored,ent,startBonds,premConfs,
     topG,btmG,safe,winners,top2,btm2,topCr,btmCr,askVote,votes,tally,
@@ -991,14 +988,14 @@ function setOverride(val){const ep=run.eps[run.ep-1];if(ep&&!ep.committed){ep.ov
 function getSteps(ep){
   if(ep.type==='RETURN')return[{t:'Ruvenge Return',s:'Eliminated queens fight to re-enter'}];
   if(ep.type==='LALA')return[{t:'LaLaPaRuZa Smackdown',s:'Eliminated queens battle for $50K'}];
-  if(ep.type==='FINALE')return[{t:'Grand Finale',s:'Ticket lottery & Miss Congeniality'},{t:'Lip Sync for the Crown',s:`🎵 ${ep.song}`}];
+  if(ep.type==='FINALE')return[{t:'Grand Finale',s:'Win check, tickets & Miss Congeniality'},{t:'Lip Sync for the Crown',s:`🎵 ${ep.song}`}];
   return[
-    {t:ep.isPrem?'Entrances & RuMail':'Mirror Message & RuMail',s:`${ep.active.length} remain`},
-    {t:'Challenge & Runway',s:`${ep.ch.title} • Runway: ${ep.ch.runway}`},
+    {t:ep.isPrem?'Entrances & RuMail':'Mirror Message & RuMail',s:`${ep.active.length} remain${ep.isPairs?' · 🤝 Pairs Week':''}`},
+    {t:ep.isPairs?'Partners: Challenge & Runway':'Challenge & Runway',s:`${ep.ch.title} • Runway: ${ep.ch.runway}`},
     {t:`Top ${ep.topG.length} & Bottom ${ep.btmG.length}`,s:ep.safe.length?'Safe queens sent backstage':'All queens critiqued'},
     {t:"Judges' Critiques",s:ep.askVote?'Live stage twist':'Panel deliberations'},
     {t:'Untucked Lounge',s:'Backstage drama & alliances'},
-    {t:(ep.isPremTop2||ep.isLegacy)?'Top 2 Announced':'Winner & Bottom 2',s:ep.isPremTop2?'Non-Elimination Premiere':ep.isLegacy?'Legacy Lipstick Rules':'Decision time'},
+    {t:(ep.isPremTop2||ep.isLegacy)?'Top 2 Announced':(ep.isPairs?'Winning Pair & Bottom Pair':'Winner & Bottom 2'),s:ep.isPremTop2?'Non-Elimination Premiere':ep.isLegacy?'Legacy Lipstick Rules':ep.isPairs?'Both winners earn WIN*':'Decision time'},
     {t:ep.isLegacy?'Lip Sync for Your Legacy':'Lip Sync for Your Life',s:`🎵 ${ep.song}`},
     {t:'Results & Track Record',s:`Episode ${ep.epNum} Verdict`}
   ];
@@ -1008,7 +1005,12 @@ function renderLiveDrawer(){
   const el=document.getElementById('live-rels-drawer');
   if(!showLiveRels){el.classList.add('hidden');return;}
   const e=Object.entries(rels).filter(([,v])=>REL[v]);el.classList.remove('hidden');
-  el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:4px;"><strong style="font-size:.75rem;color:var(--gold);">💞 LIVE BONDS</strong><button class="secondary small" style="flex:0 0 auto;" onclick="toggleLiveRels()">Close</button></div>${e.length?e.map(([k,v])=>{const[a,b]=k.split('||');return relChip(a,b,v);}).join(''):'<span class="muted">None yet.</span>'}`;
+  el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:4px;"><strong style="font-size:.74rem;color:var(--gold);">💞 LIVE BONDS</strong><button class="secondary small" style="flex:0 0 auto;" onclick="toggleLiveRels()">Close</button></div>${e.length?e.map(([k,v])=>{const[a,b]=k.split('||');return relChip(a,b,v);}).join(''):'<span class="muted">None yet.</span>'}`;
+}
+function renderPerfCard(x,ring=''){
+  const chTxt=`🎤 ${x.chDie}${x.chBonus?`+${x.chBonus}`:''}=${x.chTotal}`;
+  const rwTxt=run.opts.runwayHeavy?`👠 ${x.rwDie}${x.rwBonus?`+${x.rwBonus}`:''}=${x.rwTotal}`:`👠 ${x.rwTier} (${x.rwMod>=0?'+':''}${x.rwMod})`;
+  return `<div class="perf-card"><img src="${x.q.photo||AVA}" class="avatar ${ring}" style="width:50px;height:50px;"><b>${esc(x.q.name)}</b><div class="dice-line">${chTxt} · ${rwTxt}</div><div><span class="tot-chip">Score: ${x.total}</span></div><div style="font-size:.7rem;color:#d8c8eb;margin-top:3px;">${esc(x.note)}</div><div><span class="rw-pill rw-${x.rwTier}">${x.rwTier} (d10:${x.rwDie}${x.rwBonus?`+${x.rwBonus}`:''})</span></div></div>`;
 }
 function renderStep(){
   const ep=run.eps[run.ep-1],steps=getSteps(ep),st=steps[run.step];
@@ -1016,7 +1018,7 @@ function renderStep(){
   document.getElementById('ep-sub').textContent=st.s;
   document.getElementById('ep-badge').textContent=`${run.step+1} / ${steps.length}`;
   document.getElementById('btn-back').disabled=run.ep===1&&run.step===0;
-  document.getElementById('ep-twist-strip').innerHTML=`<span class="twist-pill gold">${run.format.toUpperCase()}</span><span class="twist-pill">${STYLE_META[run.styleMode]?.lbl||'TV Reality'}</span><span class="twist-pill">${STRIKE_META[run.strikeMode]?.lbl||'3 Strikes'}</span>${run.opts.useChocolate?`<span class="twist-pill gold">${run.goldUsed?'🍫 Used':'🍫 In Play'}</span>`:''}<span class="twist-pill btn" onclick="toggleLiveRels()">💞 Bonds (${Object.values(rels).filter(v=>REL[v]).length})</span>`;
+  document.getElementById('ep-twist-strip').innerHTML=`<span class="twist-pill gold">${run.format.toUpperCase()}</span><span class="twist-pill">${LUCK_META[run.luckMode]?.lbl||'Balanced Luck'}</span>${ep.isPairs?'<span class="twist-pill gold">🤝 Pairs Week</span>':''}${run.opts.useChocolate?`<span class="twist-pill gold">${run.goldUsed?'🍫 Used':'🍫 In Play'}</span>`:''}<span class="twist-pill btn" onclick="toggleLiveRels()">💞 Bonds (${Object.values(rels).filter(v=>REL[v]).length})</span>`;
   renderLiveDrawer();
 
   const wait=(ep.type==='FINALE'&&run.step===1&&!ep.revealDone)||(ep.type==='REG'&&run.step===steps.length-1&&!ep.revealed)||((ep.type==='RETURN'||ep.type==='LALA')&&!ep.revealed);
@@ -1026,48 +1028,51 @@ function renderStep(){
 
   const box=document.getElementById('ep-content');
   const ports=(list,ring='')=>`<div class="portrait-row">${list.map(q=>`<div class="portrait-item"><img src="${q.photo||AVA}" class="avatar ${ring}">${esc(q.name)}</div>`).join('')}</div>`;
-  const cards=(list,ring='')=>`<div class="perf-grid">${list.map(x=>`<div class="perf-card"><img src="${x.q.photo||AVA}" class="avatar ${ring}" style="width:54px;height:54px;"><b>${esc(x.q.name)}</b><div><span class="match-tag m-${x.band.toLowerCase()}">${bandLbl(x.band)}</span></div><div style="font-size:.71rem;color:#d8c8eb;margin-top:3px;">${esc(x.note)}</div><div><span class="rw-pill rw-${x.rwTier}">RW: ${x.rwTier}</span></div>${x.edge==='up'?'<div class="edge-up">↑ Runway Boost</div>':x.edge==='dn'?'<div class="edge-dn">↓ Runway Drag</div>':''}${x.shielded?'<div class="edge-shield">🛡️ Recent BTM2 Breather</div>':''}${x.cooled?'<div class="edge-shield">✨ Winner Cooldown</div>':''}${showDetails?`<div class="muted" style="font-size:.63rem;margin-top:3px;">${x.tier} (${x.chRank}) ${x.rwShift>=0?'+':''}${x.rwShift} → Rank ${x.effRank}</div>`:''}</div>`).join('')}</div>`;
 
   if(ep.type==='RETURN'){
-    box.innerHTML=ep.revealed?`<div class="verdict"><span class="badge b-twist">She's Back!</span><img src="${ep.ret.photo||AVA}" class="avatar ring-win" style="width:88px;height:88px;margin-top:8px;"><h2>Welcome back, ${esc(ep.ret.name)}!</h2></div>`:`<div class="ru-callout">"Bring back my eliminated queens!"</div><div class="tier-box">${ports(ep.el,'ring-good')}</div><div class="log dram">Smackdown (🎵 ${esc(ep.song)}): <b>${ep.fins.map(q=>esc(q.name)).join(' vs. ')}</b></div><button class="reveal-btn" onclick="run.eps[run.ep-1].revealed=true;commitEp(run.eps[run.ep-1]);renderStep();">REVEAL RETURNEE</button>`;return;
+    box.innerHTML=ep.revealed?`<div class="verdict"><span class="badge b-twist">She's Back!</span><img src="${ep.ret.photo||AVA}" class="avatar ring-win" style="width:86px;height:86px;margin-top:8px;"><h2>Welcome back, ${esc(ep.ret.name)}!</h2></div>`:`<div class="ru-callout">"Bring back my eliminated queens!"</div><div class="tier-box">${ports(ep.el,'ring-good')}</div><div class="log dram">Smackdown (🎵 ${esc(ep.song)}): <b>${ep.fins.map(q=>esc(q.name)).join(' vs. ')}</b></div><button class="reveal-btn" onclick="run.eps[run.ep-1].revealed=true;commitEp(run.eps[run.ep-1]);renderStep();">REVEAL RETURNEE</button>`;return;
   }
   if(ep.type==='LALA'){
-    box.innerHTML=ep.revealed?`<div class="verdict"><span class="badge b-twist">$50,000 Prize</span><img src="${ep.champ.photo||AVA}" class="avatar ring-gold" style="width:88px;height:88px;margin-top:8px;"><h2>👑 ${esc(ep.champ.name)}</h2></div>`:`${ep.r1.map((m,i)=>`<div class="log"><b>R${i+1} (${esc(m.tr)}):</b> ${esc(m.a.name)} vs ${esc(m.b.name)} → <b>${esc(m.w.name)}</b></div>`).join('')}<div class="marquee"><span class="badge b-twist">Final Smackdown</span><h3 style="margin:6px 0;">${esc(ep.fm.a.name)} vs. ${esc(ep.fm.b.name)}</h3><button class="reveal-btn" onclick="run.eps[run.ep-1].revealed=true;commitEp(run.eps[run.ep-1]);renderStep();">CROWN WINNER</button></div>`;return;
+    box.innerHTML=ep.revealed?`<div class="verdict"><span class="badge b-twist">$50,000 Prize</span><img src="${ep.champ.photo||AVA}" class="avatar ring-gold" style="width:86px;height:86px;margin-top:8px;"><h2>👑 ${esc(ep.champ.name)}</h2></div>`:`${ep.r1.map((m,i)=>`<div class="log"><b>R${i+1} (${esc(m.tr)}):</b> ${esc(m.a.name)} (${m.ra}) vs ${esc(m.b.name)} (${m.rb}) → <b>${esc(m.w.name)}</b></div>`).join('')}<div class="marquee"><span class="badge b-twist">Final Smackdown</span><h3 style="margin:6px 0;">${esc(ep.fm.a.name)} vs. ${esc(ep.fm.b.name)}</h3><button class="reveal-btn" onclick="run.eps[run.ep-1].revealed=true;commitEp(run.eps[run.ep-1]);renderStep();">CROWN WINNER</button></div>`;return;
   }
   if(ep.type==='FINALE'){
-    if(run.step===0)box.innerHTML=`<div class="ru-callout">"Bring back my girls—tonight we crown a superstar!"</div><div class="perf-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-bottom:10px;">${ep.bd.map(f=>`<div class="perf-card" style="padding:12px;"><img src="${f.q.photo||AVA}" class="avatar ring-win"><b>${esc(f.q.name)}</b><div class="muted" style="font-size:.73rem;">${f.wins}W · ${f.q.btms} BTM · PPE ${f.ppe.toFixed(2)}</div><div class="match-tag m-high">🎟️ ${f.tickets} Final Tickets · ${f.lsBadge}</div></div>`).join('')}</div><div class="log dram"><b>💖 Miss Congeniality:</b> ${esc(ep.missC.name)}</div>`;
-    else if(!ep.revealDone)box.innerHTML=`<div class="marquee"><div class="muted">Lip Sync for the Crown</div><h3 style="margin:4px 0;">🎵 ${esc(ep.song)}</h3>${ports(ep.top2,'ring-win')}${ep.third?`<p class="muted" style="margin-bottom:0;">3rd Place (Lottery): <b>${esc(ep.third.name)}</b></p>`:''}</div><button class="reveal-btn" onclick="run.eps[run.ep-1].revealDone=true;commitEp(run.eps[run.ep-1]);renderStep();">👑 REVEAL WINNER</button>`;
-    else box.innerHTML=`<div class="verdict" style="margin-bottom:12px;"><span class="badge b-good">America's Next Drag Superstar</span><img src="${ep.winner.photo||AVA}" class="avatar ring-gold" style="width:92px;height:92px;margin-top:8px;"><h2>👑 ${esc(ep.winner.name)}!</h2><p class="muted">Runner-Up: <b>${esc(ep.ru.name)}</b>${ep.third?` · 3rd: <b>${esc(ep.third.name)}</b>`:''} · Miss C: <b>${esc(ep.missC.name)}</b></p><div class="why-box">⚖️ ${esc(ep.finWhy)}</div></div><div style="overflow-x:auto;"><table>${chartHTML(run.roster,run.elim,run.ep)}</table></div><div class="legend">WIN 5 · TOP2 4.5 · HIGH 4 · SAFE 3 · LOW 2 · BTM 1.5 · BTM2/🍫 1 · ELIM 0 (W/B = Wins / Bottoms)</div>`;
+    if(run.step===0)box.innerHTML=`<div class="ru-callout">"Bring back my girls—tonight we crown a superstar!"</div><div class="perf-grid" style="grid-template-columns:repeat(auto-fill,minmax(205px,1fr));margin-bottom:10px;">${ep.bd.map(f=>`<div class="perf-card" style="padding:12px;"><img src="${f.q.photo||AVA}" class="avatar ${f.eligible?'ring-win':'ring-bad'}"><b>${esc(f.q.name)}</b><div class="muted" style="font-size:.72rem;">${f.wins}W · ${f.q.btms} BTM · PPE ${f.ppe.toFixed(2)}</div><div class="dice-line">🎤 d10: ${f.lsDie}${f.lsBonus?`+${f.lsBonus}`:''} = ${f.lsRaw} (${f.lsBadge})</div><div style="margin-top:4px;"><span class="badge ${f.eligible?'b-gold':'b-bad'}">${f.eligible?`🎟️ ${f.tickets} Tickets`:'Needs 1 Win'}</span></div></div>`).join('')}</div><div class="log dram"><b>💖 Miss Congeniality:</b> ${esc(ep.missC.name)}</div>`;
+    else if(!ep.revealDone)box.innerHTML=`<div class="marquee"><div class="muted">Lip Sync for the Crown</div><h3 style="margin:4px 0;">🎵 ${esc(ep.song)}</h3>${ports(ep.top2,'ring-win')}${ep.third?`<p class="muted" style="margin-bottom:0;">3rd Place: <b>${esc(ep.third.name)}</b></p>`:''}</div><button class="reveal-btn" onclick="run.eps[run.ep-1].revealDone=true;commitEp(run.eps[run.ep-1]);renderStep();">👑 REVEAL WINNER</button>`;
+    else box.innerHTML=`<div class="verdict" style="margin-bottom:12px;"><span class="badge b-good">America's Next Drag Superstar</span><img src="${ep.winner.photo||AVA}" class="avatar ring-gold" style="width:90px;height:90px;margin-top:8px;"><h2>👑 ${esc(ep.winner.name)}!</h2><p class="muted">Runner-Up: <b>${esc(ep.ru.name)}</b>${ep.third?` · 3rd: <b>${esc(ep.third.name)}</b>`:''} · Miss C: <b>${esc(ep.missC.name)}</b></p><div class="why-box">⚖️ ${esc(ep.finWhy)}</div></div><div class="tbl-wrap"><table>${chartHTML(run.roster,run.elim,run.ep)}</table></div><div class="legend">WIN/WIN* 5 · TOP2 4.5 · HIGH 4 · SAFE 3 · LOW 2 · BTM 1.5 · BTM2/🍫 1 · ELIM 0 (WIN* = Partnered Win · W/B = Wins / Bottoms)</div>`;
     return;
   }
 
   switch(run.step){
     case 0:
       if(ep.isPrem){
-        const bs=ep.startBonds.length?`<div class="tier-box"><strong style="font-size:.71rem;color:var(--gold);">⚡ ENTERING DAY 1</strong><div style="margin-top:4px;">${ep.startBonds.map(([k,v])=>{const[a,b]=k.split('||');return relChip(a,b,v);}).join('')}</div></div>`:'';
-        box.innerHTML=`<div class="two-col" style="margin-bottom:9px;">${ep.ent.map(e=>`<div class="ent-card"><img src="${e.q.photo||AVA}" class="avatar-sm" style="width:40px;height:40px;margin:0;"><div><b>${esc(e.q.name)}</b><div class="muted" style="font-style:italic;">${e.t}</div></div></div>`).join('')}</div>${bs}${ep.premConfs.map(c=>`<div class="conf"><img src="${c.q.photo||AVA}" class="avatar-sm" style="width:36px;height:36px;margin:0;"><div><span class="conf-tag">${esc(c.tag)}</span><b>${esc(c.q.name)}</b><div style="font-style:italic;color:#ffd9ec;">"${esc(c.text)}"</div></div></div>`).join('')}<div class="rumail"><div class="rumail-tag">🚨 RuMail</div><p>"${esc(ep.ch.rumail)}"</p></div><div class="log dram"><b>Maxi-Challenge:</b> ${esc(ep.ch.title)} (${skLbl(ep.ch.skills)}) · Runway: <b>${esc(ep.ch.runway)}</b></div>`;
+        const bs=ep.startBonds.length?`<div class="tier-box"><strong style="font-size:.7rem;color:var(--gold);">⚡ ENTERING DAY 1</strong><div style="margin-top:4px;">${ep.startBonds.map(([k,v])=>{const[a,b]=k.split('||');return relChip(a,b,v);}).join('')}</div></div>`:'';
+        box.innerHTML=`<div class="two-col" style="margin-bottom:9px;">${ep.ent.map(e=>`<div class="ent-card"><img src="${e.q.photo||AVA}" class="avatar-sm" style="width:38px;height:38px;margin:0;"><div><b>${esc(e.q.name)}</b><div class="muted" style="font-style:italic;">${e.t}</div></div></div>`).join('')}</div>${bs}${ep.premConfs.map(c=>`<div class="conf"><img src="${c.q.photo||AVA}" class="avatar-sm" style="width:35px;height:35px;margin:0;"><div><span class="conf-tag">${esc(c.tag)}</span><b>${esc(c.q.name)}</b><div style="font-style:italic;color:#ffd9ec;">"${esc(c.text)}"</div></div></div>`).join('')}<div class="rumail"><div class="rumail-tag">🚨 RuMail</div><p>"${esc(ep.ch.rumail)}"</p></div><div class="log dram"><b>Maxi-Challenge:</b> ${esc(ep.ch.title)} (${skLbl(ep.ch.skills)}) · Runway: <b>${esc(ep.ch.runway)}</b></div>`;
       }else{
-        box.innerHTML=`${ep.retNow?`<div class="log tw"><b>🔁 She's Back!</b> ${esc(ep.retNow)} struts back into the workroom!</div>`:ep.prevOut?`<div class="mirror">${ep.prevMsg}<br><span style="font-size:.75rem;color:var(--mut);">— ${esc(ep.prevOut)}</span></div>`:`<div class="log">All <b>${ep.active.length}</b> queens march back in!</div>`}<div class="rumail"><div class="rumail-tag">🚨 RuMail</div><p>"${esc(ep.ch.rumail)}"</p></div><div class="log"><b>Mini (${esc(ep.mini.name)}):</b> ${esc(ep.miniW.name)} wins <em>${esc(ep.mini.perk)}</em>.</div><div class="log dram"><b>Maxi-Challenge:</b> ${esc(ep.ch.title)} (${skLbl(ep.ch.skills)}) · Runway: <b>${esc(ep.ch.runway)}</b></div>`;
+        box.innerHTML=`${ep.retNow?`<div class="log tw"><b>🔁 She's Back!</b> ${esc(ep.retNow)} struts back into the workroom!</div>`:ep.prevOut?`<div class="mirror">${ep.prevMsg}<br><span style="font-size:.74rem;color:var(--mut);">— ${esc(ep.prevOut)}</span></div>`:`<div class="log">All <b>${ep.active.length}</b> queens march back in!</div>`}<div class="rumail"><div class="rumail-tag">🚨 RuMail</div><p>"${esc(ep.ch.rumail)}"</p></div><div class="log"><b>Mini (${esc(ep.mini.name)}):</b> ${esc(ep.miniW.name)} wins <em>${esc(ep.mini.perk)}</em>.</div><div class="log dram">${ep.isPairs?'<span class="badge b-gold">🤝 Pairs Week</span> ':''}<b>Maxi-Challenge:</b> ${esc(ep.ch.title)} (${skLbl(ep.ch.skills)}) · Runway: <b>${esc(ep.ch.runway)}</b></div>`;
       }break;
-    case 1:{
-      const g=ep.scored.filter(x=>x.chRank>=4),m=ep.scored.filter(x=>x.chRank===3),b=ep.scored.filter(x=>x.chRank<=2);
-      box.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px;"><div class="ru-callout" style="margin:0;flex:1;">"Category is... ${esc(ep.ch.runway)}!"</div><button class="secondary small" style="flex:0 0 auto;" onclick="showDetails=!showDetails;renderStep();">${showDetails?'Hide':'Show'} Tier Math</button></div>${ep.isBadSnatch?'<div class="log tw"><span class="badge b-twist">Bad Snatch Game!</span> Yikes—almost the entire cast bombed!</div>':''}<div class="tier-box"><span class="badge b-great">Slay / Strong</span>${g.length?cards(g,'ring-great'):'<p class="muted">None.</p>'}</div><div class="tier-box"><span class="badge b-good">Solid</span>${m.length?cards(m,'ring-good'):'<p class="muted">None.</p>'}</div><div class="tier-box"><span class="badge b-bad">Shaky / Bomb</span>${b.length?cards(b,'ring-bad'):'<p class="muted">No big stumbles!</p>'}</div>`;break;
-    }
+    case 1:
+      if(ep.isPairs){
+        box.innerHTML=`<div class="ru-callout">"Partners! Category is... ${esc(ep.ch.runway)}!"</div><div class="pair-grid">${ep.pairs.map((p,idx)=>`<div class="pair-box"><div class="pair-hdr"><span>Pair #${idx+1}${idx===0?' · 🏆 Top Team':idx===ep.pairs.length-1?' · 🔥 Bottom Team':''}</span><span>Team Sum: ${p.sum}</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">${p.members.map(m=>renderPerfCard(m,idx===0?'ring-win':idx===ep.pairs.length-1?'ring-bad':'ring-good')).join('')}</div></div>`).join('')}</div>`;
+      } else {
+        const g=ep.scored.filter(x=>x.total>=8),m=ep.scored.filter(x=>x.total>=5&&x.total<=7),b=ep.scored.filter(x=>x.total<=4);
+        box.innerHTML=`<div class="ru-callout">"Category is... ${esc(ep.ch.runway)}!"</div>${ep.isBadSnatch?'<div class="log tw"><span class="badge b-twist">Bad Snatch Game!</span> Yikes—rough dice across the whole room!</div>':''}<div class="tier-box"><span class="badge b-great">High Rollers (8+)</span>${g.length?`<div class="perf-grid">${g.map(x=>renderPerfCard(x,'ring-great')).join('')}</div>`:'<p class="muted">Nobody broke 8 tonight.</p>'}</div><div class="tier-box"><span class="badge b-good">Middle Pack (5–7)</span>${m.length?`<div class="perf-grid">${m.map(x=>renderPerfCard(x,'ring-good')).join('')}</div>`:'<p class="muted">None.</p>'}</div><div class="tier-box"><span class="badge b-bad">Rough Night (≤4)</span>${b.length?`<div class="perf-grid">${b.map(x=>renderPerfCard(x,'ring-bad')).join('')}</div>`:'<p class="muted">No rough nights!</p>'}</div>`;
+      }break;
     case 2:
       box.innerHTML=`<div class="tier-box"><strong style="color:var(--hi);">TOP ${ep.topG.length}</strong>${ports(ep.topG,'ring-win')}</div><div class="tier-box"><strong style="color:var(--red);">BOTTOM ${ep.btmG.length}</strong>${ports(ep.btmG,'ring-btm')}</div><div class="log"><b>Safe:</b> ${ep.safe.length?ep.safe.map(q=>esc(q.name)).join(', '):'Everyone is critiqued tonight!'}</div>`;break;
     case 3:{
       const tal=Object.entries(ep.tally).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<span class="vote-chip"><b>${esc(n)}</b><span class="vote-cnt">${c}</span></span>`).join('');
-      box.innerHTML=`<div class="two-col"><div><label style="color:var(--hi);">✨ Praise</label>${ep.topCr.map(c=>`<div class="judge-card"><div class="jb jb-${c.j.id}">${c.j.id}</div><div><b style="color:var(--gold);font-size:.79rem;">${c.j.n}</b> <span class="muted">→ ${esc(c.q.name)}</span><div>${c.t}</div></div></div>`).join('')}</div><div><label style="color:var(--red);">🔥 Tough Love</label>${ep.btmCr.map(c=>`<div class="judge-card"><div class="jb jb-${c.j.id}">${c.j.id}</div><div><b style="color:var(--gold);font-size:.79rem;">${c.j.n}</b> <span class="muted">→ ${esc(c.q.name)}</span><div>${c.t}</div></div></div>`).join('')}</div></div>${ep.askVote?`<div class="tier-box" style="margin-top:8px;"><div class="ru-callout">"Who should go home tonight, and why?"</div><div style="text-align:center;margin-bottom:8px;">${tal}</div><div class="two-col">${ep.votes.map(v=>`<div class="vote-q"><b style="color:var(--gold);">${esc(v.v)}:</b> ${v.q}</div>`).join('')}</div></div>`:''}`;break;
+      box.innerHTML=`<div class="two-col"><div><label style="color:var(--hi);">✨ Praise</label>${ep.topCr.map(c=>`<div class="judge-card"><div class="jb jb-${c.j.id}">${c.j.id}</div><div><b style="color:var(--gold);font-size:.78rem;">${c.j.n}</b> <span class="muted">→ ${esc(c.q.name)}</span><div>${c.t}</div></div></div>`).join('')}</div><div><label style="color:var(--red);">🔥 Tough Love</label>${ep.btmCr.map(c=>`<div class="judge-card"><div class="jb jb-${c.j.id}">${c.j.id}</div><div><b style="color:var(--gold);font-size:.78rem;">${c.j.n}</b> <span class="muted">→ ${esc(c.q.name)}</span><div>${c.t}</div></div></div>`).join('')}</div></div>${ep.askVote?`<div class="tier-box" style="margin-top:8px;"><div class="ru-callout">"Who should go home tonight, and why?"</div><div style="text-align:center;margin-bottom:8px;">${tal}</div><div class="two-col">${ep.votes.map(v=>`<div class="vote-q"><b style="color:var(--gold);">${esc(v.v)}:</b> ${v.q}</div>`).join('')}</div></div>`:''}`;break;
     }
     case 4:
       box.innerHTML=`<div class="log dram">${ep.unScene}</div>${ep.relShift?`<div class="log tw">${esc(ep.relShift)}</div>`:''}`;break;
     case 5:
-      box.innerHTML=ep.isPremTop2||ep.isLegacy?`<div class="log tw"><span class="badge b-twist">${ep.isPremTop2?'Premiere Twist':'Legacy Rules'}</span> ${ep.isPremTop2?'Top 2 lip-sync for the win—no elimination!':'Top 2 lip-sync for the legacy & lipstick!'}</div><div class="tier-box" style="text-align:center;"><strong style="color:var(--win);">🏆 TOP 2</strong>${ports(ep.top2,'ring-win')}</div>${ep.isLegacy?`<div class="tier-box" style="text-align:center;"><strong style="color:var(--red);">💄 BOTTOM 2</strong>${ports(ep.btm2,'ring-btm')}</div>`:''}`:`<div class="ru-callout">"Silence! I have made my decision."</div>${ep.isDblWin?'<div class="log tw"><b>DOUBLE WIN!</b></div>':''}<div class="tier-box" style="text-align:center;"><strong style="color:var(--win);">🏆 WINNER${ep.winners.length>1?'S':''}</strong>${ports(ep.winners,'ring-win')}</div><div class="tier-box" style="text-align:center;"><strong style="color:var(--red);">🔥 ${ep.isBadSnatch?'ALL UP FOR ELIMINATION':'BOTTOM 2'}</strong>${ports(ep.btm2,'ring-btm')}</div>`;break;
+      box.innerHTML=ep.isPremTop2||ep.isLegacy?`<div class="log tw"><span class="badge b-twist">${ep.isPremTop2?'Premiere Twist':'Legacy Rules'}</span> ${ep.isPremTop2?'Top 2 lip-sync for the win—no elimination!':'Top 2 lip-sync for the legacy & lipstick!'}</div><div class="tier-box" style="text-align:center;"><strong style="color:var(--win);">🏆 TOP 2</strong>${ports(ep.top2,'ring-win')}</div>${ep.isLegacy?`<div class="tier-box" style="text-align:center;"><strong style="color:var(--red);">💄 BOTTOM 2</strong>${ports(ep.btm2,'ring-btm')}</div>`:''}`:`<div class="ru-callout">"Silence! I have made my decision."</div>${ep.isPairs?'<div class="log tw"><b>🤝 PARTNERED WIN!</b> Both teammates earn a <b>WIN*</b>!</div>':ep.isDblWin?'<div class="log tw"><b>DOUBLE WIN!</b></div>':''}<div class="tier-box" style="text-align:center;"><strong style="color:var(--win);">🏆 WINNER${ep.winners.length>1?'S':''}${ep.isPairs?' (WIN*)':''}</strong>${ports(ep.winners,'ring-win')}</div><div class="tier-box" style="text-align:center;"><strong style="color:var(--red);">🔥 ${ep.isBadSnatch?'ALL UP FOR ELIMINATION':ep.isPairs?'BOTTOM PAIR':'BOTTOM 2'}</strong>${ports(ep.btm2,'ring-btm')}</div>`;break;
     case 6:{
-      const canProd=!ep.committed&&ep.twBase!=='QUIT'&&ep.lsPerfs.length===2&&run.format!=='allwinners'&&!ep.isBadSnatch;
-      const p1=ep.lsPerfs[0],p2=ep.lsPerfs[1];
-      const prodBar=canProd?`<div class="prod-bar"><span class="muted" style="font-size:.72rem;font-weight:700;">🎬 Producer's Pick:</span><button class="secondary small ${ep.override==='auto'?'sel-on':''}" onclick="setOverride('auto')">Judge's Call</button><button class="secondary small ${ep.override==='save_'+p1.q.id?'sel-on':''}" onclick="setOverride('save_${p1.q.id}')">${ep.isPremTop2||ep.isLegacy?'Crown':'Save'} ${esc(p1.q.name)}</button><button class="secondary small ${ep.override==='save_'+p2.q.id?'sel-on':''}" onclick="setOverride('save_${p2.q.id}')">${ep.isPremTop2||ep.isLegacy?'Crown':'Save'} ${esc(p2.q.name)}</button>${!ep.isPremTop2&&!ep.isLegacy?`<button class="secondary small ${ep.override==='dbl_stay'?'sel-on':''}" onclick="setOverride('dbl_stay')">Double Shantay</button>`:''}</div>`:'';
-      box.innerHTML=ep.twBase==='QUIT'?`<div class="verdict"><h2>${esc(ep.quitQ.name)} pulls ${pSet(ep.quitQ.pronouns).p} own lipstick!</h2></div>`:`<div class="marquee"><div class="muted" style="text-transform:uppercase;font-size:.69rem;">${ep.isLegacy?'Lip Sync for Your Legacy':'Lip Sync for Your Life'}</div><h3 style="margin:4px 0;">🎵 ${esc(ep.song)}</h3></div>${ep.lsPerfs.map(p=>`<div class="ls-card"><img src="${p.q.photo||AVA}" class="avatar-sm" style="width:46px;height:46px;margin:0;border-color:${p.badge==='SLAY'?'var(--grn)':p.badge==='GOOD'?'var(--yel)':'var(--red)'};"><div><b>${esc(p.q.name)}</b> <span class="badge ${p.badge==='SLAY'?'b-great':p.badge==='GOOD'?'b-good':'b-bad'}">${p.badge}</span> <span class="muted" style="font-size:.69rem;">(${lsBandLbl(p.lsB)} · ${botStr(p.q.btms)} BTM · ${countWins(p.q)}W)</span><div class="beat"><b>Verse:</b> ${p.b1}</div><div class="beat"><b>Climax:</b> ${p.b2}</div></div></div>`).join('')}${prodBar}`;break;
+      const bd=getLsBreakdown(ep);
+      const canProd=!ep.committed&&ep.twBase!=='QUIT'&&bd.length===2&&run.format!=='allwinners'&&!ep.isBadSnatch;
+      const p1=bd[0],p2=bd[1];
+      const prodBar=canProd?`<div class="prod-bar"><span class="muted" style="font-size:.71rem;font-weight:700;">🎬 Producer's Pick:</span><button class="secondary small ${ep.override==='auto'?'sel-on':''}" onclick="setOverride('auto')">Dice Call</button><button class="secondary small ${ep.override==='save_'+p1.q.id?'sel-on':''}" onclick="setOverride('save_${p1.q.id}')">${ep.isPremTop2||ep.isLegacy?'Crown':'Save'} ${esc(p1.q.name)}</button><button class="secondary small ${ep.override==='save_'+p2.q.id?'sel-on':''}" onclick="setOverride('save_${p2.q.id}')">${ep.isPremTop2||ep.isLegacy?'Crown':'Save'} ${esc(p2.q.name)}</button>${!ep.isPremTop2&&!ep.isLegacy?`<button class="secondary small ${ep.override==='dbl_stay'?'sel-on':''}" onclick="setOverride('dbl_stay')">Double Shantay</button>`:''}</div>`:'';
+      box.innerHTML=ep.twBase==='QUIT'?`<div class="verdict"><h2>${esc(ep.quitQ.name)} pulls ${pSet(ep.quitQ.pronouns).p} own lipstick!</h2></div>`:`<div class="marquee"><div class="muted" style="text-transform:uppercase;font-size:.68rem;">${ep.isLegacy?'Lip Sync for Your Legacy':'Lip Sync for Your Life'}</div><h3 style="margin:4px 0;">🎵 ${esc(ep.song)}</h3></div>${bd.map(p=>`<div class="ls-card"><img src="${p.q.photo||AVA}" class="avatar-sm" style="width:44px;height:44px;margin:0;border-color:${p.lsRaw>=7?'var(--grn)':p.lsRaw>=4?'var(--yel)':'var(--red)'};"><div><b>${esc(p.q.name)}</b> <span class="badge ${lsBadgeCls(p.badge)}">${p.badge}</span> <span class="muted" style="font-size:.68rem;">(${p.wins}W · ${p.q.btms} BTM)</span><div><span class="dice-line">🎲 d10: ${p.lsDie}${p.lsBonus?` + ${p.lsBonus} LS`:''}${p.cushion?` + ${p.cushion} cushion`:''} = ${p.finalScore}</span></div><div class="beat"><b>Verse:</b> ${p.b1}</div><div class="beat"><b>Climax:</b> ${p.b2}</div></div></div>`).join('')}${prodBar}`;break;
     }
     case 7:
       if(!ep.revealed){box.innerHTML=`<div class="ru-callout">"Ladies, I have made my decision..."</div><button class="reveal-btn" onclick="run.eps[run.ep-1].revealed=true;commitEp(run.eps[run.ep-1]);renderStep();">SHOW RESULTS</button>`;}
@@ -1083,14 +1088,14 @@ function renderStep(){
         else if(ep.isBadSnatch)h=`<span class="badge b-great">${esc(v.lsW.name)} wins the smackdown!</span><p class="muted">Everyone survives Snatch Game—except:</p><h2 style="color:var(--elim);margin-top:6px;">${esc(v.elim[0].name)}, sashay away.</h2>`;
         else if(ep.isLegacy)h=`<span class="badge b-great">${esc(v.lsW.name)} wins the Legacy!</span>${v.legNote?`<p class="muted">${esc(v.legNote)}</p>`:''}<h2 style="color:var(--elim);">Lipstick pulled: ${esc(v.elim[0].name)}, sashay away.</h2>`;
         else h=`<span class="badge b-great">${esc(v.lsW.name)}, shantay you stay!</span><h2 style="color:var(--elim);margin-top:8px;">${esc(v.elim[0].name)}, sashay away.</h2>`;
-        box.innerHTML=`${v.upset?`<div class="log tw">${esc(v.upset)}</div>`:''}<div class="verdict" style="margin-bottom:12px;">${h}${v.why?`<div class="why-box">⚖️ ${esc(v.why)}</div>`:''}</div><div style="overflow-x:auto;"><table>${chartHTML(run.roster,run.elim,run.ep)}</table></div><div class="legend">WIN 5 · TOP2 4.5 · HIGH 4 · SAFE 3 · LOW 2 · BTM 1.5 · BTM2/🍫 1 · ELIM 0 (W/B = Wins / Bottoms)</div>`;
+        box.innerHTML=`${v.upset?`<div class="log tw">${esc(v.upset)}</div>`:''}<div class="verdict" style="margin-bottom:12px;">${h}${v.why?`<div class="why-box">🎲 ${esc(v.why)}</div>`:''}</div><div class="tbl-wrap"><table>${chartHTML(run.roster,run.elim,run.ep)}</table></div><div class="legend">WIN/WIN* 5 · TOP2 4.5 · HIGH 4 · SAFE 3 · LOW 2 · BTM 1.5 · BTM2/🍫 1 · ELIM 0 (WIN* = Partnered Win · W/B = Wins / Bottoms)</div>`;
       }break;
   }
 }
 
 function commitEp(ep){
   if(ep.committed)return;ep.committed=true;
-  if(ep.type==='RETURN'){run.retDone=true;run.elim=run.elim.filter(id=>id!==ep.ret.id);ep.ret.track[ep.epNum-1]='RET';ep.ret.btmStreak=0;ep.active.forEach(q=>{q.track[ep.epNum-1]='SAFE';q.winStreak=0;q.btmStreak=0;});run.returned=ep.ret.name;run.lastOut=null;return;}
+  if(ep.type==='RETURN'){run.retDone=true;run.elim=run.elim.filter(id=>id!==ep.ret.id);ep.ret.track[ep.epNum-1]='RET';ep.active.forEach(q=>q.track[ep.epNum-1]='SAFE');run.returned=ep.ret.name;run.lastOut=null;return;}
   if(ep.type==='LALA'){run.lalaW=ep.champ.name;run.roster.forEach(q=>{if(q.id===ep.champ.id)q.track[ep.epNum-1]='WIN';else if(!run.elim.includes(q.id))q.track[ep.epNum-1]='SAFE';});return;}
   if(ep.type==='FINALE'){ep.winner.track[ep.epNum-1]='WINNER';if(ep.ru.id!==ep.winner.id)ep.ru.track[ep.epNum-1]='RUNNERUP';if(ep.third)ep.third.track[ep.epNum-1]='THIRD';archiveSeason(ep.winner,ep.missC?.name);saveAlu(ep.winner.name);return;}
 
@@ -1100,31 +1105,30 @@ function commitEp(ep){
   if(v.tw==='GOLD')run.goldUsed=true;
 
   if(ep.isPremTop2){
-    v.lsW.track[ep.epNum-1]='WIN';v.lsW.lsWins++;v.lsW.winStreak=1;v.lsW.btmStreak=0;
-    const o=ep.top2.find(q=>q.id!==v.lsW.id);if(o){o.track[ep.epNum-1]='TOP2';o.winStreak=0;o.btmStreak=0;}
-    ep.topG.filter(q=>!ep.top2.includes(q)).forEach(q=>{q.track[ep.epNum-1]='HIGH';q.winStreak=0;q.btmStreak=0;});
-    ep.safe.forEach(q=>{q.track[ep.epNum-1]='SAFE';q.winStreak=0;q.btmStreak=0;});
-    ep.btmG.forEach(q=>{q.track[ep.epNum-1]='LOW';q.winStreak=0;q.btmStreak=0;});
+    v.lsW.track[ep.epNum-1]='WIN';v.lsW.lsWins++;
+    const o=ep.top2.find(q=>q.id!==v.lsW.id);if(o)o.track[ep.epNum-1]='TOP2';
+    ep.topG.filter(q=>!ep.top2.includes(q)).forEach(q=>q.track[ep.epNum-1]='HIGH');
+    ep.safe.forEach(q=>q.track[ep.epNum-1]='SAFE');
+    ep.btmG.forEach(q=>q.track[ep.epNum-1]='LOW');
     run.lastOut=null;return;
   }
 
   const elIds=v.elim.map(q=>q.id);
   if(ep.isLegacy){
-    v.lsW.track[ep.epNum-1]='WIN';v.lsW.lsWins++;v.lsW.winStreak++;v.lsW.btmStreak=0;
-    const o=ep.top2.find(q=>q.id!==v.lsW.id);if(o){o.track[ep.epNum-1]='TOP2';o.winStreak=0;o.btmStreak=0;}
-    ep.topG.filter(q=>!ep.top2.includes(q)).forEach(q=>{q.track[ep.epNum-1]='HIGH';q.winStreak=0;q.btmStreak=0;});
+    v.lsW.track[ep.epNum-1]='WIN';v.lsW.lsWins++;
+    const o=ep.top2.find(q=>q.id!==v.lsW.id);if(o)o.track[ep.epNum-1]='TOP2';
+    ep.topG.filter(q=>!ep.top2.includes(q)).forEach(q=>q.track[ep.epNum-1]='HIGH');
   } else {
-    ep.winners.forEach(w=>{w.track[ep.epNum-1]='WIN';w.winStreak++;w.btmStreak=0;});
-    ep.topG.filter(q=>!ep.winners.includes(q)).forEach(q=>{q.track[ep.epNum-1]='HIGH';q.winStreak=0;q.btmStreak=0;});
+    ep.winners.forEach(w=>w.track[ep.epNum-1]=ep.isPairs?'PWIN':'WIN');
+    ep.topG.filter(q=>!ep.winners.includes(q)).forEach(q=>q.track[ep.epNum-1]='HIGH');
   }
-  ep.safe.forEach(q=>{q.track[ep.epNum-1]='SAFE';q.winStreak=0;q.btmStreak=0;});
-  ep.btmG.filter(q=>!ep.btm2.includes(q)).forEach(q=>{q.track[ep.epNum-1]='LOW';q.winStreak=0;q.btmStreak=0;});
+  ep.safe.forEach(q=>q.track[ep.epNum-1]='SAFE');
+  ep.btmG.filter(q=>!ep.btm2.includes(q)).forEach(q=>q.track[ep.epNum-1]='LOW');
   ep.btm2.forEach(q=>{
-    q.winStreak=0;
     if(v.tw==='QUIT'&&q.id===ep.quitQ.id){q.track[ep.epNum-1]='QUIT';run.elim.push(q.id);}
-    else if(v.tw==='GOLD'&&v.goldQ?.id===q.id){q.track[ep.epNum-1]='GOLD';q.btms++;q.btmStreak++;}
+    else if(v.tw==='GOLD'&&v.goldQ?.id===q.id){q.track[ep.epNum-1]='GOLD';q.btms++;}
     else if(elIds.includes(q.id)){q.track[ep.epNum-1]='ELIM';run.elim.push(q.id);}
-    else{q.track[ep.epNum-1]=ep.isBadSnatch?'BTM':'BTM2';q.btms++;q.btmStreak++;if(!ep.isLegacy&&v.lsW?.id===q.id)q.lsWins++;}
+    else{q.track[ep.epNum-1]=ep.isBadSnatch?'BTM':'BTM2';q.btms++;if(!ep.isLegacy&&v.lsW?.id===q.id)q.lsWins++;}
   });
   if(v.elim.length){const lo=v.elim[v.elim.length-1];run.lastOut=lo.name;run.lastMsg=pick(MIRROR)(lo);}else run.lastOut=null;
 }
@@ -1163,10 +1167,10 @@ function ordList(list,elim){
 }
 function chartHTML(list,elim,maxEp){
   const hasFinal=list.some(q=>q.track.includes('WINNER'));
-  let h=`<tr><th>Place</th><th>Contestant</th>`;for(let i=1;i<=maxEp;i++)h+=`<th>E${i}</th>`;h+=`<th>W/B</th><th>PPE</th></tr>`;
+  let h=`<tr><th>#</th><th>Contestant</th>`;for(let i=1;i<=maxEp;i++)h+=`<th>E${i}</th>`;h+=`<th>W/B</th><th>PPE</th></tr>`;
   return h+ordList(list,elim).map((q,idx)=>{
     const w=countWins(q),isAct=!elim.includes(q.id);
-    return`<tr><td class="muted">${(hasFinal||!isAct)?ordStr(idx):'—'}</td><td style="text-align:left;font-weight:700;"><img src="${q.photo||AVA}" class="avatar-sm">${esc(q.name)}</td>${Array.from({length:maxEp},(_,i)=>{const s=q.track[i]||'';return`<td class="${s?'st-'+s:''}">${s==='THIRD'?'3RD':s==='GOLD'?'🍫':s}</td>`;}).join('')}<td>${w}/${q.btms||0}</td><td style="color:var(--gold);font-weight:800;">${calcPPE(q.track).toFixed(2)}</td></tr>`;
+    return`<tr><td class="muted">${(hasFinal||!isAct)?ordStr(idx):'—'}</td><td class="name-col"><img src="${q.photo||AVA}" class="avatar-sm">${esc(q.name)}</td>${Array.from({length:maxEp},(_,i)=>{const s=q.track[i]||'';return`<td class="${s?'st-'+s:''}">${fmtCell(s)}</td>`;}).join('')}<td>${w}/${q.btms||0}</td><td style="color:var(--gold);font-weight:800;">${calcPPE(q.track).toFixed(2)}</td></tr>`;
   }).join('');
 }
 function archiveSeason(winQ,missC){
@@ -1177,7 +1181,7 @@ function archiveSeason(winQ,missC){
 }
 function renderHOF(){
   const h=getHist();
-  document.getElementById('hof-box').innerHTML=h.length?h.map(x=>`<div class="hof-card"><div class="badge b-gold" style="margin-bottom:5px;">S${x.seasonNum||'?'} · ${esc(x.format||'REG')}</div><img src="${x.winnerPhoto||AVA}" class="avatar ring-gold"><b style="font-size:.83rem;">${esc(x.winnerName||x.title)}</b><div class="muted" style="font-size:.71rem;">${x.winnerWins??'-'}W · PPE ${x.winnerPPE??'-'}</div>${x.missCName?`<div style="font-size:.65rem;color:var(--lo);">💖 ${esc(x.missCName)}</div>`:''}</div>`).join(''):'<p class="muted" style="margin:0;">Finish a season to crown your first winner!</p>';
+  document.getElementById('hof-box').innerHTML=h.length?h.map(x=>`<div class="hof-card"><div class="badge b-gold" style="margin-bottom:5px;">S${x.seasonNum||'?'} · ${esc(x.format||'REG')}</div><img src="${x.winnerPhoto||AVA}" class="avatar ring-gold"><b style="font-size:.82rem;">${esc(x.winnerName||x.title)}</b><div class="muted" style="font-size:.7rem;">${x.winnerWins??'-'}W · PPE ${x.winnerPPE??'-'}</div>${x.missCName?`<div style="font-size:.64rem;color:var(--lo);">💖 ${esc(x.missCName)}</div>`:''}</div>`).join(''):'<p class="muted" style="margin:0;">Finish a season to crown your first winner!</p>';
 }
 function popHistSel(){
   const h=getHist();let o=run.active?`<option value="cur">Active: ${esc(run.name)} (E${run.ep})</option>`:'';
@@ -1190,13 +1194,13 @@ function renderHistoryChart(){
   else if(v.startsWith('h_')){
     del.style.display='inline-block';const r=getHist()[parseInt(v.split('_')[1],10)];if(!r)return;
     meta.textContent=`Archived ${r.date} · ${r.eps} Eps${r.missCName?` · Miss C: ${r.missCName}`:''}${r.lalaWinner?` · LaLaPaRuZa: ${r.lalaWinner}`:''}`;
-    let h=`<tr><th>Place</th><th>Contestant</th>`;for(let i=1;i<=r.eps;i++)h+=`<th>E${i}</th>`;h+=`<th>W/B</th><th>PPE</th></tr>`;
-    tbl.innerHTML=h+r.roster.map((q,idx)=>`<tr><td class="muted">${ordStr(idx)}</td><td style="text-align:left;font-weight:700;"><img src="${q.photo||AVA}" class="avatar-sm">${esc(q.name)}</td>${Array.from({length:r.eps},(_,i)=>{const s=q.track[i]||'';return`<td class="${s?'st-'+s:''}">${s==='THIRD'?'3RD':s==='GOLD'?'🍫':s}</td>`;}).join('')}<td>${q.track.filter(t=>t==='WIN').length}/${q.btms??q.track.filter(t=>t==='BTM2'||t==='BTM'||t==='GOLD').length}</td><td style="color:var(--gold);font-weight:800;">${q.ppe}</td></tr>`).join('');
+    let h=`<tr><th>#</th><th>Contestant</th>`;for(let i=1;i<=r.eps;i++)h+=`<th>E${i}</th>`;h+=`<th>W/B</th><th>PPE</th></tr>`;
+    tbl.innerHTML=h+r.roster.map((q,idx)=>`<tr><td class="muted">${ordStr(idx)}</td><td class="name-col"><img src="${q.photo||AVA}" class="avatar-sm">${esc(q.name)}</td>${Array.from({length:r.eps},(_,i)=>{const s=q.track[i]||'';return`<td class="${s?'st-'+s:''}">${fmtCell(s)}</td>`;}).join('')}<td>${q.track.filter(isWin).length}/${q.btms??q.track.filter(t=>t==='BTM2'||t==='BTM'||t==='GOLD').length}</td><td style="color:var(--gold);font-weight:800;">${q.ppe}</td></tr>`).join('');
   }else{del.style.display='none';tbl.innerHTML='';meta.textContent='Finish a season to view its PPE chart.';}
 }
 function deleteArchive(){const v=document.getElementById('hist-sel').value;if(!v.startsWith('h_'))return;const h=getHist();h.splice(parseInt(v.split('_')[1],10),1);localStorage.setItem('dr6_history',JSON.stringify(h));renderHOF();popHistSel();renderHistoryChart();}
 function exportSave(){
-  const blob=new Blob([JSON.stringify({version:8,seasons,activeSeasonId,songs,alumni:getAlu(),history:getHist()},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({version:9,seasons,activeSeasonId,songs,alumni:getAlu(),history:getHist()},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`drag-race-sim-${new Date().toISOString().slice(0,10)}.json`;a.click();
 }
 function importSave(e){
