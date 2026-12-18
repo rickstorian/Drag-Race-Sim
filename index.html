@@ -910,6 +910,8 @@ const PLACEMENT_POINTS = {
   "ELIM": 0.0
 };
 
+let memorySave = null;
+
 function clampSkill(val) {
   const n = Number(val);
   if (!Number.isFinite(n)) return 8;
@@ -1089,10 +1091,10 @@ function loadState() {
         if (raw) break;
       }
     }
-    if (!raw) return seedState();
+    if (!raw) return memorySave || seedState();
     return normalizeLoadedState(JSON.parse(raw));
   } catch (e) {
-    return seedState();
+    return memorySave || seedState();
   }
 }
 
@@ -1108,19 +1110,23 @@ function stripHeavySnapshots(obj) {
 
 function saveState() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    memorySave = JSON.stringify(state);
+    localStorage.setItem(STORAGE_KEY, memorySave);
   } catch (e) {
     try {
-      const compact = stripHeavySnapshots(state);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
+      const compact = JSON.stringify(stripHeavySnapshots(state));
+      memorySave = compact;
+      localStorage.setItem(STORAGE_KEY, compact);
     } catch (e2) {
       try {
         LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
         const slim = stripHeavySnapshots(state);
         slim.archivedSeasons = (slim.archivedSeasons || []).slice(0, 3).map(a => ({ ...a, queensSnapshot: [] }));
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+        const slimStr = JSON.stringify(slim);
+        memorySave = slimStr;
+        localStorage.setItem(STORAGE_KEY, slimStr);
       } catch (e3) {
-        showToast("Browser storage is full—consider exporting your save JSON as a backup.", true);
+        // Keep session running via memorySave without interrupting gameplay
       }
     }
   }
