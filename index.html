@@ -478,7 +478,7 @@
 
   .toast {
     position: fixed;
-    top: 56px;
+    top: 58px;
     left: 50%;
     transform: translateX(-50%);
     width: calc(100% - 24px);
@@ -941,13 +941,7 @@ function scrollTopSmooth() {
 
 function makePortraitDataUrl(label, bgHex, accentHex) {
   const initials = String(label || "Q").trim().split(/\s+/).map(p => p[0] || "").join("").slice(0, 2).toUpperCase() || "Q";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bgHex}"/><stop offset="100%" stop-color="#0d0718"/></linearGradient></defs>
-    <rect width="160" height="160" fill="url(#g)"/>
-    <circle cx="80" cy="60" r="30" fill="${accentHex}" opacity="0.28"/>
-    <path d="M24 146c10-30 32-44 56-44s46 14 56 44" fill="${accentHex}" opacity="0.22"/>
-    <text x="80" y="71" font-size="30" font-weight="900" fill="#ffffff" text-anchor="middle" font-family="sans-serif">${initials}</text>
-  </svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="${bgHex}"/><circle cx="48" cy="36" r="18" fill="${accentHex}" opacity=".3"/><text x="48" y="44" font-size="20" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">${initials}</text></svg>`;
   return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
 
@@ -1102,11 +1096,33 @@ function loadState() {
   }
 }
 
+function stripHeavySnapshots(obj) {
+  const clone = JSON.parse(JSON.stringify(obj));
+  (clone.seasons || []).forEach(s => {
+    Object.values(s.episodeData || {}).forEach(ep => {
+      if (ep && typeof ep === "object") delete ep.preSnapshot;
+    });
+  });
+  return clone;
+}
+
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {
-    showToast("Storage full—try removing an uploaded photo or exporting your save.", true);
+    try {
+      const compact = stripHeavySnapshots(state);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
+    } catch (e2) {
+      try {
+        LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
+        const slim = stripHeavySnapshots(state);
+        slim.archivedSeasons = (slim.archivedSeasons || []).slice(0, 3).map(a => ({ ...a, queensSnapshot: [] }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+      } catch (e3) {
+        showToast("Browser storage is full—consider exporting your save JSON as a backup.", true);
+      }
+    }
   }
 }
 
@@ -1208,12 +1224,12 @@ async function compressPhoto(file) {
     im.src = url;
   });
   const canvas = document.createElement("canvas");
-  canvas.width = 160;
-  canvas.height = 160;
+  canvas.width = 140;
+  canvas.height = 140;
   const ctx = canvas.getContext("2d");
   const side = Math.min(img.width, img.height);
-  ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 160, 160);
-  return canvas.toDataURL("image/jpeg", 0.68);
+  ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 140, 140);
+  return canvas.toDataURL("image/jpeg", 0.62);
 }
 
 /* ---------- TOP TABS & SEASON SWITCHER ---------- */
@@ -1921,7 +1937,6 @@ function ensureEpisodeData(s) {
   const statKey = ch.stat || "acting";
   const stName = STAT_SHORT[statKey] || "Acting";
 
-  // Return Challenge Special
   if (mode === "RETURN") {
     const elimPool = (s.eliminatedIds || []).map(getQueen).filter(Boolean);
     const data = {
@@ -1938,7 +1953,6 @@ function ensureEpisodeData(s) {
     return data;
   }
 
-  // LaLaPaRuZa Bracket Special
   if (mode === "LALAPARUZA") {
     const elimPool = shuffle((s.eliminatedIds || []).map(getQueen).filter(Boolean));
     const rounds = [];
@@ -1981,7 +1995,6 @@ function ensureEpisodeData(s) {
     return data;
   }
 
-  // Grand Finale
   if (mode === "FINALE") {
     const rankedFinalists = [...active].sort((a, b) => {
       const pDiff = Number(calcPpe(s, b.id)) - Number(calcPpe(s, a.id));
@@ -2018,7 +2031,6 @@ function ensureEpisodeData(s) {
     return data;
   }
 
-  // PREMIERE OR REGULAR
   const isPremiereNonElim = mode === "PREMIERE" && !!s.twists?.premiereNonElim;
   const isLegacy = !!s.twists?.legacyLipstick && !isPremiereNonElim;
   const isBadSnatch = !!s.twists?.badSnatchGame && /snatch/i.test(ch.name) && Math.random() < 0.35;
@@ -2099,7 +2111,6 @@ function ensureEpisodeData(s) {
     : (scored.length >= 2 ? [scored[scored.length - 2].qId, scored[scored.length - 1].qId] : [scored[0].qId]);
   const winnerIds = canPair ? [topIds[0], topIds[1]] : [topIds[0]];
 
-  // Fair, bond-aware voting
   const voteTargets = isPremiereNonElim ? topIds : (btmIds.length ? btmIds : btmTwo);
   const votes = {};
   const voteReasons = {};
@@ -2145,7 +2156,6 @@ function ensureEpisodeData(s) {
     }
   });
 
-  // Lip sync combatants: TOP 2 for Premiere Non-Elim & Legacy; BOTTOM 2 for regular Lip Sync for Your Life
   const lsPairIds = (isPremiereNonElim || isLegacy)
     ? [topIds[0], topIds[1] || topIds[0]]
     : btmTwo;
@@ -2745,7 +2755,6 @@ function renderPlayView() {
 
   backBtn.disabled = s.step <= 1 || !!s.winnerId;
 
-  // RETURN SPECIAL
   if (data.mode === "RETURN") {
     const chosen = data.returneeId ? getQueen(data.returneeId) : null;
     const pool = (data.elimIds || []).map(getQueen).filter(Boolean);
@@ -2770,7 +2779,6 @@ function renderPlayView() {
     return;
   }
 
-  // LALAPARUZA SPECIAL
   if (data.mode === "LALAPARUZA") {
     const champ = data.champId ? getQueen(data.champId) : null;
     const roundsHtml = (data.rounds || []).map(r => `
@@ -2802,7 +2810,6 @@ function renderPlayView() {
     return;
   }
 
-  // FINALE
   if (data.mode === "FINALE") {
     const crowned = s.winnerId ? getQueen(s.winnerId) : null;
     if (crowned) {
@@ -2903,7 +2910,6 @@ function renderPlayView() {
     return;
   }
 
-  // REGULAR & PREMIERE (STEPS 1..8)
   contBtn.disabled = false;
   if (s.step === 1) {
     if (data.mode === "PREMIERE") {
